@@ -17,7 +17,7 @@ quem mexer em tela, modal ou CSS segue o que está aqui.
 
 ## 2. Princípios
 
-1. **Um tema só — "Pit Wall"**: grafite azulado + ciano de sinal (a marca). Ao vivo e análise usam os mesmos valores; muda só a densidade (ao vivo = números enormes, análise = leitura).
+1. **Um tema só — "Pit Wall"**: grafite azulado + ciano de sinal. Ao vivo e análise usam os mesmos valores; muda só a densidade (ao vivo = números enormes, análise = leitura).
 2. **Âmbar saiu da interface.** Amarelo (`--warn`) é só alerta. Verde/vermelho/roxo são códigos de corrida (delta, setores, pneus, shift lights): nunca decoram botão.
 3. **Hierarquia em três níveis**: rótulo (caixa alta, pequeno, `--text-3`) → valor (grande, `--text`) → ajuda (`--text-3`, 12–13 px). Nunca dois níveis com o mesmo peso visual.
 4. **Espaço antes de linha**: separe grupos com `--sp-4/5`, não com bordas em tudo. Cartão = um assunto.
@@ -33,6 +33,7 @@ quem mexer em tela, modal ou CSS segue o que está aqui.
 | `src/styles/ui.css` | Componentes `ui-*`: botão, botão de ícone, campo, select, range, interruptor em linha, segmentado, selo/ponto/chip, cartão, cabeçalho de página, estatística, abas, lista de itens, vazio, tecla, modal/folha, toast. |
 | `src/components/ui/Modal.tsx` | **Único** modal do app: centro (vira folha embaixo no celular) ou gaveta lateral; foco preso, Esc, fundo, rodapé de ações. |
 | `src/components/ui/Icon.tsx` | **Único** conjunto de ícones (traço 1.8, `currentColor`). Adicione ícones aqui, não em cada tela. |
+| [Identidade do produto](bono-engineer.md#sombra-do-engenheiro) | Assinatura e símbolo Sombra do Engenheiro, com geração de ícones a partir do vetor compartilhado. |
 | `src/lib/theme.ts` | Espelho TS dos tokens para canvas/uPlot. `theme.test.ts` falha se divergir de `tokens.css`. |
 
 **Cores de gráfico** (`--chart-1..5` / `SERIES_COLORS`): volta analisada = ciano, referência = roxo, extras = laranja, azul, rosa. São dado, não interface.

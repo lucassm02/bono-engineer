@@ -1230,9 +1230,9 @@ textarea.a-input {
   .a-mtop .a-brand {
     flex: none; /* a marca não encolhe por baixo dos chips de estado */
   }
-  .a-mtop .product-brand img {
-    width: 32px;
-    height: 32px;
+  .a-mtop .product-brand {
+    width: 96px;
+    height: auto;
   }
   .a-mtop .cs-row,
   .a-mtop .cx-chip,

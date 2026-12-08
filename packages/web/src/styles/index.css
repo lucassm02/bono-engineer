@@ -9,34 +9,8 @@
  */
 
 .product-brand {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--sp-3);
-  color: var(--text);
-}
-.product-brand img {
   display: block;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-}
-.product-wordmark {
-  display: grid;
-  gap: 3px;
-  line-height: 1;
-  white-space: nowrap;
-}
-.product-wordmark strong {
-  font-size: 22px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-}
-.product-wordmark span {
-  color: var(--accent);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  flex: none;
 }
 
 *,

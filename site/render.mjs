@@ -4,7 +4,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { brandIconContents } from '../packages/shared/src/brand.ts';
+import { BRAND_LOGO_VIEWBOX, brandLogoContents } from '../packages/shared/src/brand.ts';
 import { NOT_FOUND, PAGES, pageUrl, ROOT_DIR, SITE, SITE_DIR } from './config.mjs';
 
 export const esc = (s) =>
@@ -30,7 +30,7 @@ export function shotDims(name) {
 }
 
 /** Marca (a mesma do app: packages/shared/src/brand.ts). */
-export const LOGO_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">${brandIconContents()}</svg>`;
+export const LOGO_SVG = `<svg viewBox="${BRAND_LOGO_VIEWBOX}" aria-hidden="true" focusable="false">${brandLogoContents()}</svg>`;
 
 export const ICON_DOWNLOAD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>`;
 
@@ -164,7 +164,7 @@ function header(page, ctx) {
   return `<a class="skip" href="#content">${en ? 'Skip to content' : 'Ir para o conteúdo'}</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="${en ? ctx.rel('en') : home}" aria-label="${SITE.name}">${LOGO_SVG}<span>Bono<small>Engineer</small></span></a>
+    <a class="brand" href="${en ? ctx.rel('en') : home}" aria-label="${SITE.name}">${LOGO_SVG}</a>
     <nav class="nav" aria-label="${en ? 'Main' : 'Principal'}"><ul>${items.join('')}</ul></nav>
     <a class="btn btn-sm" href="${SITE.releases}" rel="noopener">${cta}</a>
   </div>

@@ -1,12 +1,14 @@
 # Bono Engineer
 
-**Seu engenheiro de pista no sim racing.** O Bono acompanha a pilotagem em tempo real e ajuda a escolher o que treinar na próxima volta. A homenagem ao Bono fica no nome e no papel do rádio durante a sessão.
+**Seu engenheiro de pista no sim racing.** O Bono acompanha a pilotagem em tempo real e ajuda a escolher o que treinar na próxima volta.
 
-## Sinal de box
+## Sombra do Engenheiro
 
-O monograma desenha um B de traço contínuo, com uma curva fechada no topo, um arco mais aberto na base e uma faixa ciano de largada. A área de análise e o menu ao vivo usam grafite (`#0b1118`) e ciano (`#66e4f6`) nos controles. O símbolo tem cores próprias: fundo azul-noite (`#040b17`), traço marfim (`#f8f3e7`) e faixa ciano (`#52e5fa`). Os tempos usam algarismos tabulares para facilitar a leitura de relance.
+![Logo do Bono Engineer, a Sombra do Engenheiro](../packages/web/public/bono-engineer.svg)
 
-O [símbolo vetorial](../packages/web/public/favicon.svg) é aplicado no web app, no desktop e na bandeja. O arquivo [brand.ts](../packages/shared/src/brand.ts) define o símbolo. Use `npm run brand:icons` para gerar os arquivos web e Windows.
+A **Sombra do Engenheiro** é a silhueta geométrica do engenheiro de pista de perfil, com topete, óculos e headset de rádio. A marca usa marfim (`#f8f3e7`) sobre azul-noite (`#040b17`). A interface usa grafite (`#0b1118`) e ciano (`#66e4f6`) nos controles. Os tempos usam algarismos tabulares para facilitar a leitura de relance.
+
+A assinatura completa identifica o projeto na documentação, no site e no app. O [símbolo vetorial](../packages/web/public/favicon.svg) aparece no favicon, no PWA e nos ícones do Windows, incluindo o instalador e a bandeja. Os arquivos [brand.ts](../packages/shared/src/brand.ts) e [brand-artwork.ts](../packages/shared/src/brand-artwork.ts) definem a marca. Use `npm run brand:icons` para gerar o SVG da assinatura e os ícones web e Windows.
 
 ## Integrações de telemetria
 

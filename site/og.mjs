@@ -35,7 +35,7 @@ export function ogSvg(page) {
     page.lang === 'en'
       ? 'Telemetry, radio and lap analysis for GT7'
       : 'Telemetria, rádio e análise de voltas para GT7';
-  const logo = LOGO_SVG.replace('<svg ', '<svg x="64" y="56" width="56" height="56" ');
+  const logo = LOGO_SVG.replace('<svg ', '<svg x="59" y="50" width="164" height="64" ');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}" viewBox="0 0 ${OG_W} ${OG_H}">
 <defs>
   <clipPath id="c"><rect x="${sx}" y="${sy}" width="${sw + 80}" height="${OG_H - sy + 40}" rx="18"/></clipPath>
@@ -43,8 +43,6 @@ export function ogSvg(page) {
 <rect width="${OG_W}" height="${OG_H}" fill="#05080c"/>
 <rect x="0" y="0" width="10" height="${OG_H}" fill="#66e4f6"/>
 ${logo}
-<text x="136" y="92" font-family="${FONT}" font-size="34" font-weight="700" fill="#eef3f7">Bono</text>
-<text x="136" y="110" font-family="${FONT}" font-size="12" font-weight="700" letter-spacing="3.4" fill="#66e4f6">ENGINEER</text>
 ${title}
 <text x="64" y="${250 + (lines.length - 1) * 72 + 60}" font-family="Arial, sans-serif" font-size="26" fill="#a9b7c4">${esc(sub)}</text>
 <text x="64" y="590" font-family="Arial, sans-serif" font-size="22" fill="#7b8b9a">lucassm02.github.io/bono-engineer</text>

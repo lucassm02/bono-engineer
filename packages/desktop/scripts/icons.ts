@@ -7,7 +7,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
-import { brandIconContents, PRODUCT_NAME } from '../../shared/src/brand.ts';
+import {
+  BRAND_LOGO_VIEWBOX,
+  BRAND_MARK_SURFACE,
+  brandIconContents,
+  brandLogoContents,
+  PRODUCT_NAME,
+} from '../../shared/src/brand.ts';
 
 function iconSvg(maskable = false): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -63,6 +69,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const web = join(desktop, '..', 'web', 'public');
   const svg = iconSvg();
   writeFileSync(join(web, 'favicon.svg'), svg);
+  writeFileSync(
+    join(web, 'bono-engineer.svg'),
+    `<svg xmlns="http://www.w3.org/2000/svg" width="448" height="176" viewBox="${BRAND_LOGO_VIEWBOX}">
+<title>${PRODUCT_NAME}</title>
+<rect width="112" height="44" rx="4" fill="${BRAND_MARK_SURFACE}"/>
+${brandLogoContents()}
+</svg>\n`,
+  );
   writeFileSync(join(web, 'icon-192.png'), png(svg, 192));
   writeFileSync(join(web, 'icon-512.png'), png(svg, 512));
   writeFileSync(join(web, 'apple-touch-icon.png'), png(iconSvg(true), 180));

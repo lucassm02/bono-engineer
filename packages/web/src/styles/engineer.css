@@ -1,16 +1,22 @@
 /* Controles do engenheiro vivem em live-menu.css (aba Engenheiro). Aqui fica só a legenda ao vivo. */
 
+.app {
+  --engineer-bottom-gap: 46px;
+}
+
 .engineer-hud {
   --radio-color: var(--accent);
   position: absolute;
   z-index: 18;
-  inset: auto auto calc(var(--safe-b) + 46px) 50%;
+  inset: auto auto calc(var(--safe-b) + var(--engineer-bottom-gap)) 50%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: calc(100% - var(--safe-l) - var(--safe-r));
+  max-width: calc(100% - var(--safe-l) - var(--safe-r) - 2 * var(--sp-3));
   display: grid;
-  gap: var(--sp-1);
-  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
   border: 1px solid var(--line);
   border-left: 4px solid var(--radio-color);
   border-radius: var(--r-md);
@@ -30,6 +36,7 @@
 .engineer-hud small {
   color: var(--text-3);
   font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
 }
 .engineer-hud-mode {
   display: block;
@@ -37,17 +44,26 @@
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
-.engineer-hud-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  justify-content: space-between;
+.engineer-hud-content {
+  display: grid;
+  gap: var(--sp-1);
 }
-.engineer-hud-settings {
+.engineer-hud-settings,
+.engineer-hud-action {
   pointer-events: auto;
+  white-space: normal;
+  line-height: 1.2;
+}
+.engineer-hud-settings svg {
+  flex: none;
+}
+.engineer-hud-action {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 @media (pointer: coarse) {
-  .engineer-hud-settings {
+  .engineer-hud-settings,
+  .engineer-hud-action {
     min-height: var(--tap);
   }
 }
@@ -73,11 +89,26 @@
 }
 
 @media (max-width: 600px) {
-  .engineer-hud {
-    bottom: calc(var(--safe-b) + 88px);
+  .app {
+    --engineer-bottom-gap: 88px;
   }
   .app:has(.engineer-hud) {
     --live-portrait-footer-space: 220px;
+  }
+}
+
+@media (max-width: 440px) {
+  .engineer-hud {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-1);
+  }
+  .engineer-hud-settings {
+    justify-self: start;
+    padding-inline: 0;
+    text-align: start;
+  }
+  .app:has(.engineer-hud) {
+    --live-portrait-footer-space: 248px;
   }
 }
 

@@ -18,7 +18,9 @@ const FONT =
 export function socialSvg() {
   // English capture (npm run site:shots -- --lang en --only live-dashboard --out docs/social); falls back to the site's.
   const english = join(SITE_DIR, '..', 'docs', 'social', 'live-dashboard.png');
-  const shot = existsSync(english) ? english : join(SITE_DIR, 'assets', 'shots', 'live-dashboard.png');
+  const shot = existsSync(english)
+    ? english
+    : join(SITE_DIR, 'assets', 'shots', 'live-dashboard.png');
   const { w, h } = pngSize(shot);
   const data = readFileSync(shot).toString('base64');
   // Dashboard bleeds off the right and bottom edges, inside a card with a border.
@@ -26,7 +28,7 @@ export function socialSvg() {
   const sh = Math.round((sw * h) / w);
   const sx = 500;
   const sy = 128;
-  const logo = LOGO_SVG.replace('<svg ', '<svg x="64" y="64" width="72" height="72" ');
+  const logo = LOGO_SVG.replace('<svg ', '<svg x="57" y="56" width="216" height="85" ');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs>
   <radialGradient id="glow" cx="0.78" cy="0.55" r="0.75">
@@ -38,8 +40,7 @@ export function socialSvg() {
 <rect width="${W}" height="${H}" fill="#05080c"/>
 <rect width="${W}" height="${H}" fill="url(#glow)"/>
 ${logo}
-<text x="156" y="104" font-family="${FONT}" font-size="40" font-weight="700" fill="#eef3f7">Bono Engineer</text>
-<text x="157" y="130" font-family="${FONT}" font-size="15" font-weight="700" letter-spacing="3.6" fill="#66e4f6">GRAN TURISMO 7</text>
+<text x="64" y="166" font-family="${FONT}" font-size="15" font-weight="700" letter-spacing="3.6" fill="#66e4f6">GRAN TURISMO 7</text>
 <text x="64" y="300" font-family="${FONT}" font-size="60" font-weight="700" fill="#eef3f7">Your race</text>
 <text x="64" y="366" font-family="${FONT}" font-size="60" font-weight="700" fill="#eef3f7">engineer on</text>
 <text x="64" y="432" font-family="${FONT}" font-size="60" font-weight="700" fill="#66e4f6">the radio.</text>

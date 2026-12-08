@@ -63,14 +63,29 @@ export function StatusLayer() {
     );
   }
 
+  const gestureHint = (
+    <p className="status-foot">{uiText('Segure a tela para escolher as telas e ajustes.')}</p>
+  );
+  if (kind === 'menu') {
+    return (
+      <div className="status-screen" data-kind="menu" role="status">
+        <div className="status-menu">
+          <div className="status-card">
+            <span className="status-menu-icon" aria-hidden="true">
+              <Icon name="live" size={28} />
+            </span>
+            <h1>{uiText('No menu')}</h1>
+            <p>{uiText('A tela volta sozinha quando o carro estiver na pista.')}</p>
+            <TrackPromptCard />
+          </div>
+          {gestureHint}
+        </div>
+      </div>
+    );
+  }
+
   const icon: IconName | null =
-    kind === 'noServer'
-      ? 'alert'
-      : kind === 'noConsole'
-        ? 'remote'
-        : kind === 'menu'
-          ? 'live'
-          : null;
+    kind === 'noServer' ? 'alert' : kind === 'noConsole' ? 'remote' : null;
   const host = typeof location === 'undefined' ? '' : location.host;
   return (
     <div className="status-screen" data-kind={kind} role="status">
@@ -176,14 +191,7 @@ export function StatusLayer() {
             )}
           </>
         )}
-        {kind === 'menu' && (
-          <>
-            <h1>{uiText('No menu')}</h1>
-            <p>{uiText('A tela volta sozinha quando o carro estiver na pista.')}</p>
-            <TrackPromptCard />
-          </>
-        )}
-        <p className="status-foot">{uiText('Segure a tela para escolher as telas e ajustes.')}</p>
+        {gestureHint}
       </div>
     </div>
   );

@@ -37,7 +37,7 @@
   --accent-dim: #3fb7c9; /* ícones secundários, bordas ativas */
   --accent-soft: rgba(102, 228, 246, 0.11); /* fundo de item ativo */
   --accent-line: rgba(102, 228, 246, 0.38); /* borda de item ativo */
-  --ivory: #f7f5ea; /* traço do monograma */
+  --ivory: #f7f5ea;
 
   /* ---- Códigos de corrida e estados (nunca para decorar controles) --------------------------- */
   --gain: #2fe08a; /* ganhando tempo, melhor setor pessoal, OK */

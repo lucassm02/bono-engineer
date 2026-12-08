@@ -1,5 +1,7 @@
 # Bono Engineer
 
+![Logo do Bono Engineer, um perfil geométrico com headset de rádio](../packages/web/public/bono-engineer.svg)
+
 [English](../README.md) · [Site](https://lucassm02.github.io/bono-engineer/) · [Baixar para Windows](https://github.com/lucassm02/bono-engineer/releases/latest) · [Histórico de versões](../CHANGELOG.md)
 
 O Bono Engineer é um engenheiro de pista para simuladores. A integração disponível hoje é com **Gran Turismo 7 no PlayStation**. Rode o Bono no computador para ver a telemetria em tempo real, ouvir o engenheiro e comparar suas voltas depois de pilotar. Um celular ou tablet na mesma rede pode servir de painel adicional.

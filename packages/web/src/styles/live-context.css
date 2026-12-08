@@ -381,10 +381,9 @@
 .lc-card {
   display: grid;
   gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-md);
-  background: linear-gradient(180deg, var(--accent-soft), transparent 70%), var(--surface-3);
+  margin-top: var(--sp-1);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line-strong);
   text-align: left;
 }
 .status-screen .lc-card h2 {
@@ -406,6 +405,25 @@
   align-items: center;
   gap: var(--sp-2);
 }
+.lc-card-actions .ui-btn,
+.lc-card-preference {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.2;
+}
+.lc-card-actions svg {
+  flex: none;
+}
+.lc-card-preference {
+  justify-self: start;
+  padding-inline: 0;
+  text-align: start;
+}
+.lc-card-preference.ui-btn,
+.lc-card-preference.ui-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .lc-card-chosen {
   display: flex;
   flex-wrap: wrap;
@@ -415,6 +433,15 @@
 }
 .status-screen .lc-card.lc-card-chosen strong {
   font-size: var(--fs-md);
+}
+@media (max-width: 440px) {
+  .lc-card-choices {
+    flex-direction: column;
+    align-items: start;
+  }
+  .lc-card-choices .ui-btn[data-variant="ghost"] {
+    padding-inline: 0;
+  }
 }
 
 /* Toque: o item da faixa continua em 26 px, o alvo chega a 44 px por fora (spec 01, C3). */

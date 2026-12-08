@@ -22,6 +22,7 @@ import {
 } from '../state/liveContext.ts';
 import { addNotice } from '../state/uiStore.ts';
 import { TrackRow } from './TrackPickerSheet.tsx';
+import { Icon } from './ui/Icon.tsx';
 
 export function TrackPromptCard() {
   const gate = usePromptGate();
@@ -55,7 +56,7 @@ export function TrackPromptCard() {
           <button
             type="button"
             className="ui-btn"
-            data-variant="secondary"
+            data-variant="ghost"
             data-size="sm"
             onClick={() => openTrackPicker('choose')}
           >
@@ -77,12 +78,8 @@ export function TrackPromptCard() {
 
   return (
     <section className="lc-card" aria-labelledby="lc-card-title" data-no-gesture>
-      <h2 id="lc-card-title">{uiText('Pista: reconhecimento automático')}</h2>
-      <p>
-        {uiText(
-          'Reconheço a pista sozinho assim que você entra. Se preferir, escolha a pista à mão.',
-        )}
-      </p>
+      <h2 id="lc-card-title">{uiText('Reconhecimento de pista')}</h2>
+      <p>{uiText('A pista será reconhecida automaticamente quando você entrar.')}</p>
       {manual && (
         <div className="lc-card-list">
           {entries.map((e) => (
@@ -103,7 +100,7 @@ export function TrackPromptCard() {
           ))}
         </div>
       )}
-      <div className="lc-card-actions">
+      <div className="lc-card-actions lc-card-choices">
         <button type="button" className="ui-btn" onClick={skipTrackPrompt}>
           {uiText('Reconhecer sozinho')}
         </button>
@@ -111,10 +108,11 @@ export function TrackPromptCard() {
           <button
             type="button"
             className="ui-btn"
-            data-variant="secondary"
+            data-variant="ghost"
             onClick={() => openTrackPicker('choose')}
           >
             {uiText('Outra pista…')}
+            <Icon name="chevron-right" size={16} />
           </button>
         ) : (
           <button
@@ -124,12 +122,19 @@ export function TrackPromptCard() {
             onClick={() => setManual(true)}
           >
             {uiText('Escolher a pista')}
+            <Icon name="chevron-down" size={16} />
           </button>
         )}
-        <button type="button" className="ui-btn" data-variant="ghost" onClick={neverAskTrack}>
-          {uiText('Não perguntar mais')}
-        </button>
       </div>
+      <button
+        type="button"
+        className="ui-btn lc-card-preference"
+        data-variant="ghost"
+        data-size="sm"
+        onClick={neverAskTrack}
+      >
+        {uiText('Não perguntar mais')}
+      </button>
     </section>
   );
 }

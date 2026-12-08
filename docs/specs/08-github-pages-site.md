@@ -17,8 +17,7 @@ comparar voltas, ouvir instruções).
 
 ## Direção visual
 
-Mesma identidade do app (grafite + ciano "Pit Wall", números tabulares), mas como **peça de
-vitrine**, não como cópia do painel:
+O site usa a [Sombra do Engenheiro](../bono-engineer.md#sombra-do-engenheiro) no cabeçalho e nas imagens de compartilhamento. A paleta de interface grafite e ciano e os números tabulares acompanham o app.
 
 - **Herói = o painel ao vivo de verdade**: uma captura em alta (ou um vídeo curto em loop, sem
   áudio, ≤ 1,5 MB) da tela Corrida com delta, marcha e velocidade, e o texto de uma instrução do

@@ -274,29 +274,38 @@ function EngineerHud() {
       data-action={display?.kind}
       aria-label={uiText('Engenheiro ao vivo')}
     >
-      <div className="engineer-hud-heading">
+      <div className="engineer-hud-content">
         <span className="engineer-hud-mode">{uiText('Engenheiro · {0}', mode)}</span>
-        <button
-          type="button"
-          data-no-gesture
-          className="ui-btn engineer-hud-settings"
-          data-variant="secondary"
-          data-size="sm"
-          onClick={toggleMenu}
-        >
-          {uiText('Ajustar engenheiro')}
-        </button>
+        <div className="engineer-hud-call">
+          <strong>{callLabel}</strong>
+          {display?.meters != null && <b className="engineer-hud-distance">{display.meters} m</b>}
+        </div>
+        {(!racing || noSignal || note) && <small>{uiText(audioStatus)}</small>}
+        {display && note && <small>{uiText(note)}</small>}
+        {!racing && !display && view.detail && <small>{uiText(view.detail)}</small>}
+        {pending && !display && <small>{uiText('Nova referência na próxima volta')}</small>}
+        {training && trainingEnabled && controls.trainingProfile !== 'free' && (
+          <small>
+            {`${uiText('Treino ·')} `}
+            {training.laps.length}/{TRAINING_LAPS}
+            {` ${uiText('voltas válidas')}`}
+          </small>
+        )}
       </div>
-      <div className="engineer-hud-call">
-        <strong>{callLabel}</strong>
-        {display?.meters != null && <b className="engineer-hud-distance">{display.meters} m</b>}
-      </div>
-      {(!racing || noSignal || note) && <small>{uiText(audioStatus)}</small>}
-      {display && note && <small>{uiText(note)}</small>}
-      {!racing && !display && view.detail && <small>{uiText(view.detail)}</small>}
+      <button
+        type="button"
+        data-no-gesture
+        className="ui-btn engineer-hud-settings"
+        data-variant="ghost"
+        data-size="sm"
+        onClick={toggleMenu}
+      >
+        <Icon name="config" size={18} />
+        {uiText('Ajustar engenheiro')}
+      </button>
       {!racing && !display && view.action === 'recordReplay' && (
         <a
-          className="ui-btn engineer-hud-settings"
+          className="ui-btn engineer-hud-action"
           data-variant="secondary"
           data-size="sm"
           data-no-gesture
@@ -309,7 +318,7 @@ function EngineerHud() {
         <button
           type="button"
           data-no-gesture
-          className="ui-btn engineer-hud-settings"
+          className="ui-btn engineer-hud-action"
           data-variant="secondary"
           data-size="sm"
           onClick={toggleMenu}
@@ -317,19 +326,11 @@ function EngineerHud() {
           {uiText('Escolher outra referência')}
         </button>
       )}
-      {pending && !display && <small>{uiText('Nova referência na próxima volta')}</small>}
-      {training && trainingEnabled && controls.trainingProfile !== 'free' && (
-        <small>
-          {`${uiText('Treino ·')} `}
-          {training.laps.length}/{TRAINING_LAPS}
-          {` ${uiText('voltas válidas')}`}
-        </small>
-      )}
       {canRequestSummary && (
         <button
           type="button"
           data-no-gesture
-          className="ui-btn engineer-hud-settings"
+          className="ui-btn engineer-hud-action"
           data-variant="secondary"
           data-size="sm"
           disabled={view.key === 'noSignal' || view.key === 'waitingLap'}

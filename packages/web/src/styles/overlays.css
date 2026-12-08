@@ -143,6 +143,36 @@
   overflow: auto;
   touch-action: pan-y;
 }
+.app:has(> .status-screen[data-kind="menu"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto calc(var(--safe-b) + var(--engineer-bottom-gap));
+}
+.status-screen[data-kind="menu"] {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+}
+.status-screen[data-kind="menu"] ~ .engineer-hud {
+  position: relative;
+  inset: auto;
+  grid-area: 2 / 1;
+  justify-self: center;
+  width: 440px;
+  transform: none;
+  border: 0;
+  box-shadow: none;
+}
+.status-menu {
+  display: grid;
+  gap: var(--sp-4);
+  width: min(600px, 100%);
+  margin: auto;
+}
+.status-menu-icon {
+  display: flex;
+  color: var(--accent);
+}
 .status-card {
   display: grid;
   gap: var(--sp-3);
@@ -153,6 +183,11 @@
   border-radius: var(--r-lg);
   background: var(--surface-2);
   box-shadow: var(--shadow-2);
+}
+.status-menu .status-card {
+  width: 100%;
+  padding: clamp(var(--sp-4), 4vw, var(--sp-5));
+  box-shadow: none;
 }
 .status-icon {
   display: grid;

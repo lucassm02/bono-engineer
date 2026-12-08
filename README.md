@@ -1,5 +1,7 @@
 # Bono Engineer
 
+![Bono Engineer logo, a geometric profile wearing a race-radio headset](packages/web/public/bono-engineer.svg)
+
 [Português (Brasil)](docs/README.md) · [Website](https://lucassm02.github.io/bono-engineer/en/) · [Download for Windows](https://github.com/lucassm02/bono-engineer/releases/latest) · [Changelog](CHANGELOG.md)
 
 Bono Engineer is a race engineer for sim racing. Its current integration is **Gran Turismo 7 on PlayStation**. Run Bono on a computer to see live telemetry, hear coaching over the radio, and compare your laps after the session. A phone or tablet on the same network can act as a second dashboard.

@@ -5315,13 +5315,10 @@
     "Tyre wear multiplier",
     "Multiplicador de desgaste de los neumáticos"
   ],
-  "Pista: reconhecimento automático": [
-    "Track: automatic recognition",
-    "Pista: reconocimiento automático"
-  ],
-  "Reconheço a pista sozinho assim que você entra. Se preferir, escolha a pista à mão.": [
-    "I recognise the track by myself as soon as you enter. If you prefer, choose the track by hand.",
-    "Reconozco la pista yo solo en cuanto entras. Si prefieres, elige la pista a mano."
+  "Reconhecimento de pista": ["Track recognition", "Reconocimiento de pista"],
+  "A pista será reconhecida automaticamente quando você entrar.": [
+    "The track will be recognised automatically when you enter.",
+    "La pista se reconocerá automáticamente cuando entres."
   ],
   "Escolher a pista": ["Choose the track", "Elegir la pista"]
 }

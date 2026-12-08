@@ -10,6 +10,9 @@ on:
       - 'docs/**'
       - 'package.json'
       - 'packages/desktop/package.json'
+      - 'packages/shared/src/brand*.ts'
+      - 'packages/web/public/apple-touch-icon.png'
+      - 'packages/web/public/favicon.svg'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
