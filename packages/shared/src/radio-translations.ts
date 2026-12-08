@@ -25,6 +25,14 @@ const fixed: Record<string, Translation> = {
     'Prueba de radio. Frena fuerte a doscientos. Tercera marcha en la curva cuatro. Mejoraste dos décimas.',
   ],
   'Rádio pronto.': ['Radio ready.', 'Radio lista.'],
+  'Faz uma volta válida pra eu ter uma referência.': [
+    'Give me a clean lap so I have a reference.',
+    'Dame una vuelta válida para tener una referencia.',
+  ],
+  'Essa fica de referência. Vamos comparar na próxima.': [
+    "That's our baseline. We'll compare on the next pass.",
+    'Esta queda como referencia. Comparamos en la próxima pasada.',
+  ],
   'Box nesta volta.': ['Box this lap.', 'Entra en boxes esta vuelta.'],
   'Box na próxima volta.': ['Box next lap.', 'Entra en boxes en la próxima vuelta.'],
   'Pneus perto do limite em cerca de quatro voltas. Prepare a parada.': [

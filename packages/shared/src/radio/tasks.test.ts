@@ -60,7 +60,7 @@ describe('the dictionary', () => {
       // pt-BR spells corners for the voice, others carry the translation
       expect(catalog.find((e) => e.text === 'Antes da T7')?.say).toBe(
         language === 'pt-BR'
-          ? 'Antes da tê sete'
+          ? 'Antes da curva sete'
           : language === 'en'
             ? 'Before turn seven'
             : 'Antes de la curva siete',

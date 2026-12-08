@@ -41,6 +41,7 @@ import {
   resample,
   trimSilence,
 } from './audio.ts';
+import { recordedRadio } from './recorded.ts';
 import { CACHE, createSynthesizer, SHERPA_VERSION, type Synthesize, setup } from './sherpa.ts';
 import { AUDITION, AUDITION_TEXT, type ModelKey, type Recipe, VOICE_SOURCES } from './voices.ts';
 
@@ -139,7 +140,7 @@ function buildSprite(
 
 /** The engineer-task packs (spec 20): outside git, trusted through the generated manifest. */
 function generateTasks(): void {
-  const sources = RADIO_VOICES.map((voice) => {
+  const sources = RADIO_VOICES.filter((voice) => voice.pack !== 'rafael').map((voice) => {
     const source = VOICE_SOURCES[voice.pack];
     if (!source) throw new Error(`Sem receita de síntese para ${voice.pack} (voices.ts)`);
     return { voice, source };
@@ -188,7 +189,7 @@ function generateTasks(): void {
 }
 
 function generate(): void {
-  const sources = RADIO_VOICES.map((voice) => {
+  const sources = RADIO_VOICES.filter((voice) => voice.pack !== 'rafael').map((voice) => {
     const source = VOICE_SOURCES[voice.pack];
     if (!source) throw new Error(`Sem receita de síntese para ${voice.pack} (voices.ts)`);
     return { voice, source };
@@ -210,6 +211,7 @@ function generate(): void {
         ` F0 médio ${(built.pitchSum / catalog.length).toFixed(0)} Hz, limitador em ${built.limited} clipes`,
     );
   }
+  voices.rafael = recordedRadio();
   const manifest = {
     format: 1,
     sampleRate: SAMPLE_RATE,
@@ -244,6 +246,11 @@ function writeCredits(
   ];
   for (const { voice, source } of sources)
     lines.push(`== ${voice.name} (${voice.id})`, ...source.credits, '');
+  lines.push(
+    '== Rafael (radio:rafael)',
+    'Gravações Cartesia em português, com mixagem de rádio. Fontes e roteiro: assets/audio/rafael.',
+    '',
+  );
   writeFileSync(join(OUT_DIR, 'CREDITS.txt'), lines.join('\n'));
 }
 

@@ -12,7 +12,7 @@
 
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { appendFile, rename, stat, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import type { Gt7Store } from '@gt7/core';
@@ -35,6 +35,7 @@ export interface TaskVoiceOptions {
   manifest?: TaskVoiceManifest;
   /** Base URL of the Release folder; the file name is appended. */
   baseUrl?: string;
+  bundledDir?: string;
   fetch?: typeof fetch;
 }
 
@@ -49,6 +50,7 @@ export class TaskVoiceService {
   readonly #baseUrl: string;
   readonly #fetch: typeof fetch;
   readonly #dir: string;
+  readonly #bundledDir: string | undefined;
   readonly #jobs = new Map<string, Job>();
   readonly #errors = new Map<string, string>();
   /** Files whose hash was verified in this process. */
@@ -56,6 +58,7 @@ export class TaskVoiceService {
 
   constructor(store: Gt7Store, opts: TaskVoiceOptions = {}) {
     this.#store = store;
+    this.#bundledDir = opts.bundledDir;
     this.#manifest = opts.manifest ?? TASK_VOICE_MANIFEST;
     this.#baseUrl = (
       opts.baseUrl ??
@@ -182,6 +185,17 @@ export class TaskVoiceService {
     mkdirSync(this.#dir, { recursive: true });
     const final = this.#path(entry);
     const part = `${final}.part`;
+    if (voice === 'rafael' && this.#bundledDir) {
+      await copyFile(join(this.#bundledDir, entry.file), part);
+      if ((await stat(part)).size !== entry.bytes || (await this.#hashOf(part)) !== entry.sha256) {
+        rmSync(part, { force: true });
+        throw new Error('O pacote local de tarefas está corrompido.');
+      }
+      await rename(part, final);
+      this.#verified.add(entry.file);
+      this.#clean(entry.file);
+      return;
+    }
     let have = existsSync(part) ? statSync(part).size : 0;
     if (have >= entry.bytes) {
       rmSync(part, { force: true });

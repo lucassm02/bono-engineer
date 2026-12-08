@@ -28,7 +28,7 @@ nas provas detectadas e Treino nas outras sessões. Ao desativar, recupera o úl
 
 Modo, referência e nível de fala são escolhas separadas. **Essencial** é o padrão.
 **Detalhado** libera mais orientação elegível com as mesmas regras de prioridade e janela.
-**Mudo** silencia o áudio e mantém o painel. Preservar volume, voz, ritmo e seleção do aparelho
+**Mudo** silencia o áudio e mantém o painel. A voz segue o idioma e usa o ritmo da gravação. Preservar volume, antecipação e seleção do aparelho
 que toca o rádio. Permitir configurar a frequência do resumo e o reforço positivo separadamente.
 O piloto seleciona o modo no app. As saídas do app e do Discord usam a configuração de rádio
 gravada pelo servidor. Tarefas aprovadas falam em Treino por padrão. Quando a fase for desconhecida,
@@ -38,7 +38,7 @@ o rádio fica reservado a alertas críticos.
 
 | Perfil | Comportamento |
 |---|---|
-| **Aprender pista** | Em curvas selecionadas, antecipar uma instrução de cada vez, como ponto de freada ou marcha. Usar a melhor volta pessoal compatível por padrão e permitir escolher replay ou volta importada. Se faltar uma referência, pedir uma primeira volta válida no painel. |
+| **Aprender pista** | Em curvas selecionadas, antecipar uma instrução de cada vez, como ponto de freada ou marcha. Usar a melhor volta pessoal compatível por padrão e permitir escolher replay ou volta importada. Se faltar uma referência, pedir uma primeira volta válida uma vez pelo rádio, em um momento livre, e mostrar o aviso no painel. |
 | **Ganhar tempo** | Para quem já conhece a pista. Escolher uma prioridade por bloco, com opção de focar em até duas curvas. Intervir em erro relevante e ficar em silêncio nas passagens boas. |
 | **Consistência** | Definir um ritmo-alvo ou uma execução para repetir. Medir dispersão e aderência à meta nas voltas válidas. Resumir no fim do bloco, sem comentar oscilações a cada passagem. |
 | **Livre** | Tocar somente alertas essenciais do carro. Deixar a análise disponível sob demanda. |

@@ -18,6 +18,7 @@ import {
   fromCornerSegment,
   GOOD_LAP,
   gearSegment,
+  LEARN_REFERENCE,
   LIFT_THROTTLE,
   ONE_SECOND,
   tenthsSegment,
@@ -158,15 +159,15 @@ describe('Aprender pista', () => {
     expect(h.outcomes('cornerCues')).toContainEqual(['discarded', 'limite da curva']);
   });
 
-  it('without a compatible reference: no brake point, the panel asks for a first valid lap', () => {
+  it('without a compatible reference: no brake point, the engineer asks once for a first valid lap', () => {
     for (const status of ['waitingReference', 'incompatible'] as const) {
       const h = learn();
       h.sim.marks = [];
       h.sim.engineerStatus = status;
       runToLap(h, 3);
-      expect(h.said()).toEqual([]);
+      expect(h.said()).toEqual([LEARN_REFERENCE]);
       const notes = h.engine.log.filter((d) => d.ruleId === 'learnReference');
-      expect(notes.map((d) => d.outcome)).toEqual(['panel']);
+      expect(notes.map((d) => d.outcome)).toEqual(['spoken']);
       expect(notes[0]!.label).toMatch(/primeira volta válida/);
     }
   });

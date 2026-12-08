@@ -19,10 +19,13 @@ import {
   cornerSegment,
   fromCornerSegment,
   gearSegment,
+  playbackKeys,
+  RADIO_SEQUENCE_GAP_MS,
   type RadioEntry,
   toCornerSegment,
 } from './phrases.ts';
-import { TASK_VOICE_MANIFEST } from './task-voice-manifest.ts';
+import { PT_BR_LINES } from './pt-br-lines.ts';
+import { TASK_VOICE_MANIFEST } from './recorded-task-catalog.ts';
 
 /** Bump when pieces are added; the packs on GitHub carry the same number. */
 export const TASK_DICTIONARY_VERSION = 1;
@@ -41,7 +44,7 @@ export interface TaskPiece {
   id: string;
   /** Clip key and pt-BR text. */
   key: string;
-  /** What the pt-BR voice reads, when it differs from `key` (e.g. "tê sete"). */
+  /** Spoken locator, e.g. "curva sete" for T7. */
   say?: string;
   en: string;
   es: string;
@@ -206,7 +209,7 @@ const BEFORE_PIECES: TaskPiece[] = Array.from({ length: MAX_TASK_CORNER }, (_, i
     `Antes da T${i + 1}`,
     `Before turn ${NUM_EN[i + 1]}`,
     `Antes de la curva ${NUM_ES[i + 1]}`,
-    `Antes da tê ${NUM_PT[i + 1]}`,
+    `Antes da curva ${NUM_PT[i + 1]}`,
   ),
 );
 const AFTER_PIECES: TaskPiece[] = Array.from({ length: MAX_TASK_CORNER }, (_, i) =>
@@ -215,7 +218,7 @@ const AFTER_PIECES: TaskPiece[] = Array.from({ length: MAX_TASK_CORNER }, (_, i)
     `Depois da T${i + 1}`,
     `After turn ${NUM_EN[i + 1]}`,
     `Después de la curva ${NUM_ES[i + 1]}`,
-    `Depois da tê ${NUM_PT[i + 1]}`,
+    `Depois da curva ${NUM_PT[i + 1]}`,
   ),
 );
 
@@ -715,9 +718,10 @@ export function taskPieceText(id: string, language: Language): string | null {
   return key ? localizedRadioUtterance(key, language) : null;
 }
 
-/** What the voice of a language reads for a piece (the pt-BR `say` spells "T7" as "tê sete"). */
+/** Keep playback keys stable while localizing the spoken line. */
 function entryFor(piece: TaskPiece, language: Language): RadioEntry {
-  if (language === 'pt-BR') return { text: piece.key, say: piece.say ?? piece.key };
+  if (language === 'pt-BR')
+    return { text: piece.key, say: piece.say ?? PT_BR_LINES[piece.key] ?? piece.key };
   return { text: piece.key, say: language === 'en' ? piece.en : piece.es };
 }
 
@@ -977,18 +981,25 @@ function sentenceText(
   return parts.join(' ').replace(/\s+/g, ' ').trim();
 }
 
-/** The longest real duration (ms) of each clip across the voices, from the generated manifest. */
-const REAL_MS = new Map<string, number>();
-for (const voice of Object.values(TASK_VOICE_MANIFEST.voices)) {
-  for (const [key, [, length]] of Object.entries(voice.clips)) {
-    const ms = (length / TASK_VOICE_MANIFEST.sampleRate) * 1000;
-    if (ms > (REAL_MS.get(key) ?? 0)) REAL_MS.set(key, ms);
-  }
+/** A driver hears one voice throughout a task. Budget for the longest complete reading. */
+function taskDurationMs(keys: string[]): number {
+  const voices = Object.values(TASK_VOICE_MANIFEST.voices);
+  const durations = (voices.length ? voices : [undefined]).map((voice) => {
+    const playback = playbackKeys(voice?.clips ?? {}, keys);
+    return (
+      playback.reduce((sum, key) => {
+        const samples = voice?.clips[key]?.[1];
+        const ms =
+          samples === undefined
+            ? 280 + 62 * key.replace(/[^\p{L}\p{N}]/gu, '').length
+            : (samples * 1000) / TASK_VOICE_MANIFEST.sampleRate;
+        return sum + ms;
+      }, 0) +
+      RADIO_SEQUENCE_GAP_MS * (playback.length - 1)
+    );
+  });
+  return Math.max(...durations);
 }
-
-/** A clip's duration: the real one when the packs exist, else an estimate from its letters. */
-const SEGMENT_MS = (key: string) =>
-  REAL_MS.get(key) ?? 280 + 62 * key.replace(/[^\p{L}\p{N}]/gu, '').length;
 
 /**
  * Composes a request into a sentence. With `corners` (and the lap length) an `atM` position is
@@ -1035,7 +1046,7 @@ export function composeTask(
   const ids = [...focusIds, ...w.ids, ...a.ids, ...purposeIds];
 
   const keys = ids.map((id) => taskPieceKey(id)!);
-  const estimatedMs = keys.reduce((sum, k) => sum + SEGMENT_MS(k), 0) + 60 * (keys.length - 1);
+  const estimatedMs = taskDurationMs(keys);
   if (keys.length > TASK_BUDGET.maxClips || estimatedMs > TASK_BUDGET.maxMs) {
     return fail(
       'tooLong',

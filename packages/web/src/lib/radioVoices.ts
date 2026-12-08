@@ -18,7 +18,7 @@ export interface RadioVoice {
    */
   name: string;
   /** Position in the picker, 1 to 3: the user knows the voice as 'Voz 1', 'Voice 2'... */
-  slot: 1 | 2 | 3;
+  slot: 1 | 2 | 3 | 4;
   description: string;
 }
 
@@ -53,6 +53,14 @@ export const RADIO_VOICES: readonly RadioVoice[] = [
     name: 'Bruno',
     slot: 3,
     description: 'grave e calmo',
+  },
+  {
+    id: 'radio:rafael',
+    pack: 'rafael',
+    language: 'pt-BR',
+    name: 'Rafael',
+    slot: 4,
+    description: 'rádio de pista, com bip e chiado',
   },
   {
     id: 'radio:en-michael',
@@ -126,4 +134,9 @@ export function radioVoice(id: string): RadioVoice | undefined {
  */
 export function migrateRadioVoice(saved: unknown): string {
   return typeof saved === 'string' && radioVoice(saved) ? saved : DEFAULT_RADIO_VOICE;
+}
+
+/** The recorded engineer selected automatically with the UI language. */
+export function languageRadioVoice(language: Language): RadioVoice {
+  return language === 'pt-BR' ? radioVoice('radio:rafael')! : defaultRadioVoice(language);
 }

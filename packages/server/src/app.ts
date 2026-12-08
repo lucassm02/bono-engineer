@@ -3,6 +3,8 @@
  * dashboard, wired to a Gt7Runtime created here (so `statusExtras` reports LAN URLs and devices).
  */
 
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fastifyWebsocket from '@fastify/websocket';
 import { Gt7Runtime, type Gt7RuntimeOptions } from '@gt7/core';
 import { MCP_HTTP_PATH, mountMcpHttp } from '@gt7/mcp';
@@ -94,7 +96,12 @@ export async function createApp(opts: CreateAppOptions = {}): Promise<Gt7Server>
   hub = new WsHub(runtime, { ...opts.hub, serverVersion, firewall: () => firewall.status });
   const wsHub = hub;
   const coach = new CoachService(runtime, opts.coach);
-  const taskVoice = new TaskVoiceService(runtime.store, opts.taskVoice);
+  const taskVoice = new TaskVoiceService(runtime.store, {
+    bundledDir: opts.webDist
+      ? join(opts.webDist, 'radio/tasks')
+      : fileURLToPath(new URL('../../web/public/radio/tasks', import.meta.url)),
+    ...opts.taskVoice,
+  });
   const dailies = new DailyRacesService({
     dataDir: runtime.store.dataDir,
     appVersion: serverVersion,

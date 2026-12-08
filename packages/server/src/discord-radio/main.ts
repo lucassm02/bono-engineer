@@ -11,7 +11,6 @@ import {
 } from '@discordjs/voice';
 import {
   type ClientMessage,
-  ENGINEER_PACES,
   effectiveRadioMode,
   type HelloMessage,
   RADIO_STALE_MS,
@@ -247,7 +246,7 @@ export function startDiscordRadio(
               anticipationMs: preferences.anticipationMs,
             }),
           );
-          audio?.configurePlayback(preferences.volume, ENGINEER_PACES[preferences.pace]);
+          audio?.configurePlayback(preferences.volume, 1);
         }
       }
       if (msg.type !== 'frame' || !selected || !audible || !ready()) return;

@@ -1,35 +1,7 @@
 import { t, useLanguage } from '../lib/i18n.ts';
-import { defaultRadioVoice, RADIO_VOICES, voiceLabel, voiceLabelOf } from '../lib/radioVoices.ts';
-import {
-  setEngineerVoice,
-  stopEngineerPreview,
-  testEngineerVoice,
-  useEngineer,
-} from '../state/engineer.ts';
+import { defaultRadioVoice, voiceLabel, voiceLabelOf } from '../lib/radioVoices.ts';
+import { stopEngineerPreview, testEngineerVoice, useEngineer } from '../state/engineer.ts';
 import { Icon } from './ui/Icon.tsx';
-
-export function RadioVoicePicker() {
-  const language = useLanguage();
-  const voiceUri = useEngineer((state) => state.voiceUri);
-  const pace = useEngineer((state) => state.pace);
-  return (
-    <label className="ui-field">
-      <span className="ui-label">{t('Voz do engenheiro')}</span>
-      <select
-        className="ui-select"
-        disabled={typeof AudioContext === 'undefined' && !window.bonoDiscord}
-        value={voiceUri}
-        onChange={(event) => setEngineerVoice(event.currentTarget.value, pace)}
-      >
-        {RADIO_VOICES.filter((voice) => voice.language === language).map((voice) => (
-          <option key={voice.id} value={voice.id}>
-            {`${voiceLabel(voice)} · ${voice.description}`}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 export function RadioVoicePreview() {
   const loading = useEngineer((state) => state.voiceLoading);

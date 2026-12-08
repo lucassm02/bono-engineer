@@ -99,6 +99,6 @@ export function discordConfig(env: NodeJS.ProcessEnv) {
     bonoToken: env.BONO_DISCORD_BONO_TOKEN || undefined,
     engine,
     volume,
-    voice: env.BONO_DISCORD_VOICE ?? 'alex',
+    voice: env.BONO_DISCORD_VOICE ?? 'rafael',
   };
 }

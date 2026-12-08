@@ -112,7 +112,7 @@ const PT: HelpContent = {
       id: 'engineer',
       icon: 'radio',
       title: 'O engenheiro e as vozes',
-      description: 'Ligar, escolher a voz e ajustar como ele fala.',
+      description: 'Ligar o engenheiro e ajustar quando ele fala.',
     },
     {
       id: 'live',
@@ -220,21 +220,11 @@ const PT: HelpContent = {
     {
       id: 'choose-voice',
       topic: 'engineer',
-      title: 'Escolher a voz',
-      summary:
-        'Cada idioma tem três vozes numeradas. As falas já vêm gravadas: funcionam sem internet.',
-      steps: [
-        'Abra Configurações → Engenheiro → Voz.',
-        'Escolha uma das três e clique em Testar voz.',
-      ],
-      items: [
-        'Voz 1 (padrão): timbre médio, direto.',
-        'Voz 2: mais clara e enérgica.',
-        'Voz 3: grave e calma.',
-      ],
-      note: 'Trocar o idioma do app troca também as vozes, e o Bono lembra a sua escolha em cada idioma (Configurações → Contas e dados → Idioma do app).',
-      links: [lnk('Escolher a voz', routes.config('engineer'))],
-      keywords: 'voz 1 voz 2 voz 3 timbre ouvir testar idioma',
+      title: 'Ouvir a voz',
+      summary: 'O engenheiro acompanha o idioma do aplicativo e fala no ritmo da gravação.',
+      steps: ['Abra Configurações → Engenheiro e toque em Testar voz.'],
+      links: [lnk('Testar voz', routes.config('engineer'))],
+      keywords: 'Testar voz',
     },
     {
       id: 'radio-calls',
@@ -243,7 +233,6 @@ const PT: HelpContent = {
       summary: 'Ajustes finos que ficam em Mais opções, em Configurações → Engenheiro.',
       items: [
         'Nível de fala: Essencial, Detalhado ou Mudo.',
-        'Ritmo da fala: Calmo, Normal ou Rápido.',
         'Antecipação: quanto antes da curva ele avisa. Com o Discord, o atraso medido entra na conta.',
         'Resumo do treino: com que frequência ele resume as voltas.',
         'Reforço positivo: avisa também quando você acerta a curva.',
@@ -749,7 +738,7 @@ const EN: HelpContent = {
       id: 'engineer',
       icon: 'radio',
       title: 'The engineer and voices',
-      description: 'Turn it on, pick a voice and tune how it talks.',
+      description: 'Enable the engineer and adjust when calls play.',
     },
     {
       id: 'live',
@@ -855,21 +844,11 @@ const EN: HelpContent = {
     {
       id: 'choose-voice',
       topic: 'engineer',
-      title: 'Pick the voice',
-      summary:
-        'Each language has three numbered voices. The calls are pre-recorded, so they work offline.',
-      steps: [
-        'Open Settings → Engineer → Voice.',
-        'Pick one of the three and click Preview voice.',
-      ],
-      items: [
-        'Voice 1 (default): mid-range, direct.',
-        'Voice 2: clearer and more energetic.',
-        'Voice 3: deep and calm.',
-      ],
-      note: 'Changing the app language also changes the voices, and Bono remembers your pick for each language (Settings → Accounts and data → App language).',
-      links: [lnk('Pick the voice', routes.config('engineer'))],
-      keywords: 'voice 1 voice 2 voice 3 tone listen test language',
+      title: 'Preview the voice',
+      summary: 'The engineer follows the app language and uses the recorded speech rate.',
+      steps: ['Open Settings → Engineer and select Preview voice.'],
+      links: [lnk('Preview voice', routes.config('engineer'))],
+      keywords: 'Preview voice',
     },
     {
       id: 'radio-calls',
@@ -878,7 +857,6 @@ const EN: HelpContent = {
       summary: 'Fine settings under More options, in Settings → Engineer.',
       items: [
         'Speech level: Essential, Detailed or Muted.',
-        'Speech pace: Slow, Normal or Fast.',
         'Call lead time: how early before the corner it warns you. With Discord, the measured delay counts too.',
         'Practice summary: how often it sums up your laps.',
         'Positive feedback: also tells you when you nail a corner.',
@@ -1385,7 +1363,7 @@ const ES: HelpContent = {
       id: 'engineer',
       icon: 'radio',
       title: 'El ingeniero y las voces',
-      description: 'Activarlo, elegir la voz y ajustar cómo habla.',
+      description: 'Activarlo y ajustar cuándo habla.',
     },
     {
       id: 'live',
@@ -1494,21 +1472,11 @@ const ES: HelpContent = {
     {
       id: 'choose-voice',
       topic: 'engineer',
-      title: 'Elegir la voz',
-      summary:
-        'Cada idioma tiene tres voces numeradas. Las frases vienen grabadas: funcionan sin internet.',
-      steps: [
-        'Abre Configuración → Ingeniero → Voz.',
-        'Elige una de las tres y haz clic en Probar voz.',
-      ],
-      items: [
-        'Voz 1 (predeterminada): tono medio y directo.',
-        'Voz 2: clara y enérgica.',
-        'Voz 3: grave y tranquila.',
-      ],
-      note: 'Cambiar el idioma de la app cambia también las voces, y Bono recuerda tu elección en cada idioma (Configuración → Cuentas y datos → Idioma de la app).',
-      links: [lnk('Elegir la voz', routes.config('engineer'))],
-      keywords: 'voz 1 voz 2 voz 3 tono escuchar probar idioma',
+      title: 'Probar la voz',
+      summary: 'El ingeniero usa el idioma de la aplicación y el ritmo de la grabación.',
+      steps: ['Abre Configuración → Ingeniero y pulsa Probar voz.'],
+      links: [lnk('Probar voz', routes.config('engineer'))],
+      keywords: 'Probar voz',
     },
     {
       id: 'radio-calls',
@@ -1517,7 +1485,6 @@ const ES: HelpContent = {
       summary: 'Ajustes finos en Más opciones, dentro de Configuración → Ingeniero.',
       items: [
         'Nivel de habla: Esencial, Detallado o Silenciado.',
-        'Ritmo de voz: Lento, Normal o Rápido.',
         'Anticipación: con cuánta antelación avisa antes de la curva. Con Discord, cuenta también el retardo medido.',
         'Resumen de entrenamiento: cada cuánto resume tus vueltas.',
         'Refuerzo positivo: avisa también cuando aciertas la curva.',

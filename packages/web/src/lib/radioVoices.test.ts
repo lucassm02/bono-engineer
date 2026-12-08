@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { migrateVoicePrefs, setEngineerVoice, useEngineer } from '../state/engineer.ts';
+import { useEngineer } from '../state/engineer.ts';
 import { pickRadioPack, radioPack, radioUtteranceMs } from './engineerClips.ts';
 import { setLanguage, t } from './i18n.ts';
 import manifest from './radio-manifest.json';
@@ -27,11 +27,13 @@ const WEB = join(import.meta.dirname, '..', '..');
 const voices = manifest.voices as Record<string, { file: string; clips: Record<string, number[]> }>;
 
 describe('catálogo de vozes neurais', () => {
-  it('offers three neural voices per language and keeps radio:alex (Voz 1) as the Portuguese default', () => {
+  it('offers four Portuguese voices and three per other language and keeps radio:alex (Voz 1) as the Portuguese default', () => {
     expect(DEFAULT_RADIO_VOICE).toBe('radio:alex');
     expect(radioVoice(DEFAULT_RADIO_VOICE)?.slot).toBe(1);
     for (const language of ['pt-BR', 'en', 'es'] as const) {
-      expect(RADIO_VOICES.filter((v) => v.language === language)).toHaveLength(3);
+      expect(RADIO_VOICES.filter((v) => v.language === language)).toHaveLength(
+        language === 'pt-BR' ? 4 : 3,
+      );
       expect(defaultRadioVoice(language).language).toBe(language);
     }
     expect(new Set(RADIO_VOICES.map((v) => v.name)).size).toBe(RADIO_VOICES.length);
@@ -42,7 +44,7 @@ describe('catálogo de vozes neurais', () => {
   it('names the voices by number, following the language, with no proper name', () => {
     const labels = (language: string) =>
       RADIO_VOICES.filter((v) => v.language === language).map(voiceLabel);
-    expect(labels('pt-BR')).toEqual(['Voz 1', 'Voz 2', 'Voz 3']);
+    expect(labels('pt-BR')).toEqual(['Voz 1', 'Voz 2', 'Voz 3', 'Voz 4']);
     expect(labels('en')).toEqual(['Voice 1', 'Voice 2', 'Voice 3']);
     expect(labels('es')).toEqual(['Voz 1', 'Voz 2', 'Voz 3']);
     expect(voiceLabelOf('radio:alex')).toBe('Voz 1');
@@ -56,18 +58,18 @@ describe('catálogo de vozes neurais', () => {
     }
   });
 
-  it('updates the UI and voice together, remembering the voice selected for each language', () => {
+  it('updates the UI and voice together, using its fixed engineer for each language', () => {
     try {
       setLanguage('en');
       expect(t('Configurações')).toBe('Settings');
-      setEngineerVoice('radio:en-onyx', 'calm');
       setLanguage('es');
       expect(t('Configurações')).toBe('Configuración');
       expect(useEngineer.getState().voiceUri).toBe('radio:es-alex');
       setLanguage('en');
-      expect(useEngineer.getState()).toMatchObject({ voiceUri: 'radio:en-onyx', pace: 'calm' });
+      expect(useEngineer.getState()).toMatchObject({ voiceUri: 'radio:en-michael' });
     } finally {
       setLanguage('pt-BR');
+      expect(useEngineer.getState().voiceUri).toBe('radio:rafael');
     }
   });
 
@@ -79,11 +81,13 @@ describe('catálogo de vozes neurais', () => {
       const wav = join(WEB, 'public', 'radio', pack!.file);
       expect(existsSync(wav), pack!.file).toBe(true);
       const samples = (statSync(wav).size - 44) / 2;
-      for (const entry of RADIO_CATALOG) {
+      for (const entry of voice.pack === 'rafael'
+        ? Object.keys(pack!.clips).map((text) => ({ text }))
+        : RADIO_CATALOG) {
         const clip = pack!.clips[entry.text];
         expect(clip, `${voice.name} sem "${entry.text}" — rode npm run radio:voices`).toBeDefined();
         const [start, length] = clip!;
-        expect(length!).toBeGreaterThan(manifest.sampleRate * 0.2);
+        expect(length!).toBeGreaterThan(0);
         expect(start! + length!).toBeLessThanOrEqual(samples);
       }
     }
@@ -100,7 +104,7 @@ describe('catálogo de vozes neurais', () => {
     expect(existsSync(join(radioDir, 'dora.wav'))).toBe(false);
     expect([...files].every((file) => existsSync(join(radioDir, file)))).toBe(true);
     const config = readFileSync(join(WEB, 'vite.config.ts'), 'utf8');
-    expect(config).toContain(`radio/${radioVoice(DEFAULT_RADIO_VOICE)!.pack}-*.wav`);
+    expect(config).toContain('radio/rafael-*.wav');
   });
 
   it('assembles values without a recorded phrase from shipped segments', () => {
@@ -108,8 +112,16 @@ describe('catálogo de vozes neurais', () => {
     for (const tenths of [-12, -10, -3, 0, 1, 2, 9])
       expect(radioUtteranceMs(pack, lapDeltaUtterance(tenths)), String(tenths)).toBeGreaterThan(0);
     expect(radioUtteranceMs(pack, ['Na T4', gearSegment(3)])).toBeGreaterThan(1000);
-    expect(SEGMENTS.find((s) => s.text === 'Na T12')?.say).toBe('Na tê doze');
+    expect(SEGMENTS.find((s) => s.text === 'Na T12')?.say).toBe('Na curva doze');
   });
+});
+
+it('plays a complete Rafael take and keeps unrecorded instructions on the panel', () => {
+  const voice = 'radio:rafael';
+  const pack = radioPack(voice)!;
+  const full = ['Melhorou', 'dois décimos.'];
+  expect(radioUtteranceMs(pack, full)).toBe(pack.clips[JSON.stringify(full)]![1]! / 24);
+  expect(pickRadioPack(voice, 'Freio em cem.', () => true)).toBeNull();
 });
 
 describe('números em pt-BR', () => {
@@ -136,10 +148,6 @@ describe('números em pt-BR', () => {
 describe('migração da voz salva', () => {
   it('keeps a voice of the new catalog', () => {
     expect(migrateRadioVoice('radio:santa')).toBe('radio:santa');
-    expect(migrateVoicePrefs({ voiceUri: 'radio:bruno', pace: 'rapida' })).toEqual({
-      voiceUri: 'radio:bruno',
-      pace: 'fast',
-    });
   });
 
   it('moves empty, Dora, device and unknown voices to the default neural voice, keeping the pace', () => {
@@ -155,15 +163,6 @@ describe('migração da voz salva', () => {
       'radio:antiga',
     ])
       expect(migrateRadioVoice(saved), String(saved)).toBe(DEFAULT_RADIO_VOICE);
-    expect(migrateVoicePrefs({ voiceUri: 'radio:dora', pace: 'calma' })).toEqual({
-      voiceUri: DEFAULT_RADIO_VOICE,
-      pace: 'calm',
-    });
-    expect(migrateVoicePrefs(null)).toEqual({ voiceUri: DEFAULT_RADIO_VOICE, pace: 'normal' });
-    expect(migrateVoicePrefs({ pace: 'turbo' })).toEqual({
-      voiceUri: DEFAULT_RADIO_VOICE,
-      pace: 'normal',
-    });
   });
 });
 

@@ -129,7 +129,7 @@ export function taskRoutes(app: FastifyInstance, ctx: RouteContext): void {
     const b = bodyObject(req.body);
     if (typeof b.enabled !== 'boolean')
       throw badRequest('O campo "enabled" deve ser true ou false.');
-    const voice = voiceParam(b.voice ?? 'alex');
+    const voice = voiceParam(b.voice ?? 'rafael');
     ctx.taskVoice.setEnabled(b.enabled);
     return b.enabled ? ctx.taskVoice.ensure(voice) : ctx.taskVoice.status(voice);
   });

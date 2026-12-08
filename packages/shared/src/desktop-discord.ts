@@ -84,7 +84,7 @@ export const EMPTY_DISCORD_CONFIG: StoredDiscordConfig = {
   delay: '',
   enabled: false,
   brakePercent: false,
-  voice: 'alex',
+  voice: 'rafael',
   botName: '',
   guildName: '',
   channelName: '',
@@ -102,13 +102,14 @@ export function migrateDiscordConfig(value: unknown): StoredDiscordConfig {
     typeof raw[key] === 'string' ? (raw[key] as string) : EMPTY_DISCORD_CONFIG[key];
   const flag = (key: 'enabled' | 'brakePercent') =>
     typeof raw[key] === 'boolean' ? (raw[key] as boolean) : EMPTY_DISCORD_CONFIG[key];
+  const voice = typeof raw.voice === 'string' ? raw.voice : '';
   return {
     channelId: text('channelId') as string,
     followUserId: text('followUserId') as string,
     delay: text('delay') as string,
     enabled: flag('enabled'),
     brakePercent: flag('brakePercent'),
-    voice: text('voice') as string,
+    voice: voice.startsWith('en-') ? 'en-michael' : voice.startsWith('es-') ? 'es-alex' : 'rafael',
     botName: text('botName') as string,
     guildName: text('guildName') as string,
     channelName: text('channelName') as string,

@@ -1,0 +1,92 @@
+BONO ENGINEER | ROTEIRO DE ESCUTA · HEITOR · GT7
+
+Voz de referência: Heitor, português do Brasil, ritmo rápido, emoção contente. Gere cada linha separadamente. Os números e as curvas abaixo são exemplos dos valores que o Bono consegue preencher. Cada seção reúne situações alternativas. Para o primeiro teste, ouça uma chamada de box, uma correção de curva e uma bandeirada com o motor do jogo ao fundo.
+
+CORRIDA | Do grid à bandeirada
+No grid, fala de perto. Na última volta, basta o aviso. Na chegada, deixa a satisfação aparecer depois da posição.
+
+Tô no rádio. Boa corrida.
+Você tá virando mais rápido. Boa.
+Boa, o ritmo voltou.
+Tá mantendo o ritmo.
+Atenção na curva quatro, a gente tá perdendo tempo ali.
+Na curva sete, pega um pouco mais leve na próxima passagem.
+Respira. Vamos buscar essa posição de volta.
+Última volta.
+Bandeirada. Pê cinco. Boa corrida.
+Bandeirada. Pê três. Boa recuperação no fim.
+
+ESTRATÉGIA | Quando muda a decisão do piloto
+A estimativa vem do consumo ou do desgaste do próprio carro. Fala o número com clareza. Na sugestão de parada, mantém a voz calma. Na ordem de entrar, destaca “nessa”.
+
+Nesse consumo, dá pra mais cinco voltas.
+Nesse consumo, dá pra mais duas voltas.
+Nesse consumo, dá pra mais uma volta.
+Pelo consumo, não dá mais uma volta inteira.
+Nesse consumo, vai faltar pra bandeirada. Tira o pé mais cedo.
+Mais uma na pista. Box na próxima.
+Box, box. Entra nessa volta.
+Pneus frios. Vai com calma nas primeiras curvas.
+Pneus na temperatura certa.
+Pneus quentes. Pega leve por umas curvas.
+Pelo desgaste, restam umas quatro voltas de pneu. Prepara a parada.
+Pelo desgaste, esses pneus têm no máximo mais duas voltas.
+Mais duas voltas de pneu, no máximo. Minha sugestão é parar.
+Pelo desgaste, os pneus chegaram no limite.
+
+TREINO | Antes da curva, com uma volta de referência
+Faz uma chamada de cada vez. “Em cem metros” indica distância até a ação. O piloto pode escolher a placa de cem como referência numa tarefa específica.
+
+Freada forte em cento e cinquenta metros.
+Toque no freio em cinquenta metros.
+Oitenta por cento de freio em cem metros.
+Freia.
+Vai soltando o freio.
+Deixa rolar.
+Terceira marcha.
+Acelera aos poucos.
+
+TREINO | Depois que o carro endireitar
+Liga o que aconteceu ao próximo gesto. Dá uma pausa curta entre a observação e a dica. Um tom de conversa funciona mesmo quando o piloto errou.
+
+Na curva quatro, você ficou no freio tempo demais. Começa a soltar o freio quando virar.
+Na curva um, você freou cedo. Na próxima, freia um pouco mais tarde.
+Na curva três, você demorou a acelerar. Tenta voltar no acelerador mais cedo.
+Na curva seis, você ficou sem frear nem acelerar. Encurta a pausa entre o freio e o acelerador.
+Na curva nove, você travou a dianteira. No ponto mais forte da freada, aperta um pouco menos.
+Na curva sete, a traseira escapou. Vai soltando o freio aos poucos.
+Na curva dois, o carro saiu de frente. Na entrada, vira um pouco menos.
+Na curva oito, a traseira patinou na saída. Vai de leve no acelerador.
+
+CLASSIFICAÇÃO, META E CONSISTÊNCIA | Depois da linha, quando houver espaço
+Deixa “um décimo” bem distinto de “um segundo”. Um elogio cabe numa respiração.
+
+Melhorou dois décimos.
+Perdeu um décimo.
+Mesmo tempo da última volta.
+Pra chegar na meta, falta tirar três décimos.
+Boa volta.
+Você ganhou tempo da curva um até a curva três.
+Na curva quatro, capricha na hora de soltar o freio.
+Seus tempos variaram dois décimos. Todas as voltas na meta.
+Seus tempos variaram mais de um segundo. Metade das voltas na meta.
+
+TAREFAS APROVADAS | Lembretes escolhidos pelo piloto
+Comando curto no ponto escolhido. As distâncias e referências desta seção vêm da tarefa aprovada pelo piloto.
+
+Antes da curva sete, freia vinte metros mais tarde.
+Depois da curva sete, sobe pra quarta marcha.
+Nas curvas lentas, vai soltando o freio enquanto vira.
+Na reta dos boxes, tira o pé mais cedo pra economizar.
+Na curva quatro, usa a placa de cem como referência.
+
+REFERÊNCIAS DE DIREÇÃO | Fora da locução
+Crew Chief em português, de Gner e La Mafia Racing. A descrição pública da versão 1.01 identifica os assuntos do pacote brasileiro, entre eles pneus, combustível, posição e fim de corrida. As falas acima foram escritas para o Bono.
+https://www.youtube.com/watch?v=A9QPFqk6Bz4
+
+Crew Chief e Digital Race Engineer. O exemplo de autonomia do Crew Chief e o cálculo de voltas restantes do DRE inspiraram a forma de dar a projeção em voltas e indicar quando o consumo pede uma ação.
+https://mr_belowski.gitlab.io/CrewChiefV4/About_ChangeLog.html
+https://www.thedigitalraceengineer.com/intent-category/fuel/
+
+Mansell, da trophi.ai. A correção por curva inspirou a sequência “onde aconteceu, o que o carro fez, o que mudar na próxima”. No Bono, ela depende das regras de comparação com a referência ou de um evento de pilotagem de alta confiança.
+https://www.trophi.ai/sim-racing/mansell/

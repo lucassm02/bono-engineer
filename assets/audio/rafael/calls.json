@@ -1,0 +1,384 @@
+[
+  {
+    "file": "01-to-no-radio-boa-corrida.wav",
+    "keys": [
+      "Tô no rádio. Boa corrida."
+    ]
+  },
+  {
+    "file": "02-voce-ta-virando-mais-rapido-boa.wav",
+    "keys": [
+      "Seu ritmo melhorou. Boa."
+    ]
+  },
+  {
+    "file": "03-boa-o-ritmo-voltou.wav",
+    "keys": [
+      "Boa, o ritmo voltou."
+    ]
+  },
+  {
+    "file": "04-ta-mantendo-o-ritmo.wav",
+    "keys": [
+      "Ritmo estável. Mantém."
+    ]
+  },
+  {
+    "file": "05-atencao-na-curva-quatro-a-gente-ta-perdendo-tempo-ali.wav",
+    "keys": [
+      "Atenção na T4",
+      "a gente tá perdendo tempo ali."
+    ]
+  },
+  {
+    "file": "06-na-curva-sete-pega-um-pouco-mais-leve-na-proxima-passagem.wav",
+    "keys": [
+      "Na T7",
+      "mais calma na próxima passagem."
+    ]
+  },
+  {
+    "file": "07-respira-vamos-buscar-essa-posicao-de-volta.wav",
+    "keys": [
+      "Foco. Dá pra recuperar essa posição."
+    ]
+  },
+  {
+    "file": "08-ultima-volta.wav",
+    "keys": [
+      "Última volta."
+    ]
+  },
+  {
+    "file": "09-bandeirada-pe-cinco-boa-corrida.wav",
+    "keys": [
+      "Bandeirada.",
+      "P5.",
+      "Boa corrida."
+    ]
+  },
+  {
+    "file": "10-bandeirada-pe-tres-boa-recuperacao-no-fim.wav",
+    "keys": [
+      "Bandeirada.",
+      "P3.",
+      "Boa recuperação no fim."
+    ]
+  },
+  {
+    "file": "11-nesse-consumo-da-pra-mais-cinco-voltas.wav",
+    "keys": [
+      "Combustível para cinco voltas."
+    ]
+  },
+  {
+    "file": "12-nesse-consumo-da-pra-mais-duas-voltas.wav",
+    "keys": [
+      "Combustível para duas voltas."
+    ]
+  },
+  {
+    "file": "13-nesse-consumo-da-pra-mais-uma-volta.wav",
+    "keys": [
+      "Combustível para uma volta."
+    ]
+  },
+  {
+    "file": "14-pelo-consumo-nao-da-mais-uma-volta-inteira.wav",
+    "keys": [
+      "Combustível para menos de uma volta."
+    ]
+  },
+  {
+    "file": "15-nesse-consumo-vai-faltar-pra-bandeirada-tira-o-pe-mais-cedo.wav",
+    "keys": [
+      "Nesse ritmo, falta combustível para terminar. Economize nesta volta."
+    ]
+  },
+  {
+    "file": "16-mais-uma-na-pista-box-na-proxima.wav",
+    "keys": [
+      "Box na próxima volta."
+    ]
+  },
+  {
+    "file": "17-box-box-entra-nessa-volta.wav",
+    "keys": [
+      "Box nesta volta."
+    ]
+  },
+  {
+    "file": "18-pneus-frios-vai-com-calma-nas-primeiras-curvas.wav",
+    "keys": [
+      "Pneus frios. Aqueça progressivamente."
+    ]
+  },
+  {
+    "file": "19-pneus-na-temperatura-certa.wav",
+    "keys": [
+      "Pneus na faixa."
+    ]
+  },
+  {
+    "file": "20-pneus-quentes-pega-leve-por-umas-curvas.wav",
+    "keys": [
+      "Pneus quentes."
+    ]
+  },
+  {
+    "file": "21-pelo-desgaste-restam-umas-quatro-voltas-de-pneu-prepara-a-parada.wav",
+    "keys": [
+      "Pneus perto do limite em cerca de quatro voltas. Prepare a parada."
+    ]
+  },
+  {
+    "file": "22-pelo-desgaste-esses-pneus-tem-no-maximo-mais-duas-voltas.wav",
+    "keys": [
+      "Limite estimado dos pneus em até duas voltas."
+    ]
+  },
+  {
+    "file": "23-mais-duas-voltas-de-pneu-no-maximo-minha-sugestao-e-parar.wav",
+    "keys": [
+      "Pneus no limite em até duas voltas. Sugiro box."
+    ]
+  },
+  {
+    "file": "24-pelo-desgaste-os-pneus-chegaram-no-limite.wav",
+    "keys": [
+      "Pneus no limite estimado."
+    ]
+  },
+  {
+    "file": "25-freada-forte-em-cento-e-cinquenta-metros.wav",
+    "keys": [
+      "Freada forte em cento e cinquenta."
+    ]
+  },
+  {
+    "file": "26-toque-no-freio-em-cinquenta-metros.wav",
+    "keys": [
+      "Toque no freio em cinquenta."
+    ]
+  },
+  {
+    "file": "27-oitenta-por-cento-de-freio-em-cem-metros.wav",
+    "keys": [
+      "oitenta por cento de freio",
+      "em cem metros."
+    ]
+  },
+  {
+    "file": "28-freia.wav",
+    "keys": [
+      "Freia."
+    ]
+  },
+  {
+    "file": "29-vai-soltando-o-freio.wav",
+    "keys": [
+      "Vai soltando o freio."
+    ]
+  },
+  {
+    "file": "30-deixa-rolar.wav",
+    "keys": [
+      "Deixa rolar."
+    ]
+  },
+  {
+    "file": "31-terceira-marcha.wav",
+    "keys": [
+      "Terceira marcha."
+    ]
+  },
+  {
+    "file": "32-acelera-aos-poucos.wav",
+    "keys": [
+      "Acelera, suave."
+    ]
+  },
+  {
+    "file": "33-na-curva-quatro-voce-ficou-no-freio-tempo-demais-comeca-a-soltar-o-freio-quando-virar.wav",
+    "keys": [
+      "Na T4",
+      "você segurou o freio.",
+      "Na próxima, comece a soltar quando virar."
+    ]
+  },
+  {
+    "file": "34-na-curva-um-voce-freou-cedo-na-proxima-freia-um-pouco-mais-tarde.wav",
+    "keys": [
+      "Na T1",
+      "você freou cedo.",
+      "Na próxima, freie mais tarde."
+    ]
+  },
+  {
+    "file": "35-na-curva-tres-voce-demorou-a-acelerar-tenta-voltar-no-acelerador-mais-cedo.wav",
+    "keys": [
+      "Na T3",
+      "você demorou a acelerar.",
+      "Na próxima, acelere mais cedo."
+    ]
+  },
+  {
+    "file": "36-na-curva-seis-voce-ficou-sem-frear-nem-acelerar-encurta-a-pausa-entre-o-freio-e-o-acelerador.wav",
+    "keys": [
+      "Na T6",
+      "você ficou sem pedal.",
+      "Na próxima, emende freio e acelerador."
+    ]
+  },
+  {
+    "file": "37-na-curva-nove-voce-travou-a-dianteira-no-ponto-mais-forte-da-freada-aperta-um-pouco-menos.wav",
+    "keys": [
+      "Na T9",
+      "você travou a dianteira.",
+      "Na próxima, alivie o pico do freio."
+    ]
+  },
+  {
+    "file": "38-na-curva-sete-a-traseira-escapou-vai-soltando-o-freio-aos-poucos.wav",
+    "keys": [
+      "Na T7",
+      "a traseira escapou.",
+      "Na próxima, solte o freio mais suave."
+    ]
+  },
+  {
+    "file": "39-na-curva-dois-o-carro-saiu-de-frente-na-entrada-vira-um-pouco-menos.wav",
+    "keys": [
+      "Na T2",
+      "o carro saiu de frente.",
+      "Na próxima, vire menos na entrada."
+    ]
+  },
+  {
+    "file": "40-na-curva-oito-a-traseira-patinou-na-saida-vai-de-leve-no-acelerador.wav",
+    "keys": [
+      "Na T8",
+      "a traseira patinou na saída.",
+      "Na próxima, dose o acelerador."
+    ]
+  },
+  {
+    "file": "41-melhorou-dois-decimos.wav",
+    "keys": [
+      "Melhorou",
+      "dois décimos."
+    ]
+  },
+  {
+    "file": "42-perdeu-um-decimo.wav",
+    "keys": [
+      "Perdeu",
+      "um décimo."
+    ]
+  },
+  {
+    "file": "43-mesmo-tempo-da-ultima-volta.wav",
+    "keys": [
+      "Mesmo tempo."
+    ]
+  },
+  {
+    "file": "44-pra-chegar-na-meta-falta-tirar-tres-decimos.wav",
+    "keys": [
+      "Distância para a meta:",
+      "três décimos."
+    ]
+  },
+  {
+    "file": "45-boa-volta.wav",
+    "keys": [
+      "Boa volta."
+    ]
+  },
+  {
+    "file": "46-voce-ganhou-tempo-da-curva-um-ate-a-curva-tres.wav",
+    "keys": [
+      "Você melhorou",
+      "da T1",
+      "à T3."
+    ]
+  },
+  {
+    "file": "47-na-curva-quatro-capricha-na-hora-de-soltar-o-freio.wav",
+    "keys": [
+      "Na T4",
+      "foque na soltura do freio."
+    ]
+  },
+  {
+    "file": "48-seus-tempos-variaram-dois-decimos-todas-as-voltas-na-meta.wav",
+    "keys": [
+      "Variação de",
+      "dois décimos.",
+      "Todas as voltas na meta."
+    ]
+  },
+  {
+    "file": "49-seus-tempos-variaram-mais-de-um-segundo-metade-das-voltas-na-meta.wav",
+    "keys": [
+      "Variação de",
+      "mais de um segundo.",
+      "Metade das voltas na meta."
+    ]
+  },
+  {
+    "file": "50-antes-da-curva-sete-freia-vinte-metros-mais-tarde.wav",
+    "keys": [
+      "Antes da T7",
+      "Freie",
+      "vinte metros",
+      "mais tarde."
+    ],
+    "task": true
+  },
+  {
+    "file": "51-depois-da-curva-sete-sobe-pra-quarta-marcha.wav",
+    "keys": [
+      "Depois da T7",
+      "Suba para a",
+      "Quarta marcha."
+    ],
+    "task": true
+  },
+  {
+    "file": "52-nas-curvas-lentas-vai-soltando-o-freio-enquanto-vira.wav",
+    "keys": [
+      "Nas curvas lentas",
+      "Solte o freio aos poucos enquanto vira."
+    ],
+    "task": true
+  },
+  {
+    "file": "53-na-reta-dos-boxes-tira-o-pe-mais-cedo-pra-economizar.wav",
+    "keys": [
+      "Na reta dos boxes",
+      "Levante cedo para economizar."
+    ],
+    "task": true
+  },
+  {
+    "file": "54-na-curva-quatro-usa-a-placa-de-cem-como-referencia.wav",
+    "keys": [
+      "Na T4",
+      "Use a placa de cem metros como referência."
+    ],
+    "task": true
+  },
+  {
+    "file": "55-learn-reference.wav",
+    "keys": [
+      "Faz uma volta válida pra eu ter uma referência."
+    ]
+  },
+  {
+    "file": "56-drill-baseline.wav",
+    "keys": [
+      "Essa fica de referência. Vamos comparar na próxima."
+    ]
+  }
+]

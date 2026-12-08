@@ -1,0 +1,453 @@
+BONO ENGINEER | CATÁLOGO FALADO ATUAL EM PORTUGUÊS BRASILEIRO
+Uma entrada por linha. O app combina alguns fragmentos durante a reprodução. Para avaliar interpretação e pausas, use as frases inteiras do roteiro.
+
+RÁDIO | 228 entradas
+
+Tô no rádio. Na curva quatro, segura a terceira. Boa saída. Você ganhou dois décimos.
+Rádio ligado. Tô na escuta.
+Freio em cinquenta metros.
+Freio em cem metros.
+Freio em cento e cinquenta metros.
+Freio em duzentos metros.
+Freio em duzentos e cinquenta metros.
+Freio em trezentos metros.
+Freada forte em cinquenta metros.
+Freada forte em cem metros.
+Freada forte em cento e cinquenta metros.
+Freada forte em duzentos metros.
+Freada forte em duzentos e cinquenta metros.
+Freada forte em trezentos metros.
+Toque no freio em cinquenta metros.
+Toque no freio em cem metros.
+Toque no freio em cento e cinquenta metros.
+Toque no freio em duzentos metros.
+Toque no freio em duzentos e cinquenta metros.
+Toque no freio em trezentos metros.
+Solta o freio.
+Vai soltando o freio.
+Deixa rolar.
+Volta no acelerador.
+Acelera aos poucos.
+Freia.
+Pneus frios. Vai com calma nas primeiras curvas.
+Pneus na temperatura certa.
+Pneus quentes. Pega leve por umas curvas.
+Pelo desgaste, esses pneus têm no máximo mais duas voltas.
+Pelo desgaste, os pneus chegaram no limite.
+Nesse consumo, vai faltar pra bandeirada. Tira o pé mais cedo.
+Box, box. Entra nessa volta.
+Mais uma na pista. Box na próxima.
+Pelo desgaste, restam umas quatro voltas de pneu. Prepara a parada.
+Mais duas voltas de pneu, no máximo. Minha sugestão é parar.
+Essa sequência foi mais lenta. Tenta recuperar o ritmo.
+Você tá virando mais rápido. Boa.
+Boa, o ritmo voltou.
+Tá mantendo o ritmo.
+Tô no rádio. Boa corrida.
+Última volta.
+Bandeirada.
+Boa corrida.
+Boa recuperação no fim.
+Respira. Vamos buscar essa posição de volta.
+a gente tá perdendo tempo ali.
+pega um pouco mais leve na próxima passagem.
+Alivia o acelerador.
+Boa volta.
+Faz uma volta válida pra eu ter uma referência.
+Essa fica de referência. Vamos comparar na próxima.
+Mesmo tempo da última volta.
+Nesse consumo, dá pra mais cinco voltas.
+Nesse consumo, dá pra mais duas voltas.
+Nesse consumo, dá pra mais uma volta.
+Pelo consumo, não dá mais uma volta inteira.
+Você ganhou tempo
+você ganhou tempo ali.
+você ficou no freio tempo demais.
+você freou cedo.
+você demorou a acelerar.
+você ficou sem frear nem acelerar.
+Começa a soltar o freio quando virar.
+Na próxima, freia um pouco mais tarde.
+Tenta voltar no acelerador mais cedo.
+Encurta a pausa entre o freio e o acelerador.
+capricha na hora de soltar o freio.
+presta atenção no ponto de freada.
+repara na hora de voltar pro acelerador.
+encurta a pausa entre os pedais.
+confere a marcha que você tá usando.
+você travou a dianteira.
+a traseira escapou.
+o carro saiu de frente.
+a traseira patinou na saída.
+No ponto mais forte da freada, aperta um pouco menos.
+Vai soltando o freio aos poucos.
+Volta no acelerador aos poucos.
+Faz a troca de pedal com mais calma.
+Na entrada, vira um pouco menos.
+Abre o acelerador mais devagar.
+Tira um pouco de volante.
+Vai de leve no acelerador.
+Pra chegar na meta, falta tirar
+Seus tempos variaram
+Todas as voltas na meta.
+A maioria das voltas na meta.
+Metade das voltas na meta.
+Poucas voltas na meta.
+Nenhuma volta na meta.
+dez por cento de freio
+vinte por cento de freio
+trinta por cento de freio
+quarenta por cento de freio
+cinquenta por cento de freio
+sessenta por cento de freio
+setenta por cento de freio
+oitenta por cento de freio
+noventa por cento de freio
+cem por cento de freio
+em cinquenta metros.
+em cem metros.
+em cento e cinquenta metros.
+em duzentos metros.
+em duzentos e cinquenta metros.
+em trezentos metros.
+Na curva um
+Na curva dois
+Na curva três
+Na curva quatro
+Na curva cinco
+Na curva seis
+Na curva sete
+Na curva oito
+Na curva nove
+Na curva dez
+Na curva onze
+Na curva doze
+Na curva treze
+Na curva quatorze
+Na curva quinze
+Na curva dezesseis
+Na curva dezessete
+Na curva dezoito
+Na curva dezenove
+Na curva vinte
+Atenção na curva um
+Atenção na curva dois
+Atenção na curva três
+Atenção na curva quatro
+Atenção na curva cinco
+Atenção na curva seis
+Atenção na curva sete
+Atenção na curva oito
+Atenção na curva nove
+Atenção na curva dez
+Atenção na curva onze
+Atenção na curva doze
+Atenção na curva treze
+Atenção na curva quatorze
+Atenção na curva quinze
+Atenção na curva dezesseis
+Atenção na curva dezessete
+Atenção na curva dezoito
+Atenção na curva dezenove
+Atenção na curva vinte
+Pê um.
+Pê dois.
+Pê três.
+Pê quatro.
+Pê cinco.
+Pê seis.
+Pê sete.
+Pê oito.
+Pê nove.
+Pê dez.
+Pê onze.
+Pê doze.
+Pê treze.
+Pê quatorze.
+Pê quinze.
+Pê dezesseis.
+Pê dezessete.
+Pê dezoito.
+Pê dezenove.
+Pê vinte.
+da curva um
+da curva dois
+da curva três
+da curva quatro
+da curva cinco
+da curva seis
+da curva sete
+da curva oito
+da curva nove
+da curva dez
+da curva onze
+da curva doze
+da curva treze
+da curva quatorze
+da curva quinze
+da curva dezesseis
+da curva dezessete
+da curva dezoito
+da curva dezenove
+da curva vinte
+até a curva um.
+até a curva dois.
+até a curva três.
+até a curva quatro.
+até a curva cinco.
+até a curva seis.
+até a curva sete.
+até a curva oito.
+até a curva nove.
+até a curva dez.
+até a curva onze.
+até a curva doze.
+até a curva treze.
+até a curva quatorze.
+até a curva quinze.
+até a curva dezesseis.
+até a curva dezessete.
+até a curva dezoito.
+até a curva dezenove.
+até a curva vinte.
+Primeira marcha.
+Segunda marcha.
+Terceira marcha.
+Quarta marcha.
+Quinta marcha.
+Sexta marcha.
+Sétima marcha.
+Oitava marcha.
+um décimo.
+dois décimos.
+três décimos.
+quatro décimos.
+cinco décimos.
+seis décimos.
+sete décimos.
+oito décimos.
+nove décimos.
+um segundo.
+mais de um segundo.
+Melhorou
+Perdeu
+
+TAREFAS | 217 entradas
+
+Foco.
+Atenção.
+Lembrete.
+entrada
+ápice
+saída
+Na reta dos boxes
+Na linha de chegada
+Nas curvas lentas
+Nas curvas rápidas
+Nas freadas fortes
+Em todas as curvas
+Em todas as retas
+No setor um
+No setor dois
+No setor três
+No setor quatro
+No setor cinco
+No setor seis
+Antes da curva um
+Antes da curva dois
+Antes da curva três
+Antes da curva quatro
+Antes da curva cinco
+Antes da curva seis
+Antes da curva sete
+Antes da curva oito
+Antes da curva nove
+Antes da curva dez
+Antes da curva onze
+Antes da curva doze
+Antes da curva treze
+Antes da curva catorze
+Antes da curva quinze
+Antes da curva dezesseis
+Antes da curva dezessete
+Antes da curva dezoito
+Antes da curva dezenove
+Antes da curva vinte
+Depois da curva um
+Depois da curva dois
+Depois da curva três
+Depois da curva quatro
+Depois da curva cinco
+Depois da curva seis
+Depois da curva sete
+Depois da curva oito
+Depois da curva nove
+Depois da curva dez
+Depois da curva onze
+Depois da curva doze
+Depois da curva treze
+Depois da curva catorze
+Depois da curva quinze
+Depois da curva dezesseis
+Depois da curva dezessete
+Depois da curva dezoito
+Depois da curva dezenove
+Depois da curva vinte
+Freia
+Acelera
+Vira
+Entra
+mais cedo.
+mais tarde.
+mais forte no início.
+mais leve.
+mais suave.
+mais devagar.
+mais aberto.
+mais por dentro.
+um pouco
+bem
+cinco metros
+dez metros
+quinze metros
+vinte metros
+vinte e cinco metros
+trinta metros
+cinquenta metros
+setenta e cinco metros
+cem metros
+cento e cinquenta metros
+Reduz pra
+Sobe pra
+Segura a
+Mantém a marcha.
+Segura essa marcha.
+Troca de marcha mais cedo.
+Troca de marcha mais tarde.
+Estica essa marcha.
+Solta o freio mais cedo.
+Vai soltando o freio mais devagar.
+Vai soltando o freio enquanto vira.
+Segura o freio até começar a virar.
+Encurta a pausa entre os pedais.
+Pisa um pouco menos no ponto mais forte da freada.
+Aqui, fica fora do freio.
+Freia com o carro reto.
+Volta no acelerador aos poucos.
+Vai de leve no acelerador.
+Pé embaixo.
+Alivia o acelerador.
+Tira o pé.
+Evita deixar o carro rolar solto.
+Mantém o acelerador constante.
+Vira menos na entrada.
+Tira um pouco de volante.
+Menos correções de volante.
+Vai suave no volante.
+Abre o volante na saída.
+Olha pra saída.
+Freia com o volante reto.
+Usa a zebra.
+Fica fora da zebra.
+Usa toda a pista na saída.
+Fica por dentro.
+Busca o lado de dentro mais tarde.
+Busca o lado de dentro mais cedo.
+Entra mais devagar.
+Entra com mais velocidade.
+Leva mais velocidade no meio da curva.
+Abre mão de um pouco de velocidade na entrada.
+Prioriza a saída.
+Vai com calma.
+Espera o carro assentar.
+Espera o carro firmar pra acelerar.
+Cuidado com a traseira.
+Cuidado com a dianteira.
+Cuidado com a tração.
+Economiza combustível aqui.
+Poupa os pneus.
+Aquece os pneus.
+Tira o pé mais cedo pra economizar.
+Usa a placa de cem como referência.
+Usa a marca no asfalto como referência.
+Olha pro ponto de freada.
+Aproveita o vácuo.
+Sai do vácuo.
+Deixa espaço.
+para sair melhor.
+para ganhar tração.
+para não travar.
+para chegar mais rápido no ápice.
+para economizar combustível.
+para proteger os pneus.
+para manter o ritmo.
+para ficar mais estável.
+para ganhar tempo na reta.
+Na curva um
+da curva um
+até a curva um.
+Na curva dois
+da curva dois
+até a curva dois.
+Na curva três
+da curva três
+até a curva três.
+Na curva quatro
+da curva quatro
+até a curva quatro.
+Na curva cinco
+da curva cinco
+até a curva cinco.
+Na curva seis
+da curva seis
+até a curva seis.
+Na curva sete
+da curva sete
+até a curva sete.
+Na curva oito
+da curva oito
+até a curva oito.
+Na curva nove
+da curva nove
+até a curva nove.
+Na curva dez
+da curva dez
+até a curva dez.
+Na curva onze
+da curva onze
+até a curva onze.
+Na curva doze
+da curva doze
+até a curva doze.
+Na curva treze
+da curva treze
+até a curva treze.
+Na curva quatorze
+da curva quatorze
+até a curva quatorze.
+Na curva quinze
+da curva quinze
+até a curva quinze.
+Na curva dezesseis
+da curva dezesseis
+até a curva dezesseis.
+Na curva dezessete
+da curva dezessete
+até a curva dezessete.
+Na curva dezoito
+da curva dezoito
+até a curva dezoito.
+Na curva dezenove
+da curva dezenove
+até a curva dezenove.
+Na curva vinte
+da curva vinte
+até a curva vinte.
+Primeira marcha.
+Segunda marcha.
+Terceira marcha.
+Quarta marcha.
+Quinta marcha.
+Sexta marcha.
+Sétima marcha.
+Oitava marcha.

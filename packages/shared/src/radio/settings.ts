@@ -143,7 +143,7 @@ export function normalizeEngineerRadioSettings(saved: unknown): EngineerRadioSet
     ...normalizeRadioControls(s),
     enabled: s.enabled === true,
     muted: s.muted === true,
-    pace: s.pace === 'calm' || s.pace === 'fast' ? s.pace : 'normal',
+    pace: 'normal',
   };
 }
 

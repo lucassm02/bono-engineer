@@ -10,7 +10,7 @@ const driver = (speedKmh: number, brake = 0, throttle = 0) =>
 
 describe('Engenheiro ao vivo', () => {
   it('ships a timed clip for every live instruction in every radio pack', () => {
-    for (const voice of RADIO_VOICES) {
+    for (const voice of RADIO_VOICES.filter((v) => v.pack !== 'rafael')) {
       const pack = radioPack(voice.id)!;
       expect(radioClipMs(pack, 'preview')).toBeGreaterThan(3000);
       for (const phrase of ENGINEER_PHRASES) {

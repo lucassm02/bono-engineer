@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { RADIO_ATTACK_MS, type RadioUtterance, utteranceKeys } from '@gt7/shared/radio-phrases';
+import { playbackKeys, RADIO_ATTACK_MS, type RadioUtterance } from '@gt7/shared/radio-phrases';
 import manifest from '../../../web/src/lib/radio-manifest.json' with { type: 'json' };
 
 const voices: Record<string, { file: string; clips: Record<string, number[]> }> = manifest.voices;
@@ -59,9 +59,8 @@ export function radioAudio(voice: string, volume: number, radioDir?: string) {
   }
 
   function segments(utterance: RadioUtterance): { source: SamplePack; clips: Clip[] } | null {
-    const keys = utteranceKeys(utterance);
     for (const source of tasks ? [base, tasks] : [base]) {
-      const clips = segmentsIn(source, keys);
+      const clips = segmentsIn(source, playbackKeys(source.catalog, utterance));
       if (clips) return { source, clips };
     }
     return null;

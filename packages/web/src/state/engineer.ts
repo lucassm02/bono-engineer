@@ -1,9 +1,6 @@
 import {
-  ENGINEER_PACES,
-  type EngineerPace,
   type EngineerRadioSettings,
   effectiveRadioMode,
-  type Language,
   normalizeRadioControls,
   type RadioControls,
 } from '@gt7/shared';
@@ -22,7 +19,7 @@ import {
 } from '../lib/engineerClips.ts';
 import { getLanguage, subscribeLanguage, t } from '../lib/i18n.ts';
 import { RADIO_HELLO, RADIO_PREVIEW_KEY, type RadioUtterance } from '../lib/radioPhrases.ts';
-import { defaultRadioVoice, migrateRadioVoice, radioVoice } from '../lib/radioVoices.ts';
+import { defaultRadioVoice, languageRadioVoice, radioVoice } from '../lib/radioVoices.ts';
 import { loadJson, saveJson } from '../lib/storage.ts';
 import { send } from '../net/transport.ts';
 import { offerHint } from './tourHints.ts';
@@ -30,7 +27,6 @@ import { addNotice, useUi } from './uiStore.ts';
 
 const KEY = 'gt7.engineer.muted';
 const HUD_KEY = 'gt7.engineer.hudVisible';
-const VOICE_KEY = 'gt7.engineer.voice';
 const LEGACY_RADIO_KEY = 'gt7.engineer.controls';
 const RADIO_KEY = 'gt7.engineer.controls.v2';
 const ENABLED_KEY = 'gt7.engineer.enabled';
@@ -39,7 +35,7 @@ const ENABLED_KEY = 'gt7.engineer.enabled';
 export function migrateEngineerEnabled(saved: unknown): boolean {
   return saved === true;
 }
-export { ENGINEER_PACES, type EngineerPace, type RadioControls };
+export type { RadioControls };
 export const migrateRadioControls = normalizeRadioControls;
 
 const savedControls = loadJson<unknown>(RADIO_KEY);
@@ -49,30 +45,6 @@ const initialControls = normalizeRadioControls(savedControls ?? legacyControls);
 if (legacyControls && initialControls.taskModes.join(',') === 'training,qualifying')
   initialControls.taskModes = ['training'];
 if (legacyControls) saveJson(RADIO_KEY, initialControls);
-
-/** Saved `gt7.engineer.voice` → current voice ID and pace (see migrateRadioVoice). */
-export function migrateVoicePrefs(saved: unknown): { voiceUri: string; pace: EngineerPace } {
-  const prefs = (saved && typeof saved === 'object' ? saved : {}) as {
-    voiceUri?: unknown;
-    pace?: unknown;
-  };
-  // `calma` and `rapida` are the ids saved before they were renamed to English
-  const named = prefs.pace === 'calma' ? 'calm' : prefs.pace === 'rapida' ? 'fast' : prefs.pace;
-  const pace: EngineerPace = named === 'calm' || named === 'fast' ? named : 'normal';
-  return { voiceUri: migrateRadioVoice(prefs.voiceUri), pace };
-}
-
-const voiceKey = (language: Language) =>
-  language === 'pt-BR' ? VOICE_KEY : `${VOICE_KEY}.${language}`;
-
-function loadVoice(language: Language) {
-  const prefs = migrateVoicePrefs(loadJson(voiceKey(language)));
-  if (radioVoice(prefs.voiceUri)?.language !== language)
-    prefs.voiceUri = defaultRadioVoice(language).id;
-  return prefs;
-}
-
-const initialVoice = loadVoice(getLanguage());
 
 export const useEngineer = create(() => ({
   /** Persisted: the engineer stays on after restarting the app (spec 03 RF2). */
@@ -87,8 +59,7 @@ export const useEngineer = create(() => ({
   previewPlaying: false,
   controls: initialControls,
   /** Neural voice ID (`radio:*`). Field name kept from the device-voice era. */
-  voiceUri: initialVoice.voiceUri,
-  pace: initialVoice.pace,
+  voiceUri: languageRadioVoice(getLanguage()).id,
 }));
 
 let previewRequest = 0;
@@ -116,14 +87,14 @@ export function syncEngineerRadio(
 ): void {
   if (saved === undefined) return;
   const hasEdits = Object.keys(radioEdits).length > 0;
-  const { controls, enabled, muted, pace, voiceUri } = useEngineer.getState();
+  const { controls, enabled, muted } = useEngineer.getState();
   if (!saved) {
     if (hasEdits || savedControls || legacyControls || enabled || globalThis.window?.bonoDiscord) {
       if (
         send({
           type: 'setEngineerRadio',
           settings: radioEdits,
-          initial: { ...controls, enabled, muted, pace },
+          initial: { ...controls, enabled, muted, pace: 'normal' },
         })
       )
         radioEdits = {};
@@ -140,14 +111,12 @@ export function syncEngineerRadio(
     }
     if (enabled !== next.enabled) saveJson(ENABLED_KEY, next.enabled);
     if (muted !== next.muted) saveJson(KEY, next.muted);
-    if (pace !== next.pace) saveJson(voiceKey(getLanguage()), { voiceUri, pace: next.pace });
     if (!next.enabled || next.muted || incoming.volume === 0) stopEngineerVoice();
-    if (changed || enabled !== next.enabled || muted !== next.muted || pace !== next.pace)
+    if (changed || enabled !== next.enabled || muted !== next.muted)
       useEngineer.setState({
         controls: changed ? incoming : controls,
         enabled: next.enabled,
         muted: next.muted,
-        pace: next.pace,
       });
   }
   if (hasEdits && send({ type: 'setEngineerRadio', settings: radioEdits })) radioEdits = {};
@@ -158,9 +127,9 @@ export function syncEngineerRadio(
  * no pack can play it. The scheduler uses this to decide whether a call still fits.
  */
 export function engineerUtteranceMs(utterance: RadioUtterance): number | null {
-  const { voiceUri, pace } = useEngineer.getState();
+  const { voiceUri } = useEngineer.getState();
   const pack = pickRadioPack(voiceUri, utterance);
-  return (pack && radioUtteranceMs(pack, utterance, ENGINEER_PACES[pace])) ?? null;
+  return (pack && radioUtteranceMs(pack, utterance)) ?? null;
 }
 
 /** `engineerCall` estimator: phrases without a playable clip never fit (panel only). */
@@ -182,6 +151,7 @@ function prepareVoice(voiceId: string): Promise<RadioPack | null> {
   const fallback = radioPack(defaultRadioVoice(radioVoice(voiceId)?.language ?? getLanguage()).id);
   const tryPack = (pack: RadioPack | null) =>
     pack ? prepareRadioPack(pack).then(() => pack) : Promise.reject(new Error('Sem pacote'));
+  if (voiceId === 'radio:rafael') return tryPack(chosen).catch(() => null);
   return tryPack(chosen).catch(() =>
     fallback && fallback.file !== chosen?.file ? tryPack(fallback).catch(() => null) : null,
   );
@@ -194,11 +164,9 @@ export function playEngineerVoice(
   onStart?: () => void,
 ): boolean {
   if (!test && useEngineer.getState().previewPlaying) stopEngineerPreview();
-  const { voiceUri, pace, controls } = useEngineer.getState();
+  const { voiceUri, controls } = useEngineer.getState();
   const pack = pickRadioPack(voiceUri, utterance, (p) => radioPackStatus(p) === 'ready');
-  const started =
-    !!pack &&
-    playRadioUtterance(pack, utterance, test, done, controls.volume, ENGINEER_PACES[pace]);
+  const started = !!pack && playRadioUtterance(pack, utterance, test, done, controls.volume);
   if (started) {
     onStart?.();
     if (!test) offerHint('engineerSpoke');
@@ -210,15 +178,14 @@ export function playEngineerVoice(
   return started;
 }
 
-export function setEngineerVoice(voiceUri: string, pace: EngineerPace): void {
-  const language = getLanguage();
-  const choice = radioVoice(voiceUri);
-  const voice = choice?.language === language ? choice.id : defaultRadioVoice(language).id;
+function applyRadioLanguage(): void {
   stopEngineerVoice();
   stopEngineerPreview();
-  useEngineer.setState({ voiceUri: voice, pace, voiceError: false, voiceFallback: false });
-  saveJson(voiceKey(language), { voiceUri: voice, pace });
-  publishRadioEdit({ pace });
+  useEngineer.setState({
+    voiceUri: languageRadioVoice(getLanguage()).id,
+    voiceError: false,
+    voiceFallback: false,
+  });
   syncDiscordVoice();
   const { enabled, muted } = useEngineer.getState();
   if (enabled && !muted) testEngineerVoice(false);
@@ -232,10 +199,7 @@ export function syncDiscordVoice(): void {
   });
 }
 
-subscribeLanguage(() => {
-  const { voiceUri, pace } = loadVoice(getLanguage());
-  setEngineerVoice(voiceUri, pace);
-});
+subscribeLanguage(applyRadioLanguage);
 
 export function stopEngineerVoice(): void {
   stopRadioClip(false);

@@ -116,7 +116,7 @@ describe('WsHub', () => {
         enabled: true,
         muted: true,
         volume: 0.65,
-        pace: 'calm',
+        pace: 'normal',
         anticipationMs: 140,
         taskModes: ['training'],
       });

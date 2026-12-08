@@ -15,6 +15,8 @@
  * engine (packages/shared/src/radio) picks its utterances from here.
  */
 
+import { PT_BR_LINES } from './pt-br-lines.ts';
+
 export interface RadioEntry {
   /** Key used by callers and in the manifest. */
   text: string;
@@ -163,6 +165,8 @@ export const RACE_CORNER_FOCUS = 'a gente tá perdendo tempo ali.';
 export const RACE_CORNER_CAUTION = 'mais calma na próxima passagem.';
 export const LIFT_THROTTLE = 'Alivia o acelerador.';
 export const GOOD_LAP = 'Boa volta.';
+export const LEARN_REFERENCE = 'Faz uma volta válida pra eu ter uma referência.';
+export const DRILL_BASELINE = 'Essa fica de referência. Vamos comparar na próxima.';
 export const SAME_TIME = 'Mesmo tempo.';
 
 /** Fuel autonomy when the race length is unknown, by whole laps left (0 = less than one lap). */
@@ -199,6 +203,8 @@ export const ALERT_PHRASES: readonly string[] = [
   RACE_CORNER_CAUTION,
   LIFT_THROTTLE,
   GOOD_LAP,
+  LEARN_REFERENCE,
+  DRILL_BASELINE,
   SAME_TIME,
   FUEL_LAPS[5],
   FUEL_LAPS[2],
@@ -212,7 +218,7 @@ export const MAX_CORNER = 20;
 export const MAX_TENTHS = 9;
 const GEARS = ['primeira', 'segunda', 'terceira', 'quarta', 'quinta', 'sexta', 'sétima', 'oitava'];
 
-/** "Na T4" → spoken "Na tê quatro". Corners 1–MAX_CORNER. */
+/** "Na T4" → spoken "Na curva quatro". Corners 1–MAX_CORNER. */
 export const cornerSegment = (corner: number) => `Na T${corner}`;
 export const attentionCornerSegment = (corner: number) => `Atenção na T${corner}`;
 export const MAX_RADIO_POSITION = 20;
@@ -231,9 +237,9 @@ export const OVER_ONE_SECOND = 'mais de um segundo.';
 export const IMPROVED = 'Melhorou';
 export const LOST = 'Perdeu';
 
-/** "da T1" → spoken "da tê um": start of a corner range ("Você melhorou da T1 à T3."). */
+/** Start of a corner range, spoken "da curva um". */
 export const fromCornerSegment = (corner: number) => `da T${corner}`;
-/** "à T3." → spoken "à tê três.": end of a corner range. */
+/** End of a corner range, spoken "até a curva três". */
 export const toCornerSegment = (corner: number) => `à T${corner}.`;
 
 // ---- Coaching (Treino: Aprender pista, Ganhar tempo, Consistência, resumo) --------------------
@@ -321,11 +327,11 @@ export const SEGMENTS: readonly RadioEntry[] = [
   ...BRAKE_MARKS.map((meters) => ({ text: brakeDistanceSegment(meters) })),
   ...Array.from({ length: MAX_CORNER }, (_, i) => ({
     text: cornerSegment(i + 1),
-    say: `Na tê ${ptNumber(i + 1)}`,
+    say: `Na curva ${ptNumber(i + 1)}`,
   })),
   ...Array.from({ length: MAX_CORNER }, (_, i) => ({
     text: attentionCornerSegment(i + 1),
-    say: `Atenção na tê ${ptNumber(i + 1)}`,
+    say: `Atenção na curva ${ptNumber(i + 1)}`,
   })),
   ...Array.from({ length: MAX_RADIO_POSITION }, (_, i) => ({
     text: positionSegment(i + 1),
@@ -333,11 +339,11 @@ export const SEGMENTS: readonly RadioEntry[] = [
   })),
   ...Array.from({ length: MAX_CORNER }, (_, i) => ({
     text: fromCornerSegment(i + 1),
-    say: `da tê ${ptNumber(i + 1)}`,
+    say: `da curva ${ptNumber(i + 1)}`,
   })),
   ...Array.from({ length: MAX_CORNER }, (_, i) => ({
     text: toCornerSegment(i + 1),
-    say: `à tê ${ptNumber(i + 1)}.`,
+    say: `até a curva ${ptNumber(i + 1)}.`,
   })),
   ...GEARS.map((_, i) => ({ text: gearSegment(i + 1) })),
   ...Array.from({ length: MAX_TENTHS }, (_, i) => ({ text: tenthsSegment(i + 1) })),
@@ -362,10 +368,24 @@ export function lapDeltaUtterance(gainedTenths: number): RadioUtterance {
 /** Preview played by "Testar voz": the same text for every voice. */
 export const RADIO_PREVIEW_KEY = 'preview';
 export const RADIO_PREVIEW_TEXT =
-  'Rádio na escuta. Freada forte em duzentos. Terceira marcha na tê quatro. Melhorou dois décimos.';
+  'Tô no rádio. Na curva quatro, segura a terceira. Boa saída. Você ganhou dois décimos.';
 
 /** Short call played when the radio is enabled. */
 export const RADIO_HELLO = 'Rádio pronto.';
+export const RADIO_OPEN = '@radio/open';
+export const RADIO_CLOSE = '@radio/close';
+
+/** Prefer the complete take. Frame a composed sentence once, across both playback engines. */
+export function playbackKeys(
+  catalog: Readonly<Record<string, readonly number[]>>,
+  utterance: RadioUtterance,
+): readonly string[] {
+  const keys = utteranceKeys(utterance);
+  if (!keys.length || !catalog[RADIO_OPEN]) return keys;
+  const take = JSON.stringify(keys);
+  return catalog[take] ? [take] : [RADIO_OPEN, ...keys, RADIO_CLOSE];
+}
+
 export const RADIO_ATTACK_MS = 35;
 
 export const RADIO_PHRASES: readonly string[] = [
@@ -378,8 +398,13 @@ export const RADIO_PHRASES: readonly string[] = [
 export const RADIO_CATALOG: readonly RadioEntry[] = (() => {
   const entries: RadioEntry[] = [
     { text: RADIO_PREVIEW_KEY, say: RADIO_PREVIEW_TEXT },
-    { text: RADIO_HELLO },
-    ...RADIO_PHRASES.map((text) => ({ text })),
+    ...[RADIO_HELLO, ...RADIO_PHRASES].map((text) => {
+      if (PT_BR_LINES[text]) return { text, say: PT_BR_LINES[text] };
+      if (LIVE_CALL_PHRASES.includes(text) && text.includes(' em ')) {
+        return { text, say: text.replace(/\.$/, ' metros.') };
+      }
+      return { text };
+    }),
     ...SEGMENTS,
   ];
   const seen = new Set<string>();

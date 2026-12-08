@@ -6,7 +6,7 @@
 import { TASK_VOICE_MANIFEST } from '@gt7/shared';
 import { RADIO_ATTACK_MS } from '@gt7/shared/radio-phrases';
 import manifest from './radio-manifest.json';
-import { type RadioUtterance, utteranceKeys } from './radioPhrases.ts';
+import { playbackKeys, type RadioUtterance } from './radioPhrases.ts';
 import { defaultRadioVoice, radioVoice } from './radioVoices.ts';
 
 export interface RadioPack {
@@ -73,7 +73,7 @@ export function radioClipMs(pack: RadioPack, phrase: string): number | undefined
 }
 
 export function hasRadioUtterance(pack: RadioPack, utterance: RadioUtterance): boolean {
-  const keys = utteranceKeys(utterance);
+  const keys = playbackKeys(pack.clips, utterance);
   return keys.length > 0 && keys.every((key) => pack.clips[key] !== undefined);
 }
 
@@ -87,7 +87,7 @@ export function radioUtteranceMs(
   rate = 1,
 ): number | undefined {
   if (!hasRadioUtterance(pack, utterance)) return undefined;
-  const keys = utteranceKeys(utterance);
+  const keys = playbackKeys(pack.clips, utterance);
   const clips = keys.reduce((sum, key) => sum + radioClipMs(pack, key)!, 0);
   return clips / rate + RADIO_GAP_MS * (keys.length - 1);
 }
@@ -102,7 +102,7 @@ export function pickRadioPack(
   usable: (pack: RadioPack) => boolean = (pack) => radioPackStatus(pack) !== 'failed',
 ): RadioPack | null {
   const fallback = defaultRadioVoice(radioVoice(voiceId)?.language ?? 'pt-BR');
-  for (const id of new Set([voiceId, fallback.id])) {
+  for (const id of new Set(voiceId === 'radio:rafael' ? [voiceId] : [voiceId, fallback.id])) {
     for (const pack of [radioPack(id), taskPack(id)]) {
       if (pack && usable(pack) && hasRadioUtterance(pack, utterance)) return pack;
     }
@@ -193,7 +193,7 @@ export function playRadioUtterance(
     output.connect(ctx.destination);
   }
   output.gain.value = volume;
-  const keys = utteranceKeys(utterance);
+  const keys = playbackKeys(pack.clips, utterance);
   const sources: AudioBufferSourceNode[] = [];
   let at = ctx.currentTime;
   const attack = ctx.createGain();

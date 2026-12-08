@@ -17,10 +17,8 @@ import {
   TRAINING_PROFILE_LABELS,
 } from '../lib/radioLabels.ts';
 import {
-  type EngineerPace,
   setEngineerEnabled,
   setEngineerMuted,
-  setEngineerVoice,
   setRadioControls,
   testEngineerVoice,
   useEffectiveRadioMode,
@@ -29,7 +27,7 @@ import {
 import { useUi } from '../state/uiStore.ts';
 import { DiscordOutput } from './DiscordOutput.tsx';
 import { EngineerReference } from './EngineerReference.tsx';
-import { RadioVoicePicker, RadioVoicePreview, RadioVoiceStatus } from './RadioVoice.tsx';
+import { RadioVoicePreview, RadioVoiceStatus } from './RadioVoice.tsx';
 import { ToggleRow } from './ToggleRow.tsx';
 import { Icon } from './ui/Icon.tsx';
 
@@ -37,26 +35,6 @@ const pickOption = <T extends string>(values: readonly T[], value: string, fallb
   values.includes(value as T) ? (value as T) : fallback;
 
 const SPEECH_LEVELS = ['essential', 'detailed', 'mute'] as const;
-const PACES: readonly { id: EngineerPace; label: string }[] = [
-  {
-    id: 'calm',
-    get label() {
-      return uiText('Calmo');
-    },
-  },
-  {
-    id: 'normal',
-    get label() {
-      return uiText('Normal');
-    },
-  },
-  {
-    id: 'fast',
-    get label() {
-      return uiText('Rápido');
-    },
-  },
-];
 
 export function EngineerControls() {
   const enabled = useEngineer((s) => s.enabled);
@@ -64,8 +42,6 @@ export function EngineerControls() {
   const mode = useEffectiveRadioMode();
   const training = mode === 'training';
   const muted = useEngineer((s) => s.muted);
-  const voiceUri = useEngineer((s) => s.voiceUri);
-  const pace = useEngineer((s) => s.pace);
   const audioAvailable = typeof AudioContext !== 'undefined';
   const deviceId = useUi((s) => s.profile.deviceId);
   const serverStatus = useUi((s) => s.serverStatus);
@@ -323,27 +299,6 @@ export function EngineerControls() {
                   onClick={() => selectSpeechLevel(level)}
                 >
                   {SPEECH_LEVEL_LABELS[level]}
-                </button>
-              ))}
-            </fieldset>
-          </div>
-
-          <RadioVoicePicker />
-
-          <div className="ui-field">
-            <span className="ui-label" id="engineer-pace-label">
-              {uiText('Ritmo da fala')}
-            </span>
-            <fieldset className="ui-segmented bn-segmented" aria-labelledby="engineer-pace-label">
-              {PACES.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={!audioAvailable}
-                  aria-pressed={pace === item.id}
-                  onClick={() => setEngineerVoice(voiceUri, item.id)}
-                >
-                  {item.label}
                 </button>
               ))}
             </fieldset>

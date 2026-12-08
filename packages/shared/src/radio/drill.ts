@@ -2,13 +2,14 @@
  * Treino de curva (spec 18): after each pass through the corner being drilled, the engineer says
  * how it compared with the best pass of the drill ("Na T7. Melhorou dois décimos."). It speaks only
  * after the exit, in a free window, never inside the corner, and reuses phrases every voice
- * already ships. The first pass has nothing to compare with and stays on the panel.
+ * already ships. The first pass establishes the baseline for the next comparison.
  */
 
 import { assessDrillPass } from '../drill.ts';
 import type { LiveDrillPass } from '../live.ts';
 import {
   cornerSegment,
+  DRILL_BASELINE,
   IMPROVED,
   LOST,
   type RadioUtterance,
@@ -49,6 +50,8 @@ export function drillPassCandidate(
   };
   const head = `${cornerId} · passagem ${pass.n} · ${seconds(pass.timeMs)} s`;
   if (verdict.vsBestMs === null) {
+    if (pass.n === 1)
+      return { key, utterance: DRILL_BASELINE, label: head, evidence, needsFreeWindow: true };
     return { key, utterance: [], label: head, evidence, panelOnly: true };
   }
   const n = cornerNumber(cornerId);

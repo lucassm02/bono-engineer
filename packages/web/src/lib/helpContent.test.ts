@@ -12,7 +12,6 @@ import {
   helpContent,
   searchHelp,
 } from './helpContent.ts';
-import { RADIO_VOICES, voiceLabel } from './radioVoices.ts';
 import { parseRoute } from './route.ts';
 
 const LANGUAGES: Language[] = ['pt-BR', 'en', 'es'];
@@ -54,19 +53,10 @@ describe('help content', () => {
       }
     });
 
-    it(`${language}: names the voices by number and never by a first name`, () => {
-      const text = JSON.stringify(content);
-      for (const voice of RADIO_VOICES.filter((v) => v.language === language)) {
-        expect(text).not.toMatch(new RegExp(`\b${voice.name}\b`));
-      }
-      const voices = content.articles.find((a) => a.id === 'choose-voice');
-      const labels = RADIO_VOICES.filter((v) => v.language === language).map(voiceLabel);
-      for (const label of labels) {
-        expect(
-          voices?.items?.some((i) => i.startsWith(label)),
-          label,
-        ).toBe(true);
-      }
+    it('links the radio preview to engineer settings', () => {
+      expect(content.articles.find((a) => a.id === 'choose-voice')?.links?.[0]?.href).toContain(
+        'engineer',
+      );
     });
   }
 

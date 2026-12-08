@@ -1,10 +1,6 @@
 import { isLanguage, LANGUAGES } from '@gt7/shared';
 import { useEffect } from 'react';
-import {
-  RadioVoicePicker,
-  RadioVoicePreview,
-  RadioVoiceStatus,
-} from '../../components/RadioVoice.tsx';
+import { RadioVoicePreview, RadioVoiceStatus } from '../../components/RadioVoice.tsx';
 import { LANGUAGE_NAMES, setLanguage, t, useLanguage } from '../../lib/i18n.ts';
 import { stopEngineerPreview } from '../../state/engineer.ts';
 import { Panel } from './Panel.tsx';
@@ -32,7 +28,6 @@ export function LanguageSettings() {
               ))}
             </select>
           </label>
-          <RadioVoicePicker />
         </div>
         <div>
           <RadioVoicePreview />

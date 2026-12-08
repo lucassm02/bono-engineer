@@ -3,6 +3,7 @@ import type { LiveDrill, LiveDrillPass, LiveFrame } from '../live.ts';
 import { DRILL_RESULT_MAX_AGE_MS, drillPassCandidate, drillRule } from './drill.ts';
 import {
   cornerSegment,
+  DRILL_BASELINE,
   IMPROVED,
   LOST,
   tenthsAmount,
@@ -23,10 +24,10 @@ const pass = (n: number, timeMs: number): LiveDrillPass => ({
 });
 
 describe('drillPassCandidate', () => {
-  it('keeps the first pass on the panel (nothing to compare with)', () => {
+  it('acknowledges the first pass in a free window', () => {
     const c = drillPassCandidate('T7', pass(1, 3600), null);
-    expect(c.panelOnly).toBe(true);
-    expect(c.utterance).toEqual([]);
+    expect(c.needsFreeWindow).toBe(true);
+    expect(c.utterance).toBe(DRILL_BASELINE);
     expect(c.label).toContain('passagem 1');
   });
 
@@ -74,10 +75,11 @@ describe('the engine during a corner drill', () => {
     h.sim.corners = [2800]; // the next corner is far: the radio has a free window
     h.sim.drill = drillOf([pass(1, 3600)]);
     h.run(2000, { drill: true });
-    expect(h.said()).toEqual([]); // the first pass has nothing to compare with
+    expect(h.said()).toEqual([DRILL_BASELINE]);
     h.sim.drill = drillOf([pass(1, 3600), pass(2, 3380)]);
-    h.run(3000, { drill: true });
+    h.run(9000, { drill: true });
     expect(h.said().map((u) => utteranceKeys(u))).toEqual([
+      [DRILL_BASELINE],
       [cornerSegment(7), IMPROVED, tenthsAmount(2)],
     ]);
   });
@@ -102,7 +104,7 @@ describe('the engine during a corner drill', () => {
     h.sim.speedKmh = 200;
     h.sim.drill = drillOf([pass(1, 3600)]);
     h.run(60_000, { drill: true });
-    expect(h.said()).toEqual([]);
+    expect(h.said()).toEqual([DRILL_BASELINE]);
   });
 });
 
@@ -131,7 +133,7 @@ describe('drillRule', () => {
     const s = drillRule.init();
     expect(drillRule.evaluate(ctx(undefined, 0), s)).toEqual([]);
     const first = drillRule.evaluate(ctx(drillOf([pass(1, 3600)]), 10), s);
-    expect(first[0]!.panelOnly).toBe(true);
+    expect(first[0]!.utterance).toBe(DRILL_BASELINE);
     drillRule.delivered?.(first[0]!, s, ctx(undefined, 10));
     expect(drillRule.evaluate(ctx(drillOf([pass(1, 3600)]), 20), s)).toEqual([]);
 
@@ -161,9 +163,9 @@ describe('drillRule', () => {
   it('starts over with a new drill and when the drill ends', () => {
     const s = drillRule.init();
     drillRule.evaluate(ctx(drillOf([pass(1, 3000), pass(2, 2900)]), 0), s);
-    // a new drill (other startedAt) begins at pass 1 with no best: the first pass is panel-only
+    // a new drill (other startedAt) begins at pass 1 with no best: the first pass establishes a new baseline
     const again = drillRule.evaluate(ctx(drillOf([pass(1, 3600)], 999), 5), s);
-    expect(again[0]!.panelOnly).toBe(true);
+    expect(again[0]!.utterance).toBe(DRILL_BASELINE);
     expect(drillRule.evaluate(ctx(undefined, 6), s)).toEqual([]);
   });
 });

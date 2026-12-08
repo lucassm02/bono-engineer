@@ -345,18 +345,6 @@ export const CONFIG_ENTRIES: readonly ConfigEntry[] = [
     keywords: 'silenciar mudo',
   },
   {
-    id: 'pace',
-    group: 'engineer',
-    advanced: true,
-    get title() {
-      return uiText('Ritmo da fala');
-    },
-    get description() {
-      return uiText('Calmo, normal ou rápido.');
-    },
-    keywords: 'velocidade',
-  },
-  {
     id: 'anticipation',
     group: 'engineer',
     advanced: true,
@@ -665,7 +653,7 @@ export interface PendingStep {
 
 const STEP_INFO: Record<SetupStepId, () => Omit<PendingStep, 'id'>> = {
   welcome: () => ({
-    title: uiText('Escolher a voz do engenheiro'),
+    title: uiText('Idioma do app e do engenheiro'),
     group: 'engineer',
   }),
   console: () => ({

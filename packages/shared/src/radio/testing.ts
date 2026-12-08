@@ -93,7 +93,7 @@ export class RadioSim {
   /** Corner drill carried by the frames (spec 18). */
   drill: LiveDrill | null = null;
   /** Engineer status when there are no marks. */
-  engineerStatus: Exclude<LiveEngineerFrame['status'], 'ready'> = 'waitingReference';
+  engineerStatus: Exclude<LiveEngineerFrame['status'], 'ready'> = 'noCues';
   dtMs = 50;
 
   #wrap(m: number): number {

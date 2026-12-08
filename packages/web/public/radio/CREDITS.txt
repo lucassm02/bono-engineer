@@ -67,3 +67,6 @@ https://huggingface.co/hexgrad/Kokoro-82M
 Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 Voz: mezcla de em_alex (55 %) y am_onyx (45 %), con fonemas en español.
+
+== Rafael (radio:rafael)
+Gravações Cartesia em português, com mixagem de rádio. Fontes e roteiro: assets/audio/rafael.

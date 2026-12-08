@@ -16,6 +16,7 @@ import {
   FUEL_SHORT,
   type FuelLapsLeft,
   gearSegment,
+  LEARN_REFERENCE,
   lapDeltaUtterance,
   MAX_CORNER,
   PIT_NEXT_LAP,
@@ -827,7 +828,7 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
 
 /**
  * Aprender pista without a compatible reference: no brake point is announced (the corner calls
- * need the cues of a compatible reference) and the panel asks for a first valid lap, once per
+ * need the cues of a compatible reference) and the engineer asks for a first valid lap, once per
  * episode.
  */
 export const learnReferenceRule: RadioRule<{ shown: boolean }> = {
@@ -843,13 +844,13 @@ export const learnReferenceRule: RadioRule<{ shown: boolean }> = {
     return [
       {
         key: 'no-reference',
-        utterance: [],
+        utterance: LEARN_REFERENCE,
         label:
           status === 'incompatible'
             ? 'Referência de outro carro ou traçado · faça uma primeira volta válida'
             : 'Sem referência compatível · faça uma primeira volta válida',
         evidence: { status },
-        panelOnly: true,
+        needsFreeWindow: true,
       },
     ];
   },

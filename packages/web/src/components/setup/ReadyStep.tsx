@@ -7,7 +7,7 @@ import { matchScreenPreset, SCREEN_PRESETS } from '../../analysis/lib/configNav.
 import { isLinkFound } from '../../lib/consoleLink.ts';
 import { LANGUAGE_NAMES, t as uiText, useLanguage } from '../../lib/i18n.ts';
 import { type SetupState, type TrainChoice, trainChoiceFrom } from '../../lib/onboarding.ts';
-import { voiceLabelOf } from '../../lib/radioVoices.ts';
+import { radioVoice } from '../../lib/radioVoices.ts';
 import { useConsoleConnection } from '../../state/consoleLink.ts';
 import { useEngineer } from '../../state/engineer.ts';
 import { useUi } from '../../state/uiStore.ts';
@@ -41,7 +41,7 @@ export function ReadyStep({ state }: { state: SetupState }) {
     {
       id: 'welcome',
       label: uiText('Idioma e voz'),
-      value: `${LANGUAGE_NAMES[language]} · ${voiceLabelOf(voiceUri) ?? ''}`,
+      value: `${LANGUAGE_NAMES[language]} · ${radioVoice(voiceUri)?.name ?? ''}`,
       done: steps.welcome === 'done',
     },
     {

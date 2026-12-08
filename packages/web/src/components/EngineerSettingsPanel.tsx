@@ -16,7 +16,7 @@ import { type ReactNode, useId, useState } from 'react';
 import { api } from '../analysis/api.ts';
 import { Advanced, CfgRow, CfgToggle, rowDomId } from '../analysis/components/config/ConfigRow.tsx';
 import { useFetch } from '../analysis/useFetch.ts';
-import { t as uiText, useLanguage } from '../lib/i18n.ts';
+import { t as uiText } from '../lib/i18n.ts';
 import {
   RADIO_MODE_HINTS,
   RADIO_MODE_LABELS,
@@ -24,13 +24,10 @@ import {
   SUMMARY_LABELS,
   TRAINING_PROFILE_LABELS,
 } from '../lib/radioLabels.ts';
-import { RADIO_VOICES, voiceLabel } from '../lib/radioVoices.ts';
 import { routes } from '../lib/route.ts';
 import {
-  type EngineerPace,
   setEngineerEnabled,
   setEngineerMuted,
-  setEngineerVoice,
   setRadioControls,
   testEngineerVoice,
   useEffectiveRadioMode,
@@ -47,48 +44,6 @@ const pickOption = <T extends string>(values: readonly T[], value: string, fallb
   values.includes(value as T) ? (value as T) : fallback;
 
 const SPEECH_LEVELS = ['essential', 'detailed', 'mute'] as const;
-const PACES: readonly { id: EngineerPace; label: string }[] = [
-  {
-    id: 'calm',
-    get label() {
-      return uiText('Calmo');
-    },
-  },
-  {
-    id: 'normal',
-    get label() {
-      return uiText('Normal');
-    },
-  },
-  {
-    id: 'fast',
-    get label() {
-      return uiText('Rápido');
-    },
-  },
-];
-
-/** Voz do engenheiro: o nome da linha já diz o que é, então o select só leva um rótulo acessível. */
-function VoiceSelect() {
-  const language = useLanguage();
-  const voiceUri = useEngineer((s) => s.voiceUri);
-  const pace = useEngineer((s) => s.pace);
-  return (
-    <select
-      className="ui-select cfg-select"
-      aria-label={uiText('Voz do engenheiro')}
-      disabled={typeof AudioContext === 'undefined' && !window.bonoDiscord}
-      value={voiceUri}
-      onChange={(event) => setEngineerVoice(event.currentTarget.value, pace)}
-    >
-      {RADIO_VOICES.filter((voice) => voice.language === language).map((voice) => (
-        <option key={voice.id} value={voice.id}>
-          {`${voiceLabel(voice)} · ${voice.description}`}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 function Segmented<T extends string>({
   label,
@@ -137,9 +92,6 @@ export function EngineerSettingsPanel({ openMore }: { openMore?: boolean }) {
   const controls = useEngineer((s) => s.controls);
   const mode = useEffectiveRadioMode();
   const muted = useEngineer((s) => s.muted);
-  const voiceUri = useEngineer((s) => s.voiceUri);
-  const pace = useEngineer((s) => s.pace);
-  const audioAvailable = typeof AudioContext !== 'undefined';
   const deviceId = useUi((s) => s.profile.deviceId);
   const serverStatus = useUi((s) => s.serverStatus);
   const [deviceError, setDeviceError] = useState(false);
@@ -197,14 +149,8 @@ export function EngineerSettingsPanel({ openMore }: { openMore?: boolean }) {
             onChange={() => setEngineerEnabled(!enabled, audioHere)}
           />
 
-          <CfgRow
-            id="voice"
-            title={uiText('Voz')}
-            description={uiText('Quem fala com você. Use “Testar voz” para ouvir.')}
-            wide
-          >
+          <CfgRow id="voice" title={uiText('Voz')} wide>
             <div className="cfg-voice">
-              <VoiceSelect />
               <RadioVoicePreview />
             </div>
           </CfgRow>
@@ -430,19 +376,6 @@ export function EngineerSettingsPanel({ openMore }: { openMore?: boolean }) {
               value={speechLevel}
               options={SPEECH_LEVELS.map((id) => ({ id, label: SPEECH_LEVEL_LABELS[id] }))}
               onPick={selectSpeechLevel}
-            />
-          </CfgRow>
-          <CfgRow
-            id="pace"
-            title={uiText('Ritmo da fala')}
-            description={uiText('Calmo, normal ou rápido.')}
-          >
-            <Segmented
-              label={uiText('Ritmo da fala')}
-              value={pace}
-              disabled={!audioAvailable}
-              options={PACES}
-              onPick={(id) => setEngineerVoice(voiceUri, id)}
             />
           </CfgRow>
           <CfgRow
