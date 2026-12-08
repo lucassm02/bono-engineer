@@ -380,5 +380,113 @@
     "keys": [
       "Essa fica de referência. Vamos comparar na próxima."
     ]
+  },
+  {
+    "file": "57-release-brake.wav",
+    "keys": [
+      "Solta o freio."
+    ]
+  },
+  {
+    "file": "58-back-on-throttle.wav",
+    "keys": [
+      "Volta no acelerador."
+    ]
+  },
+  {
+    "file": "59-brake-50m.wav",
+    "keys": [
+      "Freio em cinquenta."
+    ]
+  },
+  {
+    "file": "60-brake-100m.wav",
+    "keys": [
+      "Freio em cem."
+    ]
+  },
+  {
+    "file": "61-brake-150m.wav",
+    "keys": [
+      "Freio em cento e cinquenta."
+    ]
+  },
+  {
+    "file": "62-brake-200m.wav",
+    "keys": [
+      "Freio em duzentos."
+    ]
+  },
+  {
+    "file": "63-brake-250m.wav",
+    "keys": [
+      "Freio em duzentos e cinquenta."
+    ]
+  },
+  {
+    "file": "64-brake-300m.wav",
+    "keys": [
+      "Freio em trezentos."
+    ]
+  },
+  {
+    "file": "65-hard-brake-50m.wav",
+    "keys": [
+      "Freada forte em cinquenta."
+    ]
+  },
+  {
+    "file": "66-hard-brake-100m.wav",
+    "keys": [
+      "Freada forte em cem."
+    ]
+  },
+  {
+    "file": "67-hard-brake-200m.wav",
+    "keys": [
+      "Freada forte em duzentos."
+    ]
+  },
+  {
+    "file": "68-hard-brake-250m.wav",
+    "keys": [
+      "Freada forte em duzentos e cinquenta."
+    ]
+  },
+  {
+    "file": "69-hard-brake-300m.wav",
+    "keys": [
+      "Freada forte em trezentos."
+    ]
+  },
+  {
+    "file": "70-light-brake-100m.wav",
+    "keys": [
+      "Toque no freio em cem."
+    ]
+  },
+  {
+    "file": "71-light-brake-150m.wav",
+    "keys": [
+      "Toque no freio em cento e cinquenta."
+    ]
+  },
+  {
+    "file": "72-light-brake-200m.wav",
+    "keys": [
+      "Toque no freio em duzentos."
+    ]
+  },
+  {
+    "file": "73-light-brake-250m.wav",
+    "keys": [
+      "Toque no freio em duzentos e cinquenta."
+    ]
+  },
+  {
+    "file": "74-light-brake-300m.wav",
+    "keys": [
+      "Toque no freio em trezentos."
+    ]
   }
 ]

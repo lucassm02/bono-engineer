@@ -6,6 +6,11 @@ import { pickRadioPack, radioPack, radioUtteranceMs } from './engineerClips.ts';
 import { setLanguage, t } from './i18n.ts';
 import manifest from './radio-manifest.json';
 import {
+  ACTION_WORDS,
+  actionPhrase,
+  BRAKE_MARKS,
+  BRAKE_WORDS,
+  brakePhrase,
   gearSegment,
   lapDeltaUtterance,
   ptNumber,
@@ -121,7 +126,13 @@ it('plays a complete Rafael take and keeps unrecorded instructions on the panel'
   const pack = radioPack(voice)!;
   const full = ['Melhorou', 'dois décimos.'];
   expect(radioUtteranceMs(pack, full)).toBe(pack.clips[JSON.stringify(full)]![1]! / 24);
-  expect(pickRadioPack(voice, 'Freio em cem.', () => true)).toBeNull();
+  for (const kind of Object.keys(BRAKE_WORDS) as (keyof typeof BRAKE_WORDS)[]) {
+    for (const meters of BRAKE_MARKS)
+      expect(pack.clips[JSON.stringify([brakePhrase(kind, meters)])]).toBeDefined();
+  }
+  for (const action of Object.keys(ACTION_WORDS) as (keyof typeof ACTION_WORDS)[])
+    expect(pack.clips[JSON.stringify([actionPhrase(action)])]).toBeDefined();
+  expect(pickRadioPack(voice, 'Frase sem gravação.', () => true)).toBeNull();
 });
 
 describe('números em pt-BR', () => {
