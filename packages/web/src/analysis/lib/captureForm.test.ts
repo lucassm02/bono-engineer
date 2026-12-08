@@ -8,6 +8,7 @@ import {
   discardKey,
   driverSuggestions,
   groupReferences,
+  maskRankingText,
   normalizeRankingText,
   parseCarChoice,
   parseRankingTime,
@@ -45,6 +46,25 @@ function ref(
     },
   } as unknown as Lap;
 }
+
+describe('maskRankingText', () => {
+  it.each([
+    ['130960', '1:30.960'],
+    ['059123', '0:59.123'],
+    ['1234567', '12:34.567'],
+  ])('masks typing and pasting %s', (digits, expected) => {
+    expect([...digits].reduce((field, digit) => maskRankingText(field + digit), '')).toBe(expected);
+    expect(maskRankingText(digits)).toBe(expected);
+  });
+
+  it.each([
+    ['', ''],
+    ['1′30″960', '1:30.960'],
+    ['90,960', '90.960'],
+  ])('preserves supported input %s', (text, expected) =>
+    expect(maskRankingText(text)).toBe(expected),
+  );
+});
 
 describe('parseRankingTime', () => {
   it.each([

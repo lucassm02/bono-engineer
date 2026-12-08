@@ -21,6 +21,7 @@ import { api } from '../api.ts';
 import { BrandLogo } from '../components/BrandLogo.tsx';
 import { CarSelect } from '../components/CarSelect.tsx';
 import { Panel } from '../components/Panel.tsx';
+import { RankingTimeInput } from '../components/RankingTimeInput.tsx';
 import { ReferenceList } from '../components/ReferenceList.tsx';
 import { ErrorBox, PageHead, useTitle } from '../components/ui.tsx';
 import {
@@ -621,18 +622,16 @@ export function CapturePage() {
                     <label className="ui-label" htmlFor="cap-ranking">
                       {uiText('Tempo do ranking')}
                     </label>
-                    <input
+                    <RankingTimeInput
                       id="cap-ranking"
                       className="ui-input num"
                       value={rankingText}
-                      inputMode="text"
                       autoComplete="off"
                       autoCapitalize="off"
                       spellCheck={false}
-                      placeholder="1:30.960"
                       aria-invalid={ranking.kind === 'invalid'}
                       aria-describedby="cap-ranking-help"
-                      onChange={(e) => setRankingText(e.target.value)}
+                      onValueChange={setRankingText}
                       onBlur={() => {
                         if (ranking.kind === 'ok') setRankingText(formatLapTimeInput(ranking.ms));
                       }}

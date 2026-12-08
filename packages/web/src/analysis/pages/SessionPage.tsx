@@ -15,6 +15,7 @@ import { api, urls } from '../api.ts';
 import { CarName } from '../components/CarName.tsx';
 import { LapQuickActions } from '../components/LapActions.tsx';
 import { RaceResult } from '../components/RaceResult.tsx';
+import { RankingTimeInput } from '../components/RankingTimeInput.tsx';
 import { KindTag, SessionKindSelect } from '../components/SessionKind.tsx';
 import {
   ConfirmButton,
@@ -102,14 +103,13 @@ function ReferenceForm({
           onChange={(e) => setDriver(e.target.value)}
         />
       </label>
-      <label>
+      <label htmlFor={`ranking-time-${lap.id}`}>
         {uiText('Tempo do ranking (opcional)')}
-        <input
+        <RankingTimeInput
+          id={`ranking-time-${lap.id}`}
           className="a-input"
           value={time}
-          placeholder="1:30.960"
-          inputMode="decimal"
-          onChange={(e) => setTime(e.target.value)}
+          onValueChange={setTime}
           aria-invalid={time.trim() !== '' && rankingMs === null}
         />
       </label>

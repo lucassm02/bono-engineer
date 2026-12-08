@@ -54,6 +54,24 @@ export function normalizeRankingText(raw: string): string {
     .replace(',', '.');
 }
 
+/** Compact entry: 1309 → 1:30.9, 130960 → 1:30.960, 1234567 → 12:34.567. */
+export function maskRankingText(raw: string): string {
+  const text = normalizeRankingText(raw);
+  // The seventh digit moves the first seconds digit into the minutes column.
+  const compact = /^\d:\d{2}\.\d{4}$/.test(text) ? text.replace(/\D/g, '') : text;
+  if (/^\d{4,7}$/.test(compact)) {
+    const minutes = Math.max(1, compact.length - 5);
+    return (
+      compact.slice(0, minutes) +
+      ':' +
+      compact.slice(minutes, minutes + 2) +
+      '.' +
+      compact.slice(minutes + 2)
+    );
+  }
+  return text.replace(/^(\d{1,2}:\d{2})(\d{1,3})$/, '$1.$2');
+}
+
 /**
  * Reads the "Tempo do ranking" field. Accepts "1:30.960", "1:30,960", "90.960", "1'30.960" and
  * pasted text with spaces; "1:30" is 1 min 30 s. Anything shorter than 10 s is refused (almost
