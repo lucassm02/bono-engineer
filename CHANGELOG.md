@@ -10,6 +10,7 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Adopted the geometric Sombra do Engenheiro logo across the app, Windows and web icons, website, and documentation.
+- Simplified the Live menu's track choices and engineer status, with a direct shortcut to engineer settings.
 
 ## [0.9.3] - 2026-11-16
 

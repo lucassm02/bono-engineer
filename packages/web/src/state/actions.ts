@@ -137,6 +137,10 @@ export function openHelpMenu(): void {
   useUi.setState({ menuOpen: true, menuTabRequest: 'help', overlayVisible: false });
 }
 
+export function openEngineerMenu(): void {
+  useUi.setState({ menuOpen: true, menuTabRequest: 'engineer', overlayVisible: false });
+}
+
 export function closeMenu(): void {
   useUi.setState({ menuOpen: false });
 }

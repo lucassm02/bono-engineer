@@ -378,7 +378,7 @@ export function LiveMenuSheet() {
     if (open) bumpUsage('menuOpens');
   }, [open]);
 
-  // `?` asks for the Help tab once (the choice is not saved as the "last tab")
+  // Shortcuts request a tab once without saving it as the last tab.
   useEffect(() => {
     if (!request) return;
     if (open) setTab(request);

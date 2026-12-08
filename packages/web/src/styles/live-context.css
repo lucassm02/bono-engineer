@@ -392,9 +392,6 @@
   font-weight: 700;
   line-height: 1.25;
 }
-.status-screen .lc-card p {
-  font-size: var(--fs-sm);
-}
 .lc-card-list {
   display: grid;
   gap: var(--sp-1);
@@ -414,7 +411,7 @@
 .lc-card-actions svg {
   flex: none;
 }
-.lc-card-preference {
+.lc-card-preference.ui-btn {
   justify-self: start;
   padding-inline: 0;
   text-align: start;
@@ -441,6 +438,19 @@
   }
   .lc-card-choices .ui-btn[data-variant="ghost"] {
     padding-inline: 0;
+  }
+}
+@media (max-height: 480px) {
+  .lc-card {
+    gap: var(--sp-1);
+    margin-top: 0;
+    padding-top: var(--sp-2);
+  }
+  .lc-card > p {
+    order: 1;
+  }
+  .lc-card-preference {
+    order: 2;
   }
 }
 

@@ -55,8 +55,8 @@ export interface UiState {
   pickerOpen: boolean;
   /** Menu sheet with shortcuts to the other areas (history, compare, capture, coach, settings). */
   menuOpen: boolean;
-  /** Tab the next opening of the menu should land on (set by the `?` key, read once). */
-  menuTabRequest: 'help' | null;
+  /** Tab the next opening of the menu should land on, read once. */
+  menuTabRequest: 'help' | 'engineer' | null;
   /** Editor of the "Personalizada" grid. */
   layoutEditorOpen: boolean;
   lapPopup: LapCompletedEvent | null;

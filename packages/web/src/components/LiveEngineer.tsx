@@ -16,7 +16,7 @@ import { type RadioUtterance, utteranceKeys } from '../lib/radioPhrases.ts';
 import { routes } from '../lib/route.ts';
 import { live } from '../live/liveStore.ts';
 import { useLiveRender } from '../live/raf.ts';
-import { toggleMenu } from '../state/actions.ts';
+import { openEngineerMenu, toggleMenu } from '../state/actions.ts';
 import {
   engineerAudioReady,
   playEngineerVoice,
@@ -298,7 +298,7 @@ function EngineerHud() {
         className="ui-btn engineer-hud-settings"
         data-variant="ghost"
         data-size="sm"
-        onClick={toggleMenu}
+        onClick={openEngineerMenu}
       >
         <Icon name="config" size={18} />
         {uiText('Ajustar engenheiro')}

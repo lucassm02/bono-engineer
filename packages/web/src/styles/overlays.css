@@ -158,7 +158,7 @@
   inset: auto;
   grid-area: 2 / 1;
   justify-self: center;
-  width: 440px;
+  width: 520px;
   transform: none;
   border: 0;
   box-shadow: none;
@@ -188,6 +188,32 @@
   width: 100%;
   padding: clamp(var(--sp-4), 4vw, var(--sp-5));
   box-shadow: none;
+}
+@media (min-width: 601px) and (min-height: 640px) {
+  .status-screen[data-kind="menu"] {
+    padding-block-start: calc(var(--safe-t) + 10vh);
+  }
+  .status-menu {
+    margin-block: 0 auto;
+  }
+  .status-menu .status-card {
+    gap: var(--sp-4);
+  }
+}
+@media (max-height: 480px) {
+  .status-screen[data-kind="menu"] {
+    padding-block-start: calc(var(--safe-t) + var(--sp-5));
+  }
+  .status-menu .status-card {
+    gap: var(--sp-1);
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .status-menu-icon {
+    display: none;
+  }
+  .status-screen[data-kind="menu"] ~ .engineer-hud {
+    padding-block: var(--sp-2);
+  }
 }
 .status-icon {
   display: grid;
