@@ -63,7 +63,8 @@ export function distanceAdvance(frame: LiveFrame, previous: LiveFrame): number |
 export function discontinuity(frame: LiveFrame, previous: LiveFrame | null): string | null {
   if (!previous) return null;
   const dt = frame.t - previous.t;
-  if (dt <= 0 || dt > RADIO_STALE_MS) return 'sinal perdido';
+  // Separate packets can share a millisecond when the receiver drains a burst.
+  if (dt < 0 || dt > RADIO_STALE_MS) return 'sinal perdido';
   const advance = distanceAdvance(frame, previous);
   if (advance !== null && (advance < -0.5 || advance > RADIO_MAX_ADVANCE_M))
     return 'salto de posição';

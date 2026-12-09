@@ -11,11 +11,17 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Radio playback log: every engineer decision (what to say, when, and why it was discarded or kept on the panel) and every attempt to play it (started, failed with the reason, ended, interrupted), with timings and the distance the car moved before the sound. Written by the web page and the Discord radio to one file per day in the data folder (`logs/radio-YYYY-MM-DD.jsonl`, 14 days kept), readable at `/api/radio/log`.
 - Optional pit stop plan on the pre-race screen: choose how many stops and the lap of each one.
+- **Rafael radio recordings.** Completed the Brazilian Portuguese catalog, including positions one through twenty and sixty detailed braking calls. The Discord bot confirms the radio is ready when it can speak safely.
 
 ### Changed
 
 - Adopted the geometric Sombra do Engenheiro logo across the app, Windows and web icons, website, and documentation.
 - Simplified the Live menu's track choices and engineer status, with a direct shortcut to engineer settings.
+- The engineer chooses shorter coaching and lap summaries when the full transmission cannot fit. Recorded calls use the approved opening beep and closing static.
+
+### Fixed
+
+- Radio decisions now tolerate separate telemetry frames received in the same millisecond.
 
 ## [0.9.3] - 2026-11-16
 

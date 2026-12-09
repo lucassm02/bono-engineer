@@ -23,6 +23,7 @@ import {
   type ServerMessage,
   WS_PROTOCOL_VERSION,
 } from '@gt7/shared';
+import { RADIO_HELLO } from '@gt7/shared/radio-phrases';
 import {
   ChannelType,
   Client,
@@ -121,6 +122,7 @@ export function startDiscordRadio(
   let warnedBono = false;
   let beeps = 0;
   let nextBeepAt = 0;
+  let radioAnnounced = false;
 
   const stopRadio = (reason: string) => {
     engine.suspend(reason);
@@ -194,6 +196,7 @@ export function startDiscordRadio(
   function joinOrLeave(target: VoiceChannel, people: ChannelOccupant[]): void {
     if (!shouldJoinChannel(people, config.followUserId)) {
       if (voice) {
+        radioAnnounced = false;
         stopRadio('canal vazio');
         if (voice.state.status !== VoiceConnectionStatus.Destroyed) voice.destroy();
         voice = undefined;
@@ -289,12 +292,18 @@ export function startDiscordRadio(
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'status') {
         const next = msg.status.engineerAudioDeviceId === DISCORD_DEVICE_ID;
-        if (selected && !next) stopRadio('outra saída selecionada');
+        if (selected && !next) {
+          radioAnnounced = false;
+          stopRadio('outra saída selecionada');
+        }
         selected = next;
         const preferences = msg.status.engineerRadio;
         if (preferences) {
           const nextAudible = preferences.enabled && !preferences.muted && preferences.volume > 0;
-          if (audible && !nextAudible) stopRadio('rádio desligado ou mudo');
+          if (audible && !nextAudible) {
+            radioAnnounced = false;
+            stopRadio('rádio desligado ou mudo');
+          }
           audible = nextAudible;
           engine.configure(
             radioEngineConfig(preferences, {
@@ -332,7 +341,28 @@ export function startDiscordRadio(
         player.stop(true);
       }
       const speech = result.speak;
-      if (!speech) return;
+      if (!speech) {
+        const { frame } = msg;
+        const canAnnounce =
+          !radioAnnounced &&
+          !frame.flags?.loadingOrProcessing &&
+          !frame.flags?.paused &&
+          (frame.state === 'menu' ||
+            (frame.state === 'onTrack' && !frame.race && frame.car.speedKmh < 3)) &&
+          player.state.status === AudioPlayerStatus.Idle;
+        if (canAnnounce) {
+          radioAnnounced = true;
+          const confirmation = audio?.stream(RADIO_HELLO);
+          if (confirmation) {
+            try {
+              play(confirmation);
+            } catch {
+              playbackError();
+            }
+          }
+        }
+        return;
+      }
       const playback = createPlaybackTracker(
         speech,
         {

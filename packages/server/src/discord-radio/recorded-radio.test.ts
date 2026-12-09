@@ -3,9 +3,49 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TASK_VOICE_MANIFEST } from '@gt7/shared';
+import {
+  BRAKE_MARKS,
+  detailedBrakeUtterance,
+  MAX_RADIO_POSITION,
+  positionSegment,
+  RACE_FINISH_RECOVERY,
+  RACE_FLAG,
+  RACE_WELL_DONE,
+  RADIO_CATALOG,
+} from '@gt7/shared/radio-phrases';
 import { expect, it } from 'vitest';
 import { createApp } from '../app.ts';
 import { radioAudio } from './audio.ts';
+
+it('covers the Rafael radio catalog, every finishing position and all detailed braking pairs', () => {
+  const audio = radioAudio('rafael', 1);
+  for (const { text } of RADIO_CATALOG) expect(audio.durationMs(text), text).toBeGreaterThan(0);
+  for (let position = 1; position <= MAX_RADIO_POSITION; position++) {
+    const place = positionSegment(position);
+    for (const closing of [RACE_WELL_DONE, RACE_FINISH_RECOVERY])
+      expect(audio.durationMs([RACE_FLAG, place, closing]), place).toBeGreaterThan(0);
+  }
+  for (let percent = 10; percent <= 100; percent += 10)
+    for (const distance of BRAKE_MARKS)
+      expect(audio.durationMs(detailedBrakeUtterance(percent, distance))).toBeGreaterThan(0);
+});
+
+it('plays Rafael coaching and qualifying compositions from the base pack', () => {
+  const audio = radioAudio('rafael', 1);
+  const utterances = [
+    ['Na T12', 'você demorou a acelerar.', 'Na próxima, acelere mais cedo.'],
+    ['Na T6', 'você demorou a acelerar.', 'Na próxima, acelere mais cedo.'],
+    ['Na T12', 'foque na retomada do acelerador.'],
+    ['Você melhorou', 'da T8', 'à T12.', 'Na T3', 'foque na retomada do acelerador.'],
+    ['Boa volta.', 'Você melhorou', 'da T1', 'à T2.', 'Na T12', 'foque na retomada do acelerador.'],
+    ['Melhorou', 'oito décimos.'],
+    ['Perdeu', 'três décimos.'],
+  ];
+  for (const utterance of utterances) {
+    expect(audio.durationMs(utterance), utterance.join(' | ')).toBeGreaterThan(0);
+    expect(audio.stream(utterance)).not.toBeNull();
+  }
+});
 
 it('serves the bundled Rafael tasks offline and plays each approved take at its recorded duration', async () => {
   const temp = mkdtempSync(join(tmpdir(), 'bono-recordings-'));

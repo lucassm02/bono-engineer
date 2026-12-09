@@ -1,12 +1,14 @@
-// Mix one clean Rafael take with the approved radio opening and closing.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, basename } from 'node:path';
+// Mix one clean Rafael take. Only complete calls receive the radio opening and closing.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../../../assets/audio/rafael/', import.meta.url));
 const file = process.argv[2];
+const fragment = process.argv[3] === '--fragment';
+const folder = fragment ? 'radio-fragments' : 'calls';
 if (!file || file !== basename(file) || !/^\d+-.+\.wav$/.test(file))
-  throw new Error('Pass the numbered WAV filename from originals/calls');
+  throw new Error('Pass a numbered WAV filename, optionally followed by --fragment.');
 
 function readWav(path) {
   const wav = readFileSync(join(root, path));
@@ -43,7 +45,18 @@ function noise(seed, high, low) {
   };
 }
 
-const dry = readWav(join('originals/calls', file)).subarray(44);
+const original = readWav(join('originals', folder, file));
+let dry = original.subarray(44);
+if (fragment) {
+  // Remove provider padding so the gaps between concatenated fragments stay short.
+  const edge = 2 * 840; // 35 ms at 24 kHz
+  const threshold = 220;
+  let first = 0;
+  let last = dry.length - 2;
+  while (first <= last && Math.abs(dry.readInt16LE(first)) < threshold) first += 2;
+  while (last > first && Math.abs(dry.readInt16LE(last)) < threshold) last -= 2;
+  if (first <= last) dry = dry.subarray(Math.max(0, first - edge), last + 2 + edge);
+}
 const voice = new Float64Array(dry.length / 2);
 const highPass = filter(300, true),
   lowPass = filter(3700),
@@ -77,8 +90,10 @@ for (let i = 0; i < voice.length; i++) {
   const sample = limiter * (voice[i] * gain * 10 ** (-2 / 20) + bed[i]) + background() * 0.046;
   mixed.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(sample * 32768))), i * 2);
 }
-const opening = readWav('radio-opening.wav');
-const result = Buffer.concat([opening, mixed, readWav('radio-close.wav').subarray(44)]);
+const result = fragment
+  ? Buffer.concat([original.subarray(0, 44), mixed])
+  : Buffer.concat([readWav('radio-opening.wav'), mixed, readWav('radio-close.wav').subarray(44)]);
 result.writeUInt32LE(result.length - 8, 4);
 result.writeUInt32LE(result.length - 44, 40);
-writeFileSync(join(root, 'calls', file), result);
+mkdirSync(join(root, folder), { recursive: true });
+writeFileSync(join(root, folder, file), result);

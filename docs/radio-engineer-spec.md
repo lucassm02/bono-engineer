@@ -43,6 +43,37 @@ o rádio fica reservado a alertas críticos.
 | **Consistência** | Definir um ritmo-alvo ou uma execução para repetir. Medir dispersão e aderência à meta nas voltas válidas. Resumir no fim do bloco, sem comentar oscilações a cada passagem. |
 | **Livre** | Tocar somente alertas essenciais do carro. Deixar a análise disponível sob demanda. |
 
+### Planejamento das transmissões no Discord
+
+| Momento e contexto | O que falar | O que usar se a janela encurtar |
+|---|---|---|
+| Conexão de voz pronta | Uma confirmação de rádio no menu ou com o carro parado fora de uma prova. Repetir ao entrar em outro canal elegível ou reativar a saída. | Aguardar a próxima oportunidade segura. Na prova, a chamada de largada continua a confirmar a presença. |
+| Treino · Aprender pista | Antes da curva, ponto de freada ou marcha. Em Detalhado, usar soltura, rolagem e retomada quando houver referência compatível. Respeitar o formato de freada escolhido. | Trocar o percentual pela chamada qualitativa quando só a curta couber. Encerrar a oportunidade se o pedal já mudou ou o ponto passou. |
+| Treino · Ganhar tempo | Depois de um erro claro, mencionar curva, causa e ação. Depois da volta, combinar ganho, elogio merecido e foco da próxima passagem. | Preservar curva e ação na correção. Para o resumo curto, priorizar a ação, depois o ganho e por fim o elogio. |
+| Treino · Consistência | No fim do bloco, dizer a dispersão e quantas voltas respeitaram a meta. | Dizer somente a aderência à meta. |
+| Classificação | Na volta de saída, preparação dos pneus. Na volta rápida, itens críticos e tarefas explicitamente aprovadas. Depois da linha, resultado curto na primeira janela livre. | Preservar a volta rápida em silêncio enquanto a janela estiver ocupada. |
+| Corrida | Largada, combustível que muda a estratégia, pneus e box, última volta e bandeirada. Usar ritmo e foco de curva apenas quando já passaram pelos critérios de persistência da prova. | Priorizar a estratégia sobre os comentários. Na bandeirada, falar posição e comentário se houver áudio completo. Com cobertura parcial, manter bandeirada e posição, ou só bandeirada. |
+
+A duração vem dos clipes resolvidos no pacote da voz, contando bip, intervalos e chiado
+final. O motor soma a latência de saída e a idade da telemetria antes de comparar com o
+tempo até a próxima ação. As versões curtas preservam a informação acionável quando a
+versão completa excede o orçamento. O histórico registra os fragmentos realmente escolhidos.
+
+O pacote usa o bip aprovado no início e o fechamento aprovado no fim da transmissão.
+Cada fragmento reutilizável leva o filtro e o chiado de fundo da mixagem de referência.
+O empacotamento aplica a abertura e o fechamento uma vez à sequência inteira.
+
+No pacote Rafael medido, a confirmação leva 1,64 s. Uma correção de aceleração na
+curva 12 leva 5,26 s com causa e ação, ou 3,75 s com curva e ação. Um resumo real
+da sessão de Lago Maggiore leva 8,62 s com elogio, comparação e foco, ou 4,22 s
+com só o foco. O motor ainda reserva margem antes do próximo ponto de atenção.
+
+O lote fechado da Rafael cobre as 20 posições de chegada e as 60 combinações
+de percentual e distância de freada. Bandeirada, posição e encerramento normal
+duram de 3,05 s a 3,92 s. As chamadas percentuais duram de 2,96 s a 4,14 s,
+antes da margem de reação e da latência. A janela determina quando manter a
+freada qualitativa, mesmo com o formato percentual selecionado.
+
 #### Aprender pista
 
 - Nas instruções de freada, **Básicas** usa a intensidade qualitativa. **Detalhadas** diz o

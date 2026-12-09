@@ -124,10 +124,12 @@ export const drivingEventRule: RadioRule<EventState> = {
       }
       if (!settled(ctx, pass, e.settledM!)) continue;
       const utterance = drivingEventUtterance(e, pass.cornerId);
+      const keys = utterance ? utteranceKeys(utterance) : [];
       out.push({
         key: id,
         cornerId: pass.cornerId,
         utterance: utterance ?? [],
+        ...(keys.length === 3 ? { alternatives: [[keys[0]!, keys[1]!]] } : {}),
         label: `${EVENT_LABELS[e.kind]} na ${pass.cornerId} · ${e.action}`,
         evidence: {
           passId: pass.id,
@@ -256,6 +258,7 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
       const key = `${pass.cornerId}:${cause.kind}`;
       const priority = s.priority;
       const utterance = correctionUtterance(pass.cornerId, cause);
+      const keys = utterance ? utteranceKeys(utterance) : [];
       const review = !(p.recurring || p.isolated)
         ? 'ocorrência menor'
         : priority &&
@@ -273,6 +276,7 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
         key: id,
         cornerId: pass.cornerId,
         utterance: utterance ?? [],
+        ...(keys.length === 3 ? { alternatives: [[keys[0]!, keys[2]!]] } : {}),
         label: review ? `Revisão · ${cause.message}` : cause.message,
         evidence: {
           passId: pass.id,
@@ -628,11 +632,9 @@ function lapSummary(
   const action = nextAction(ctx, lap);
   const praise = praiseDue(ctx, s, (bestBefore !== null && lap.lapMs < bestBefore) || withinGoal);
   if (!gain && !action && !praise) return null;
-  const utterance = [
-    ...(praise ? [GOOD_LAP] : []),
-    ...(gain ? gainUtterance(gain) : []),
-    ...(action ? actionUtterance(action) : []),
-  ];
+  const actionKeys = action ? actionUtterance(action) : [];
+  const gainKeys = gain ? gainUtterance(gain) : [];
+  const utterance = [...(praise ? [GOOD_LAP] : []), ...gainKeys, ...actionKeys];
   const label = [
     `Volta ${formatLapMs(lap.lapMs)}`,
     gain ? gainLabel(gain) : null,
@@ -645,6 +647,9 @@ function lapSummary(
   return {
     key: `lap-${lap.startedAt}`,
     utterance,
+    alternatives: [actionKeys, gainKeys, praise ? [GOOD_LAP] : []].filter(
+      (keys) => keys.length > 0 && keys.length < utterance.length,
+    ),
     label,
     evidence: {
       lap: lap.lap,
@@ -685,14 +690,13 @@ function blockSummary(
   const withinGoal = toGoal !== null && toGoal <= ctx.config.goalToleranceMs;
   const action = blockAction(ctx, laps);
   const praise = praiseDue(ctx, s, gainMs >= GAIN_MIN_MS || withinGoal);
-  const utterance = [
-    ...(praise ? [GOOD_LAP] : []),
-    ...(laps.length >= 2 && gainMs >= BLOCK_GAIN_MIN_MS
+  const gainKeys =
+    laps.length >= 2 && gainMs >= BLOCK_GAIN_MIN_MS
       ? utteranceKeys(lapDeltaUtterance(gainMs / 100))
-      : []),
-    ...(toGoal !== null && !withinGoal ? [TO_GOAL, tenthsAmount(toGoal / 100)] : []),
-    ...(action ? actionUtterance(action) : []),
-  ];
+      : [];
+  const goalKeys = toGoal !== null && !withinGoal ? [TO_GOAL, tenthsAmount(toGoal / 100)] : [];
+  const actionKeys = action ? actionUtterance(action) : [];
+  const utterance = [...(praise ? [GOOD_LAP] : []), ...gainKeys, ...goalKeys, ...actionKeys];
   const label = [
     `Bloco · ${laps.length} volta${laps.length > 1 ? 's' : ''} válida${laps.length > 1 ? 's' : ''}`,
     `melhor ${formatLapMs(best.lapMs)}`,
@@ -705,6 +709,9 @@ function blockSummary(
   return {
     key,
     utterance,
+    alternatives: [actionKeys, goalKeys, gainKeys, praise ? [GOOD_LAP] : []].filter(
+      (keys) => keys.length > 0 && keys.length < utterance.length,
+    ),
     label,
     evidence: {
       laps: laps.length,
@@ -788,9 +795,10 @@ export const lapSummaryRule: RadioRule<SummaryState> = {
     if (s.pending && t > s.pending.expiresT) s.pending = null;
     return s.pending ? [s.pending.candidate] : [];
   },
-  delivered(candidate, s, ctx) {
+  delivered(candidate, s, ctx, outcome) {
     s.pending = null;
-    if (!candidate.panelOnly && candidate.evidence.praise === true) s.lastPraiseT = ctx.t;
+    if (outcome === 'spoken' && utteranceKeys(candidate.utterance).includes(GOOD_LAP))
+      s.lastPraiseT = ctx.t;
   },
   interrupt(s) {
     s.pending = null;
@@ -860,6 +868,7 @@ function consistencySummary(
       ...(spread >= CONSISTENCY_MIN_SPREAD_MS ? [VARIATION, tenthsAmount(spread / 100)] : []),
       ADHERENCE[adherence],
     ],
+    ...(spread >= CONSISTENCY_MIN_SPREAD_MS ? { alternatives: [ADHERENCE[adherence]] } : {}),
     label: [
       `Consistência · ${n} voltas`,
       `variação ${seconds(spread)} s (desvio ${seconds(sd)} s)`,

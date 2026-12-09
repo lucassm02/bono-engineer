@@ -46,6 +46,8 @@ export interface RadioCandidate {
   /** Stable key: the same candidate across frames (pending item), unique within the rule. */
   key: string;
   utterance: RadioUtterance;
+  /** Shorter ways to convey the same call, ordered by usefulness. */
+  alternatives?: readonly RadioUtterance[];
   /** Panel text (pt-BR); also shown when the audio is muted or unavailable. */
   label: string;
   /** Evidence logged with the decision. */

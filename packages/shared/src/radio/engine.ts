@@ -433,8 +433,13 @@ export class RadioEngine {
         this.#wait(item, 'áudio em espera');
         continue;
       }
-      const durationMs = this.#utteranceMs(candidate.utterance);
-      if (durationMs === null) {
+      const takes = [candidate.utterance, ...(candidate.alternatives ?? [])].flatMap(
+        (utterance) => {
+          const durationMs = this.#utteranceMs(utterance);
+          return durationMs === null ? [] : [{ utterance, durationMs }];
+        },
+      );
+      if (!takes.length) {
         this.#deliver(item, ctx, 'panel', 'sem clipe de áudio', null);
         continue;
       }
@@ -448,20 +453,29 @@ export class RadioEngine {
         this.#wait(item, 'rádio ocupado');
         continue;
       }
-      const timeToFinishMs = outputLatencyMs + durationMs;
-      if (candidate.deadlineT !== undefined && t + timeToFinishMs > candidate.deadlineT) {
+      const budget = (candidate.deadlineT ?? Infinity) - t - outputLatencyMs;
+      const beforeDeadline = takes.filter((take) => take.durationMs <= budget);
+      if (!beforeDeadline.length) {
         this.#wait(item, 'não cabe antes do ponto');
         continue;
       }
+      let safeBudget = Infinity;
       if (candidate.needsFreeWindow) {
         window ??= freeWindowMs(frame, engineer?.status === 'ready' ? engineer.cues : []);
-        if (window < timeToFinishMs + WINDOW_MARGIN_MS) {
-          this.#wait(item, 'sem janela livre');
-          continue;
-        }
+        safeBudget = window - outputLatencyMs - WINDOW_MARGIN_MS;
       }
+      const take = beforeDeadline.find(({ durationMs }) => durationMs <= safeBudget);
+      if (!take) {
+        this.#wait(item, 'sem janela livre');
+        continue;
+      }
+      const { utterance, durationMs } = take;
+      const spokenItem =
+        utterance === candidate.utterance
+          ? item
+          : { ...item, candidate: { ...candidate, utterance } };
       const decision = this.#deliver(
-        item,
+        spokenItem,
         ctx,
         'spoken',
         interrupt && busy ? `substituiu ${busy.decision.ruleId}` : undefined,
@@ -469,12 +483,12 @@ export class RadioEngine {
       );
       this.#active = {
         decision,
-        endT: t + timeToFinishMs,
+        endT: t + outputLatencyMs + durationMs,
         deadlineT: candidate.deadlineT,
         urgent: !!candidate.urgent,
       };
       speak = {
-        utterance: candidate.utterance,
+        utterance,
         durationMs,
         decision,
         ...(candidate.cueId ? { cueId: candidate.cueId } : {}),

@@ -7,14 +7,15 @@ O Bono usa uma voz por idioma e reproduz a gravação na velocidade original. O 
 | `originals/calls/` e `originals/tasks/` | WAVs de voz limpa para futuras mixagens |
 | `calls/` e `calls.json` | Transmissões aprovadas e as chaves exatas que o engenheiro emite durante o jogo |
 | `tasks/clips/` e `tasks/catalog.json` | Fragmentos mixados, com a chave de reprodução, o texto falado e a origem de cada gravação |
+| `originals/radio-fragments/` e `radio-fragments/` | Tomadas limpas e mixadas do motor de rádio, com chave, texto falado, origem e interpretação no catálogo |
 | `radio-opening.wav` e `radio-close.wav` | Bip enviado pelo usuário com a pausa aprovada e fechamento com chiado |
 | `examples/` | Três tarefas completas para comparar a mixagem |
 
 ## Como acrescentar uma chamada
 
-1. Guarde a voz limpa em WAV PCM mono, 16 bits, 24 kHz. Nas gravações atuais, a Cartesia usou Rafael, Sonic 3.6, português, velocidade 1,2, volume 1,7 e emoção neutra. Esses são parâmetros de produção.
+1. Guarde a voz limpa em WAV PCM mono, 16 bits, 24 kHz. Use Rafael, Sonic 3.6, português brasileiro, velocidade 1,2 e volume 1,7. Ajuste a interpretação à fala. Correções e alertas pedem calma e clareza. Elogios e orientações de foco admitem um tom positivo.
 2. Para uma chamada inteira, rode `node packages/web/scripts/radio-voices/mix-call.mjs NOME.wav` na raiz do projeto. Compare a mixagem com a chamada 56. Ela usa corte de graves a 300 Hz, atenuação dos agudos perto de 3,7 kHz, compressão leve, voz 2 dB abaixo da primeira mixagem e chiado de fundo. Em uma transmissão completa, use os mesmos arquivos de abertura e fechamento. Nos fragmentos, aplique apenas o tratamento de voz e o chiado.
-3. Para uma frase inteira, coloque o WAV em `calls/` e registre o arquivo e a sequência de chaves em `calls.json`. Use `"task": true` para uma tarefa. Para um novo fragmento, atualize o dicionário de tarefas, o catálogo e o WAV correspondente.
+3. Registre chamadas inteiras em `calls.json`. Use `"task": true` para uma tarefa. Para um fragmento exclusivo do rádio, salve a tomada limpa em `originals/radio-fragments/`, rode `node packages/web/scripts/radio-voices/mix-call.mjs NOME.wav --fragment` e registre a chave em `radio-fragments/catalog.json`. Para fragmentos de tarefas, atualize o dicionário e seu catálogo.
 4. Na raiz do repositório, rode `npm run radio:recordings`. O comando recompõe os dois pacotes e seus índices a partir das fontes locais. Comite fontes, índices e WAVs gerados juntos. A reprodução dá preferência à frase inteira e usa um único bip quando precisa juntar fragmentos. O servidor verifica o SHA-256 do pacote de tarefas antes de disponibilizá-lo.
 
 ## Essencial e Detalhado no GT7

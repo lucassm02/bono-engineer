@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LiveFrame } from '../live.ts';
+import { discontinuity } from './context.ts';
 import { RadioEngine } from './engine.ts';
 import {
   brakePhrase,
@@ -58,6 +59,39 @@ describe('seleção e prioridade', () => {
 });
 
 describe('janela de fala', () => {
+  it('speaks the usable short take and records the utterance that fitted', () => {
+    const h = harness(
+      {},
+      {
+        utteranceMs: (utterance) => (utterance === 'Ação curta' ? 800 : 3600),
+        rules: [
+          {
+            id: 'timedAdvice',
+            priority: 'summary',
+            modes: ['training'],
+            init: () => null,
+            evaluate: () => [
+              {
+                key: 'once',
+                label: 'Diagnóstico e ação',
+                utterance: 'Diagnóstico e ação',
+                alternatives: ['Ação curta'],
+                evidence: {},
+                needsFreeWindow: true,
+              },
+            ],
+          },
+        ],
+      },
+    );
+    h.sim.corners = [];
+    h.run(50);
+    expect(h.spoken[0]).toMatchObject({
+      utterance: 'Ação curta',
+      decision: { utterance: 'Ação curta', durationMs: 800 },
+    });
+  });
+
   it('waits for a free window before an alert and drops it if the condition ends', () => {
     const h = harness();
     h.sim.speedKmh = 200;
@@ -135,6 +169,13 @@ describe('janela de fala', () => {
 });
 
 describe('validação e contexto', () => {
+  it('accepts different frames received in one millisecond and rejects a backwards clock', () => {
+    const previous = new RadioSim().tick();
+    const next = { ...previous, seq: previous.seq + 1 };
+    expect(discontinuity(next, previous)).toBeNull();
+    expect(discontinuity({ ...next, t: next.t - 1 }, previous)).toBe('sinal perdido');
+  });
+
   it('suspends on a stale sample, drops pending items and resumes', () => {
     const h = harness();
     h.sim.temps = [50, 50, 50, 50];

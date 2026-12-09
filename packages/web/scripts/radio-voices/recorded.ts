@@ -2,10 +2,15 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  attentionCornerSegment,
+  cornerSegment,
   LEARN_REFERENCE,
+  MAX_CORNER,
   RADIO_CATALOG,
   RADIO_CLOSE,
+  RADIO_HELLO,
   RADIO_OPEN,
+  RADIO_SEQUENCE_GAP_MS,
 } from '../../../shared/src/radio/phrases.ts';
 
 const web = join(import.meta.dirname, '../..');
@@ -21,6 +26,20 @@ const read = (name: string) => readFileSync(join(assets, name));
 const calls: Entry[] = JSON.parse(read('calls.json').toString());
 const opening = pcm(read('radio-opening.wav'));
 const close = pcm(read('radio-close.wav'));
+const radioTaskFragments: Record<string, readonly string[]> = {
+  'Alivia o acelerador.': ['Alivie o acelerador.'],
+  'Na próxima, comece a soltar quando virar.': ['Solte o freio aos poucos enquanto vira.'],
+  'Na próxima, freie mais tarde.': ['Freie', 'mais tarde.'],
+  'Na próxima, acelere mais cedo.': ['Acelere', 'mais cedo.'],
+  'Na próxima, emende freio e acelerador.': ['Emende freio e acelerador.'],
+  'Na próxima, alivie o pico do freio.': ['Alivie o pico do freio.'],
+  'Na próxima, solte o freio mais suave.': ['Solte o freio mais devagar.'],
+  'Na próxima, acelere de forma progressiva.': ['Acelere de forma progressiva.'],
+  'Na próxima, vire menos na entrada.': ['Vire menos na entrada.'],
+  'Na próxima, abra o acelerador mais devagar.': ['Acelere', 'mais devagar.'],
+  'Na próxima, tire um pouco de volante.': ['Tire um pouco de volante.'],
+  'Na próxima, dose o acelerador.': ['Dose o acelerador.'],
+};
 
 function pcm(wav: Buffer): Buffer {
   if (
@@ -89,12 +108,35 @@ export function recordedRadio() {
   for (const entry of catalog) {
     if (radioKeys.has(entry.key)) parts.set(entry.key, pcm(read(join('tasks/clips', entry.file))));
   }
+  const fragments: { file: string; key: string }[] = JSON.parse(
+    read('radio-fragments/catalog.json').toString(),
+  );
+  for (const entry of fragments) {
+    if (!radioKeys.has(entry.key) || parts.has(entry.key))
+      throw new Error(`Unknown or duplicate radio fragment: ${entry.key}`);
+    parts.set(entry.key, pcm(read(join('radio-fragments', entry.file))));
+  }
+  const taskFiles = new Map(catalog.map(({ key, file }) => [key, file]));
+  const gap = Buffer.alloc(2 * 24 * RADIO_SEQUENCE_GAP_MS);
+  function reuse(key: string, sources: readonly string[]) {
+    if (!radioKeys.has(key) || parts.has(key)) throw new Error(`Invalid reused clip: ${key}`);
+    const audio = sources.flatMap((source, index) => {
+      const file = taskFiles.get(source);
+      if (!file) throw new Error(`Unknown task fragment: ${source}`);
+      const fragment = pcm(read(join('tasks/clips', file)));
+      return index === 0 ? [fragment] : [gap, fragment];
+    });
+    parts.set(key, Buffer.concat(audio));
+  }
+  for (const [key, sources] of Object.entries(radioTaskFragments)) reuse(key, sources);
+  for (let corner = 1; corner <= MAX_CORNER; corner++)
+    reuse(attentionCornerSegment(corner), ['Atenção.', cornerSegment(corner)]);
   addRecordings(parts, false);
   const preview = parts.get(JSON.stringify([LEARN_REFERENCE]))!;
   parts.set('preview', preview);
   parts.set(JSON.stringify(['preview']), preview);
-  // A short radio-open tone confirms enablement in practice without a race greeting.
-  parts.set(JSON.stringify(['Rádio pronto.']), opening);
+  // Older source sets can still confirm enablement with the opening tone.
+  if (!parts.has(RADIO_HELLO)) parts.set(JSON.stringify([RADIO_HELLO]), opening);
   const { file, clips } = sprite('rafael', parts);
   return { file, clips };
 }
