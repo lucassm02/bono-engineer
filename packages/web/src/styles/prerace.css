@@ -212,3 +212,16 @@
 .pr-step .ui-icon-btn {
   flex: none;
 }
+
+/* Secondary action at the end of the screen: it is not what the pre-race is for. */
+.pr-foot {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+.pr-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  color: var(--text-2);
+}

@@ -49,16 +49,6 @@ export function PreRaceScreen() {
       <div className="pr-inner">
         <div className="pr-head">
           <p className="pr-eyebrow">{uiText('Pré-corrida')}</p>
-          <button
-            type="button"
-            className="ui-btn"
-            data-variant="secondary"
-            data-size="sm"
-            onClick={() => useUi.setState({ showReplayTelemetry: true })}
-          >
-            <Icon name="play" size={15} />
-            {uiText('Ver telemetria do replay')}
-          </button>
         </div>
 
         <div className="pr-block">
@@ -248,6 +238,18 @@ export function PreRaceScreen() {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="pr-foot">
+          <button
+            type="button"
+            className="pr-link pr-replay"
+            data-no-gesture
+            onClick={() => useUi.setState({ showReplayTelemetry: true })}
+          >
+            <Icon name="play" size={14} />
+            {uiText('Ver telemetria do replay')}
+          </button>
         </div>
       </div>
     </section>
