@@ -130,9 +130,9 @@ function scene1(t) {
   ${packets}
   <rect class="m-panel m-strong" x="640" y="190" width="480" height="300" rx="22"/>
   <rect class="m-screen" x="660" y="210" width="440" height="260" rx="12"/>
-  <rect class="m-panel" x="830" y="490" width="140" height="22" rx="6"/>
-  <rect class="m-panel" x="790" y="508" width="220" height="14" rx="7"/>
-  <g transform="translate(804 250) scale(1.9)"><svg viewBox="0 0 64 64" width="64" height="64" x="0" y="0">${brandIconContents()}</svg></g>
+  <rect class="m-panel" x="810" y="490" width="140" height="22" rx="6"/>
+  <rect class="m-panel" x="770" y="508" width="220" height="14" rx="7"/>
+  <g transform="translate(819 250) scale(1.9)"><svg viewBox="0 0 64 64" width="64" height="64" x="0" y="0">${brandIconContents()}</svg></g>
   <text class="m-title-s" x="880" y="420" text-anchor="middle">Bono Engineer</text>
   <g class="m-pop" style="--o:2s;transform-origin:880px 450px"><rect class="m-ok" x="810" y="436" width="140" height="30" rx="15"/><text class="m-ok-t" x="880" y="457" text-anchor="middle">${esc(t.connected)}</text></g>
 </g>${caption(t, 0)}`,
@@ -193,7 +193,7 @@ function scene3(t) {
     .join('');
   const bars = Array.from({ length: 22 }, (_, k) => {
     const h = 20 + ((k * 37) % 56);
-    return `<rect class="m-wave" x="${838 + k * 12}" y="${446 - h / 2}" width="6" height="${h}" rx="3" style="animation-delay:${-((k * 0.13) % 0.9).toFixed(2)}s"/>`;
+    return `<rect class="m-wave" x="${826 + k * 12}" y="${446 - h / 2}" width="6" height="${h}" rx="3" style="animation-delay:${-((k * 0.13) % 0.9).toFixed(2)}s"/>`;
   }).join('');
   const marks = [700, 850, 1000]
     .map(
@@ -203,23 +203,23 @@ function scene3(t) {
     .join('');
   return scene(
     2,
-    `<rect class="m-road2" x="80" y="268" width="1120" height="64" rx="32"/>
+    `<rect class="m-road2" x="64" y="268" width="1152" height="64" rx="32"/>
 ${marks}
 <rect class="m-brakezone" x="1000" y="268" width="130" height="64" rx="12"/>
-<g class="m-drive"><rect class="m-car2" x="96" y="289" width="70" height="22" rx="11"/></g>
+<g class="m-drive"><rect class="m-car2" x="80" y="289" width="70" height="22" rx="11"/></g>
 <g class="m-in" style="--o:.8s">
   <rect class="m-panel m-strong" x="160" y="382" width="960" height="118" rx="22"/>
-  <rect class="m-acc-fill" x="160" y="382" width="8" height="118" rx="4"/>
+  <rect class="m-acc-fill" x="178" y="402" width="6" height="78" rx="3"/>
   <text class="m-label" x="196" y="418">${esc(t.engineer)}</text>
   <text class="m-radio" x="196" y="472">${words}</text>
   ${bars}
 </g>
 <g class="m-in" style="--o:1.6s">
-  <rect class="m-pill" x="170" y="528" width="270" height="40" rx="20"/><text class="m-pill-t" x="305" y="555" text-anchor="middle">${esc(t.chain[0])}</text>
-  <path class="m-arrow" d="M452 548h72m-12-9 12 9-12 9"/>
-  <rect class="m-pill" x="534" y="528" width="200" height="40" rx="20"/><text class="m-pill-t" x="634" y="555" text-anchor="middle">${esc(t.chain[1])}</text>
-  <path class="m-arrow" d="M746 548h72m-12-9 12 9-12 9"/>
-  <rect class="m-pill m-pill-acc" x="828" y="528" width="270" height="40" rx="20"/><text class="m-pill-t" x="963" y="555" text-anchor="middle">${esc(t.chain[2])}</text>
+  <rect class="m-pill" x="196" y="528" width="250" height="40" rx="20"/><text class="m-pill-t" x="321" y="555" text-anchor="middle">${esc(t.chain[0])}</text>
+  <path class="m-arrow" d="M458 548h72m-12-9 12 9-12 9"/>
+  <rect class="m-pill" x="540" y="528" width="200" height="40" rx="20"/><text class="m-pill-t" x="640" y="555" text-anchor="middle">${esc(t.chain[1])}</text>
+  <path class="m-arrow" d="M752 548h72m-12-9 12 9-12 9"/>
+  <rect class="m-pill m-pill-acc" x="834" y="528" width="250" height="40" rx="20"/><text class="m-pill-t" x="959" y="555" text-anchor="middle">${esc(t.chain[2])}</text>
 </g>${caption(t, 2)}`,
   );
 }
@@ -236,10 +236,10 @@ function scene4(t) {
 <rect class="m-loss-zone m-in" style="--o:1.5s" x="340" y="170" width="310" height="350" rx="12"/>
 <path class="m-curve-ref" pathLength="1" d="${ref}" style="--o:.15s"/>
 <path class="m-curve-you" pathLength="1" d="${you}" style="--o:.45s"/>
-<g class="m-pop" style="--o:1.9s;transform-origin:495px 196px"><rect class="m-badge" x="395" y="176" width="200" height="40" rx="20"/><text class="m-badge-t" x="495" y="203" text-anchor="middle">${esc(t.corner)} · ${esc(t.lossLabel)}</text></g>
+<g class="m-pop" style="--o:1.9s;transform-origin:495px 196px"><rect class="m-badge" x="355" y="176" width="280" height="40" rx="20"/><text class="m-badge-t" x="495" y="203" text-anchor="middle">${esc(t.corner)} · ${esc(t.lossLabel)}</text></g>
 <g transform="translate(132 534)"><rect width="14" height="14" rx="3" class="m-key-you"/><text class="m-label" x="24" y="13">${esc(t.you)}</text><rect x="120" width="14" height="14" rx="3" class="m-key-ref"/><text class="m-label" x="144" y="13">${esc(t.ref)}</text></g>
 ${panel(952, 130, 264, 430)}
-<g transform="translate(970 200) scale(.78)">
+<g transform="translate(957 198) scale(.7)">
   <path class="m-road" d="${TRACK}"/>
   <path class="m-loss-seg" pathLength="1" d="${TRACK}" style="--o:1.7s"/>
 </g>
@@ -269,11 +269,11 @@ ${column({
     { t: '1:34,284', cls: 'is-purple' },
   ],
 })}
-<g class="m-pop" style="--o:2.1s;transform-origin:846px 330px">
-  <circle class="m-glow" cx="846" cy="330" r="190"/>
-  <g transform="translate(702 186) scale(4.5)"><svg viewBox="0 0 64 64" width="64" height="64" x="0" y="0">${brandIconContents()}</svg></g>
+<g class="m-pop" style="--o:2.1s;transform-origin:920px 304px">
+  <circle class="m-glow" cx="920" cy="304" r="190"/>
+  <g transform="translate(776 160) scale(4.5)"><svg viewBox="0 0 64 64" width="64" height="64" x="0" y="0">${brandIconContents()}</svg></g>
 </g>
-<text class="m-title-s m-in" style="--o:2.3s" x="846" y="560" text-anchor="middle" font-size="22">${esc(t.free)}</text>${caption(t, 4)}`,
+<text class="m-title-s m-in" style="--o:2.3s" x="920" y="520" text-anchor="middle" font-size="22">${esc(t.free)}</text>${caption(t, 4)}`,
     ' data-still="1"',
   );
 }
@@ -283,7 +283,7 @@ export function motionSvg(lang = 'pt-BR') {
   const t = TEXT[lang] ?? TEXT['pt-BR'];
   const dots = Array.from(
     { length: 5 },
-    (_, i) => `<circle class="m-dot" cx="${1100 + i * 28}" cy="60" r="6" style="--d:${i * 3}s"/>`,
+    (_, i) => `<circle class="m-dot" cx="${1098 + i * 28}" cy="56" r="6" style="--d:${i * 3}s"/>`,
   ).join('');
   return `<svg class="m-stage" viewBox="0 0 1280 720" role="img" aria-labelledby="m-t m-d" xmlns="http://www.w3.org/2000/svg">
 <title id="m-t">${esc(t.title)}</title><desc id="m-d">${esc(t.alt)}</desc>
@@ -292,8 +292,8 @@ export function motionSvg(lang = 'pt-BR') {
 <rect class="m-bg" width="1280" height="720"/>
 <rect width="1280" height="720" fill="url(#m-grid)"/>
 <ellipse class="m-halo" cx="1040" cy="260" rx="520" ry="320" fill="url(#m-glow)"/>
-<g transform="translate(48 30)"><svg viewBox="0 0 64 64" width="52" height="52" x="0" y="0">${brandIconContents()}</svg></g>
-<text class="m-brand" x="112" y="66">Bono Engineer</text>
+<g transform="translate(64 30)"><svg viewBox="0 0 64 64" width="52" height="52" x="0" y="0">${brandIconContents()}</svg></g>
+<text class="m-brand" x="128" y="66">Bono Engineer</text>
 ${dots}
 ${scene1(t)}${scene2(t)}${scene3(t)}${scene4(t)}${scene5(t)}
 <rect class="m-prog-track" x="0" y="712" width="1280" height="8"/>
