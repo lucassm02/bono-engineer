@@ -11,6 +11,7 @@ import {
   prepareRadioPack,
   type RadioPack,
   radioAudioRunning,
+  radioAudioState,
   radioPack,
   radioPackStatus,
   radioUtteranceMs,
@@ -162,11 +163,13 @@ export function playEngineerVoice(
   test = false,
   done?: () => void,
   onStart?: () => void,
+  onStop?: (reason: string) => void,
 ): boolean {
   if (!test && useEngineer.getState().previewPlaying) stopEngineerPreview();
   const { voiceUri, controls } = useEngineer.getState();
   const pack = pickRadioPack(voiceUri, utterance, (p) => radioPackStatus(p) === 'ready');
-  const started = !!pack && playRadioUtterance(pack, utterance, test, done, controls.volume);
+  const started =
+    !!pack && playRadioUtterance(pack, utterance, test, done, controls.volume, 1, onStop);
   if (started) {
     onStart?.();
     if (!test) offerHint('engineerSpoke');
@@ -176,6 +179,19 @@ export function playEngineerVoice(
   } else if (!pickRadioPack(voiceUri, utterance, (p) => radioPackStatus(p) === 'loading'))
     useEngineer.setState({ voiceError: true });
   return started;
+}
+
+/** Why `playEngineerVoice` could not start the utterance (for the playback log). */
+export function playbackFailureReason(utterance: RadioUtterance): string {
+  const { voiceUri } = useEngineer.getState();
+  if (typeof AudioContext === 'undefined') return 'sem Web Audio neste navegador';
+  const pack = pickRadioPack(voiceUri, utterance, () => true);
+  if (!pack) return 'a voz não tem clipe para a frase';
+  const status = radioPackStatus(pack);
+  if (status === 'failed') return 'o pacote de voz falhou ao carregar';
+  if (status !== 'ready') return 'o pacote de voz ainda não carregou';
+  const audio = radioAudioState();
+  return audio === 'running' ? 'falha ao iniciar o som' : `áudio do navegador ${audio}`;
 }
 
 function applyRadioLanguage(): void {

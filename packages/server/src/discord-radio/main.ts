@@ -11,10 +11,14 @@ import {
 } from '@discordjs/voice';
 import {
   type ClientMessage,
+  createPlaybackTracker,
+  decisionLogEntry,
   effectiveRadioMode,
+  gateLogEntry,
   type HelloMessage,
   RADIO_STALE_MS,
   RadioEngine,
+  type RadioLogEntry,
   radioEngineConfig,
   type ServerMessage,
   WS_PROTOCOL_VERSION,
@@ -39,6 +43,9 @@ import { fetchTaskPack } from './task-pack.ts';
 
 /** How often the radio asks the Bono for the task voice until it has it. */
 const TASK_PACK_RETRY_MS = 15_000;
+/** How often the playback log goes to the Bono, and how many entries wait while it is away. */
+const LOG_FLUSH_MS = 3000;
+const LOG_BUFFER = 600;
 
 export function startDiscordRadio(
   config: ReturnType<typeof discordConfig> & { requireSharedSettings?: boolean },
@@ -47,9 +54,57 @@ export function startDiscordRadio(
   radioDir?: string,
 ): () => void {
   const audio = test ? null : radioAudio(config.voice, config.volume, radioDir);
+
+  // Playback log (what the radio decided, whether it played and why not): sent to the Bono.
+  let logSession: string | null = null;
+  let logBuffer: RadioLogEntry[] = [];
+  let logGate: { open: boolean; reason: string } | null = null;
+  const logOrigin = () => ({ at: Date.now(), source: 'discord' as const, session: logSession });
+  const logEntry = (entry: RadioLogEntry) => {
+    if (test) return;
+    logBuffer.push(entry);
+    if (logBuffer.length > LOG_BUFFER) logBuffer = logBuffer.slice(-LOG_BUFFER);
+  };
+  const flushLog = async () => {
+    if (!logBuffer.length) return;
+    const entries = logBuffer.slice(0, 200);
+    logBuffer = logBuffer.slice(entries.length);
+    try {
+      const res = await fetch(`${config.bonoHttpUrl}/api/radio/log`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(config.bonoToken ? { 'x-gt7-token': config.bonoToken } : {}),
+        },
+        body: JSON.stringify({ entries }),
+      });
+      if (!res.ok && res.status >= 500) throw new Error('server');
+    } catch {
+      logBuffer = [...entries, ...logBuffer].slice(-LOG_BUFFER);
+    }
+  };
+  const setLogGate = (open: boolean, reason: string) => {
+    if (logGate?.open === open && logGate.reason === reason) return;
+    logGate = { open, reason };
+    logEntry(gateLogEntry(open, reason, logOrigin()));
+  };
+  type Playback = ReturnType<typeof createPlaybackTracker>;
+  let playing: Playback | null = null;
+  /** Why the player is being stopped, for the entry of the call it cuts. */
+  let stopReason = 'interrompida';
+  const endPlayback = (stopped: boolean) => {
+    const current = playing;
+    playing = null;
+    if (!current) return;
+    if (stopped) current.stopped(stopReason);
+    else current.ended();
+    stopReason = 'interrompida';
+  };
+
   const engine = new RadioEngine({
     config: config.engine,
     utteranceMs: (phrase) => audio?.durationMs(phrase) ?? null,
+    onDecision: (decision) => logEntry(decisionLogEntry(decision, logOrigin())),
   });
   const player = createAudioPlayer({ behaviors: { noSubscriber: NoSubscriberBehavior.Stop } });
   const client = new Client({
@@ -69,6 +124,7 @@ export function startDiscordRadio(
 
   const stopRadio = (reason: string) => {
     engine.suspend(reason);
+    stopReason = reason;
     player.stop(true);
   };
   const ready = () =>
@@ -249,7 +305,18 @@ export function startDiscordRadio(
           audio?.configurePlayback(preferences.volume, 1);
         }
       }
-      if (msg.type !== 'frame' || !selected || !audible || !ready()) return;
+      if (msg.type !== 'frame') return;
+      logSession = msg.frame.sessionId ?? null;
+      if (!selected) return;
+      const blocked = !audible
+        ? 'rádio desligado, mudo ou com volume zero'
+        : ready()
+          ? null
+          : voice?.state.status !== VoiceConnectionStatus.Ready
+            ? 'o bot não está conectado ao canal de voz'
+            : 'o bot está silenciado no servidor do Discord';
+      setLogGate(!blocked, blocked ?? 'liberado');
+      if (blocked) return;
       lastFrameAt = Date.now();
       const drill = msg.frame.drill;
       const result = engine.step(msg.frame, {
@@ -260,16 +327,44 @@ export function startDiscordRadio(
           ? { drill: true, focusCornerIds: [drill.cornerId], assistCornerIds: [drill.cornerId] }
           : {}),
       });
-      if (result.stop) player.stop(true);
+      if (result.stop) {
+        stopReason = 'o motor pediu para parar (contexto mudou ou a chamada expirou)';
+        player.stop(true);
+      }
       const speech = result.speak;
       if (!speech) return;
+      const playback = createPlaybackTracker(
+        speech,
+        {
+          frameAgeMs: Math.max(0, lastFrameAt - msg.frame.t),
+          outputLatencyMs: config.delayMs,
+          speedKmh: msg.frame.car.speedKmh,
+        },
+        logEntry,
+        logOrigin,
+        Date.now,
+      );
       const stream = audio?.stream(speech.utterance);
-      if (!stream || (!speech.interrupt && player.state.status !== AudioPlayerStatus.Idle)) {
+      const busy = !speech.interrupt && player.state.status !== AudioPlayerStatus.Idle;
+      if (!stream || busy) {
+        playback.failed(
+          !audio
+            ? 'sem pacote de voz carregado'
+            : !stream
+              ? 'a voz não tem clipe para a frase'
+              : 'outra chamada ainda estava tocando',
+        );
         engine.playbackFailed();
         return;
       }
       try {
+        if (playing) {
+          stopReason = 'substituída por outra chamada';
+          endPlayback(true);
+        }
         play(stream);
+        playing = playback;
+        playback.started();
         if (speech.decision.ruleId === 'tasks') reportTaskSpoken(speech.decision.evidence?.taskId);
         const { sessionId, tyreWear } = msg.frame;
         if (speech.decision.ruleId === 'tyresWear' && sessionId && tyreWear?.setNumber) {
@@ -286,7 +381,11 @@ export function startDiscordRadio(
             }),
           }).catch(() => {});
         }
-      } catch {
+      } catch (error) {
+        playing = null;
+        playback.failed(
+          `erro ao iniciar: ${error instanceof Error ? error.message : 'desconhecido'}`,
+        );
         playbackError();
       }
     });
@@ -321,11 +420,14 @@ export function startDiscordRadio(
     }
   }, 50);
   const reconnect = setInterval(() => void syncVoice(), 5000);
+  const logTimer = setInterval(() => void flushLog(), LOG_FLUSH_MS);
   const close = () => {
     if (closing) return;
     closing = true;
     clearInterval(watchdog);
     clearInterval(reconnect);
+    clearInterval(logTimer);
+    void flushLog();
     clearTimeout(retry);
     clearTimeout(taskPackTimer);
     socket?.close();
@@ -334,6 +436,10 @@ export function startDiscordRadio(
     client.destroy();
   };
   player.on('error', playbackError);
+  player.on('stateChange', (before, after) => {
+    if (after.status === AudioPlayerStatus.Idle && before.status !== AudioPlayerStatus.Idle)
+      endPlayback(stopReason !== 'interrompida');
+  });
   client.on('error', () => report('Erro na conexão do bot.', true));
   client.on(Events.VoiceStateUpdate, (before, after) => {
     if (after.id === client.user?.id && before.serverMute !== after.serverMute) {

@@ -485,6 +485,13 @@ export class Gt7Runtime extends EventEmitter<Gt7RuntimeEvents> {
     return this.engine.wearMultiplier;
   }
 
+  /** The laps the driver plans to pit in (pre-race screen); empty = no plan. */
+  setPlannedStops(laps: unknown): number[] {
+    this.engine.setPlannedStops(laps);
+    this.#emitStatus();
+    return [...this.engine.plannedStops];
+  }
+
   #sessionCaptureBase(): SessionCaptureStatus {
     const info = this.engine.captureInfo;
     const s = info.session;

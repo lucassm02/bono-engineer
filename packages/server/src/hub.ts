@@ -611,6 +611,11 @@ export class WsHub {
         this.runtime.setWearMultiplier(msg.multiplier);
         return;
       }
+      case 'setPlannedStops': {
+        if (!Array.isArray(msg.laps)) return this.#error(c, 'badMessage', 'Paradas inválidas.');
+        this.runtime.setPlannedStops(msg.laps);
+        return;
+      }
       case 'setPacketFormat': {
         if (!isPacketFormat(msg.format)) {
           return this.#error(c, 'badMessage', 'Formato de pacote inválido.');

@@ -77,6 +77,15 @@ export function currentSessionRoutes(app: FastifyInstance, ctx: RouteContext): v
     return { ok: true };
   });
 
+  /** Body `{ laps: number[] }`: the laps the driver plans to pit in (empty = no plan). */
+  app.put('/session/planned-stops', async (req): Promise<{ laps: number[] }> => {
+    const b = bodyObject(req.body);
+    if (!Array.isArray(b.laps)) throw badRequest('Informe "laps" (lista de voltas).');
+    const laps = runtime.setPlannedStops(b.laps);
+    hub.scheduleStatus();
+    return { laps };
+  });
+
   /** Body `{ multiplier: number }`: the tyre wear rate the game is set to. */
   app.put('/session/tyre-wear-rate', async (req): Promise<{ multiplier: number }> => {
     const b = bodyObject(req.body);

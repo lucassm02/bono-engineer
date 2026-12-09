@@ -63,3 +63,28 @@ export function pitPlan(input: PitPlanInput): PitPlan {
     lapsOfFuel: Math.round(lapsOfFuel * 10) / 10,
   };
 }
+
+/** Most stops a plan can hold. */
+export const MAX_PLANNED_STOPS = 8;
+/** Highest lap a stop can be planned for. */
+export const MAX_PLANNED_LAP = 300;
+
+/**
+ * The laps the driver plans to pit in (pre-race screen): whole laps from 1, in order, without
+ * repeats, at most `MAX_PLANNED_STOPS`. Anything else in the list is dropped. Optional: an empty
+ * list means no plan.
+ */
+export function normalizePlannedStops(input: unknown): number[] {
+  if (!Array.isArray(input)) return [];
+  const laps = new Set<number>();
+  for (const value of input) {
+    if (
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value >= 1 &&
+      value <= MAX_PLANNED_LAP
+    )
+      laps.add(value);
+  }
+  return [...laps].sort((a, b) => a - b).slice(0, MAX_PLANNED_STOPS);
+}

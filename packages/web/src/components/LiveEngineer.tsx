@@ -10,6 +10,7 @@ import {
 } from '@gt7/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../analysis/api.ts';
+import { radioOutputLatencyMs } from '../lib/engineerClips.ts';
 import { getLanguage, t as uiText } from '../lib/i18n.ts';
 import { RADIO_MODE_LABELS } from '../lib/radioLabels.ts';
 import { type RadioUtterance, utteranceKeys } from '../lib/radioPhrases.ts';
@@ -19,6 +20,7 @@ import { useLiveRender } from '../live/raf.ts';
 import { openEngineerMenu, toggleMenu } from '../state/actions.ts';
 import {
   engineerAudioReady,
+  playbackFailureReason,
   playEngineerVoice,
   stopEngineerPreview,
   stopEngineerVoice,
@@ -29,6 +31,7 @@ import {
 import { recordEngineerCall } from '../state/engineerJournal.ts';
 import { TRAINING_LAPS, useEngineerTraining } from '../state/engineerTraining.ts';
 import { radioEngine } from '../state/radio.ts';
+import { logRadioGate, setRadioLogActive, trackRadioPlayback } from '../state/radioLog.ts';
 import { useUi } from '../state/uiStore.ts';
 import { Icon } from './ui/Icon.tsx';
 
@@ -140,13 +143,26 @@ function EngineerHud() {
         : null;
     const ready = engineerAudioReady();
     setLocalAudioReady(ready);
+    const blocked = silent
+      ? 'rádio mudo ou com volume zero'
+      : voiceError
+        ? 'voz indisponível'
+        : typeof AudioContext === 'undefined'
+          ? 'sem Web Audio neste navegador'
+          : null;
+    const waiting = !ready
+      ? 'áudio ainda não liberado (falta um toque na tela)'
+      : voiceLoading
+        ? 'carregando a voz'
+        : ui.menuOpen
+          ? 'menu aberto'
+          : ui.onboarding === 'active'
+            ? 'tour em andamento'
+            : null;
+    setRadioLogActive(audioHere);
+    logRadioGate(!blocked && !waiting, blocked ?? waiting ?? 'liberado');
     const env: RadioStepEnv = {
-      audio:
-        silent || !audioHere || voiceError || typeof AudioContext === 'undefined'
-          ? 'off'
-          : !ready || voiceLoading || ui.menuOpen || ui.onboarding === 'active'
-            ? 'wait'
-            : 'ready',
+      audio: blocked || !audioHere ? 'off' : waiting ? 'wait' : 'ready',
       sampleAgeMs: now - live.receivedAt,
       focusCornerIds,
       assistCornerIds: cornerCalls || drilling ? focusCornerIds : null,
@@ -198,19 +214,33 @@ function EngineerHud() {
 
     const speech = out.speak;
     if (!speech) return;
-    const started = playEngineerVoice(speech.utterance, false, undefined, () => {
-      if (speech.cueId) journal(f, speech.cueId, speech.utterance, deviceId);
-      const stage = speech.decision.evidence?.stage;
-      if (
-        speech.decision.ruleId === 'tyresWear' &&
-        f.sessionId &&
-        f.tyreWear?.setNumber &&
-        (stage === 'prepare' || stage === 'pit')
-      )
-        void api.tyreWearWarning(f.sessionId, f.tyreWear.setNumber, stage).catch(() => {});
+    const playback = trackRadioPlayback(speech, {
+      frameAgeMs: env.sampleAgeMs ?? 0,
+      outputLatencyMs: radioOutputLatencyMs(),
+      speedKmh: f.car.speedKmh,
     });
-    if (!started) radioEngine.playbackFailed();
-    else if (speech.decision.ruleId === 'tasks') {
+    const started = playEngineerVoice(
+      speech.utterance,
+      false,
+      playback.ended,
+      () => {
+        playback.started();
+        if (speech.cueId) journal(f, speech.cueId, speech.utterance, deviceId);
+        const stage = speech.decision.evidence?.stage;
+        if (
+          speech.decision.ruleId === 'tyresWear' &&
+          f.sessionId &&
+          f.tyreWear?.setNumber &&
+          (stage === 'prepare' || stage === 'pit')
+        )
+          void api.tyreWearWarning(f.sessionId, f.tyreWear.setNumber, stage).catch(() => {});
+      },
+      playback.stopped,
+    );
+    if (!started) {
+      playback.failed(playbackFailureReason(speech.utterance));
+      radioEngine.playbackFailed();
+    } else if (speech.decision.ruleId === 'tasks') {
       const id = speech.decision.evidence?.taskId;
       if (typeof id === 'string') void api.taskSpoken(id).catch(() => {});
     }

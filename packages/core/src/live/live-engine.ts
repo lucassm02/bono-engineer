@@ -66,6 +66,7 @@ import {
   type LiveTrackInfo,
   matchKnownTrack,
   type NextCornerHint,
+  normalizePlannedStops,
   normalizeWearMultiplier,
   pedalToUnit,
   type SectorSplit,
@@ -513,6 +514,8 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
   #nameVoter = new TrackNameVoter();
   /** The tyre wear rate the driver said the game is set to (×1 = normal). */
   #wearMultiplier = 1;
+  /** Laps the driver planned to pit in (pre-race screen); memory only, cleared with the session. */
+  #plannedStops: number[] = [];
   #hintTrack: Track | null = null;
   /** The driver insisted on the chosen track after a mismatch: laps are not re-identified. */
   #userLocked = false;
@@ -991,6 +994,15 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     return this.#wearMultiplier;
   }
 
+  get plannedStops(): readonly number[] {
+    return this.#plannedStops;
+  }
+
+  /** The laps the driver plans to pit in; invalid entries are dropped, empty = no plan. */
+  setPlannedStops(laps: unknown): void {
+    this.#plannedStops = normalizePlannedStops(laps);
+  }
+
   /** The wear rate of the game; applies from now on, the wear so far is kept. */
   setWearMultiplier(multiplier: number): void {
     const m = normalizeWearMultiplier(multiplier);
@@ -1237,6 +1249,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     this.#sessionBestSectors = [];
     this.#pit.reset();
     this.#pitTyres = null;
+    this.#plannedStops = [];
     this.#stint = 1;
     this.#pitOutPending = false;
     this.#trafficMs = 0;
@@ -3014,6 +3027,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
         ? { stint: { number: this.#stint, inPits: this.#pit.inPits } }
         : {}),
       ...(this.#drill ? { drill: this.#drill.tracker.frame() } : {}),
+      ...(this.#plannedStops.length ? { plannedStops: [...this.#plannedStops] } : {}),
       tyreWear: {
         ...this.#tyreWear.snapshot(
           this.#tyreCompound,

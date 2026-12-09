@@ -5311,6 +5311,16 @@
   "~{0} voltas até o limite": ["~{0} laps to the limit", "~{0} vueltas hasta el límite"],
   "provável": ["probable", "probable"],
   "Desgaste do jogo": ["Game wear rate", "Desgaste del juego"],
+  "Pit stop": ["Pit stop", "Parada en boxes"],
+  "Planejar pit stop": ["Plan pit stop", "Planificar parada"],
+  "1 parada · volta {0}": ["1 stop · lap {0}", "1 parada · vuelta {0}"],
+  "{0} paradas · voltas {1}": ["{0} stops · laps {1}", "{0} paradas · vueltas {1}"],
+  "Remover": ["Remove", "Quitar"],
+  "Paradas": ["Stops", "Paradas"],
+  "Parada {0} · volta": ["Stop {0} · lap", "Parada {0} · vuelta"],
+  "Sem parada planejada": ["No planned stop", "Sin parada planificada"],
+  "Diminuir": ["Decrease", "Disminuir"],
+  "Aumentar": ["Increase", "Aumentar"],
   "Multiplicador de desgaste dos pneus": [
     "Tyre wear multiplier",
     "Multiplicador de desgaste de los neumáticos"

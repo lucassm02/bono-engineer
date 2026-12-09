@@ -7,6 +7,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Radio playback log: every engineer decision (what to say, when, and why it was discarded or kept on the panel) and every attempt to play it (started, failed with the reason, ended, interrupted), with timings and the distance the car moved before the sound. Written by the web page and the Discord radio to one file per day in the data folder (`logs/radio-YYYY-MM-DD.jsonl`, 14 days kept), readable at `/api/radio/log`.
+- Optional pit stop plan on the pre-race screen: choose how many stops and the lap of each one.
+
 ### Changed
 
 - Adopted the geometric Sombra do Engenheiro logo across the app, Windows and web icons, website, and documentation.

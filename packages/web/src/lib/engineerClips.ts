@@ -115,7 +115,12 @@ let output: GainNode | undefined;
 const buffers = new Map<string, Promise<AudioBuffer>>();
 const decoded = new Map<string, AudioBuffer>();
 const failed = new Set<string>();
-let playing: { sources: AudioBufferSourceNode[]; attack: GainNode; preview: boolean } | null = null;
+let playing: {
+  sources: AudioBufferSourceNode[];
+  attack: GainNode;
+  preview: boolean;
+  onStop?: (reason: string) => void;
+} | null = null;
 
 export function radioPackStatus(pack: RadioPack): RadioPackStatus {
   if (decoded.has(pack.file)) return 'ready';
@@ -125,6 +130,16 @@ export function radioPackStatus(pack: RadioPack): RadioPackStatus {
 
 export function radioAudioRunning(): boolean {
   return context?.state === 'running';
+}
+
+/** State of the audio engine for the playback log: running, suspended, closed or none. */
+export function radioAudioState(): string {
+  return context?.state ?? 'sem contexto';
+}
+
+/** Delay (ms) the device adds between starting a sound and hearing it. */
+export function radioOutputLatencyMs(): number {
+  return context ? ((context.baseLatency || 0) + (context.outputLatency || 0)) * 1000 : 0;
 }
 
 /** Start or resume audio from the user gesture, then decode the pack once. */
@@ -156,10 +171,11 @@ export async function prepareRadioPack(pack: RadioPack): Promise<void> {
   await Promise.all([resume, loading]);
 }
 
-export function stopRadioClip(preview: boolean): void {
+export function stopRadioClip(preview: boolean, reason = 'interrompida'): void {
   if (playing?.preview !== preview) return;
-  const { sources, attack } = playing;
+  const { sources, attack, onStop } = playing;
   playing = null;
+  onStop?.(reason);
   for (const source of sources) {
     source.onended = null;
     try {
@@ -183,11 +199,12 @@ export function playRadioUtterance(
   done?: () => void,
   volume = 1,
   rate = 1,
+  onStop?: (reason: string) => void,
 ): boolean {
   const buffer = decoded.get(pack.file);
   if (!buffer || !hasRadioUtterance(pack, utterance) || context?.state !== 'running') return false;
   const ctx = context;
-  if (playing) stopRadioClip(playing.preview);
+  if (playing) stopRadioClip(playing.preview, 'substituída por outra chamada');
   if (!output) {
     output = ctx.createGain();
     output.connect(ctx.destination);
@@ -211,7 +228,7 @@ export function playRadioUtterance(
     at += seconds / rate + (index < keys.length - 1 ? RADIO_GAP_MS / 1000 : 0);
     sources.push(source);
   });
-  playing = { sources, attack, preview };
+  playing = { sources, attack, preview, ...(onStop ? { onStop } : {}) };
   const last = sources[sources.length - 1]!;
   last.onended = () => {
     if (playing?.sources !== sources) return;

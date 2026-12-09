@@ -55,6 +55,8 @@ export interface LiveContextState {
   tyre: TyreCompound | null;
   /** The tyre wear rate of the game the driver said (×1 = normal). */
   wearRate: number;
+  /** Laps the driver planned to pit in (pre-race screen); empty = no plan. */
+  plannedStops: number[];
   pitTyreChange: LivePitTyreChange | null;
 }
 
@@ -71,6 +73,7 @@ export const useLiveContext = create<LiveContextState>()(() => ({
   mismatch: null,
   tyre: null,
   wearRate: 1,
+  plannedStops: [],
   pitTyreChange: null,
 }));
 
@@ -170,6 +173,7 @@ export function feedLiveContext(f: LiveFrame): void {
   const tyre = f.tyreWear?.compound ?? null;
   const wearRate = f.tyreWear?.multiplier ?? 1;
   const pitTyreChange = f.pitTyreChange ?? null;
+  const plannedStops = f.plannedStops ?? [];
   const key = JSON.stringify([
     ctx,
     f.car.carCode,
@@ -178,6 +182,7 @@ export function feedLiveContext(f: LiveFrame): void {
     sessionId,
     tyre,
     wearRate,
+    plannedStops,
     pitTyreChange?.visitId,
   ]);
   if (key === lastKey) return;
@@ -191,6 +196,7 @@ export function feedLiveContext(f: LiveFrame): void {
     sessionId,
     tyre,
     wearRate,
+    plannedStops,
     pitTyreChange,
   };
   if (sessionId !== prev.sessionId) {
@@ -283,6 +289,19 @@ export async function chooseWearRate(multiplier: number): Promise<boolean> {
   }
 }
 
+/** Tells the server the laps the driver plans to pit in (empty = no plan). Optional. */
+export async function choosePlannedStops(laps: number[]): Promise<boolean> {
+  useLiveContext.setState({ plannedStops: laps });
+  if (send({ type: 'setPlannedStops', laps })) return true;
+  try {
+    await request('PUT', '/api/session/planned-stops', { laps });
+    return true;
+  } catch (e) {
+    addNotice('error', (e as Error).message, 5000);
+    return false;
+  }
+}
+
 /** "Reconhecer sozinho": no choice for this session; nothing else is asked until it ends. */
 export function skipTrackPrompt(): void {
   const lc = useLiveContext.getState();
@@ -323,6 +342,7 @@ export function resetLiveContextFeed(): void {
     skipPending: false,
     skippedSessionId: null,
     mismatch: null,
+    plannedStops: [],
     pitTyreChange: null,
   });
 }

@@ -64,6 +64,8 @@ export interface RadioEngineOptions {
   config?: RadioEngineConfig;
   /** Decisions kept in memory (ring buffer). */
   logLimit?: number;
+  /** Called for every decision as it is logged (the persistent playback log). */
+  onDecision?: (decision: RadioDecision) => void;
 }
 
 interface Pending {
@@ -92,6 +94,7 @@ export class RadioEngine {
   readonly #utteranceMs: RadioEngineOptions['utteranceMs'];
   readonly #rules: readonly AnyRadioRule[];
   readonly #logLimit: number;
+  readonly #onDecision: RadioEngineOptions['onDecision'];
   #config: RadioEngineConfig;
   #mode: RadioMode;
   #raceAttempt: number | undefined;
@@ -124,6 +127,7 @@ export class RadioEngine {
     this.#utteranceMs = options.utteranceMs;
     this.#rules = options.rules ?? RADIO_RULES;
     this.#logLimit = options.logLimit ?? 500;
+    this.#onDecision = options.onDecision;
     this.#config = options.config ?? radioEngineConfig(DEFAULT_RADIO_PREFERENCES);
     this.#mode = this.#config.mode;
   }
@@ -672,6 +676,7 @@ export class RadioEngine {
 
   #push(decision: RadioDecision): void {
     this.#log.push(decision);
+    this.#onDecision?.(decision);
     if (this.#log.length > this.#logLimit) this.#log.splice(0, this.#log.length - this.#logLimit);
   }
 }

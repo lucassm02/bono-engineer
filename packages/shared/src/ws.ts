@@ -385,6 +385,12 @@ export interface SetWearMultiplierMessage {
   multiplier: number;
 }
 
+/** The driver plans the laps to pit in (empty = no plan). */
+export interface SetPlannedStopsMessage {
+  type: 'setPlannedStops';
+  laps: number[];
+}
+
 export interface PingMessage {
   type: 'ping';
   t: number;
@@ -408,6 +414,7 @@ export type ClientMessage =
   | SetTrackHintMessage
   | SetTyreCompoundMessage
   | SetWearMultiplierMessage
+  | SetPlannedStopsMessage
   | PingMessage;
 
 export type ServerMessageType = ServerMessage['type'];

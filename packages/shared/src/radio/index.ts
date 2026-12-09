@@ -11,6 +11,7 @@ export * from './drill.ts';
 export * from './engine.ts';
 export * from './fuel.ts';
 export * from './goal.ts';
+export * from './playback-log.ts';
 export * from './recorded-task-catalog.ts';
 export * from './registry.ts';
 export * from './rules.ts';

@@ -435,6 +435,8 @@ export interface LiveFrame {
   /** Temporary wear estimate from passive replay packets, independent of the driver's tyre set. */
   replayTyreWear?: LiveTyreWear;
   pitTyreChange?: LivePitTyreChange;
+  /** Laps the driver planned to pit in (pre-race screen); omitted without a plan. (core, additive) */
+  plannedStops?: number[];
   /**
    * Position among the cars of a practice or qualifying with traffic (it ranks the best laps of
    * the lobby); omitted in a race and when alone on the track. (core, additive)

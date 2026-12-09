@@ -11,6 +11,7 @@ import {
 } from '@gt7/shared';
 import { TYRE_TEMP_SCALE } from '../config.ts';
 import { engineerUtteranceMs, useEngineer } from './engineer.ts';
+import { logRadioDecision } from './radioLog.ts';
 
 /** Engine config from the saved controls; the tyre range is the panel scale (config.ts). */
 export function currentRadioConfig(): RadioEngineConfig {
@@ -26,6 +27,7 @@ export function currentRadioConfig(): RadioEngineConfig {
 export const radioEngine = new RadioEngine({
   utteranceMs: engineerUtteranceMs,
   config: currentRadioConfig(),
+  onDecision: logRadioDecision,
 });
 
 useEngineer.subscribe((state, previous) => {
