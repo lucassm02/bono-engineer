@@ -1,6 +1,6 @@
 /**
  * GitHub social preview (1280x640): `npm run site:social` writes docs/social-preview.png.
- * The dashboard capture is the hero; the radio call on top of it is the product in one line.
+ * Uses the current vector logo and the English dashboard capture.
  * Upload the file manually in the repository: Settings > General > Social preview.
  * Fonts: resvg uses the system fonts; Bahnschrift (Windows) gives the brand look.
  */
@@ -23,43 +23,44 @@ export function socialSvg() {
     : join(SITE_DIR, 'assets', 'shots', 'live-dashboard.png');
   const { w, h } = pngSize(shot);
   const data = readFileSync(shot).toString('base64');
-  // Dashboard bleeds off the right and bottom edges, inside a card with a border.
-  const sw = 770;
+  const sw = 592;
   const sh = Math.round((sw * h) / w);
-  const sx = 500;
-  const sy = 128;
-  const logo = LOGO_SVG.replace('<svg ', '<svg x="57" y="56" width="216" height="85" ');
+  const sx = 624;
+  const sy = Math.round((H - sh) / 2);
+  const logo = LOGO_SVG.replace('<svg ', '<svg x="48" y="220" width="478" height="188" ');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs>
-  <radialGradient id="glow" cx="0.78" cy="0.55" r="0.75">
-    <stop offset="0" stop-color="#66e4f6" stop-opacity="0.16"/>
-    <stop offset="1" stop-color="#66e4f6" stop-opacity="0"/>
-  </radialGradient>
-  <clipPath id="card"><rect x="${sx}" y="${sy}" width="${W - sx + 40}" height="${H - sy + 40}" rx="22"/></clipPath>
+  <linearGradient id="ground" x2="1" y2="1">
+    <stop stop-color="#040b17"/>
+    <stop offset="1" stop-color="#0a212b"/>
+  </linearGradient>
+  <linearGradient id="trace" x1="0" x2="1">
+    <stop stop-color="#66e4f6" stop-opacity="0"/>
+    <stop offset=".52" stop-color="#66e4f6" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#66e4f6" stop-opacity=".12"/>
+  </linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M40 0H0V40" fill="none" stroke="#66e4f6" stroke-opacity=".10"/>
+  </pattern>
+  <clipPath id="panel"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="13"/></clipPath>
 </defs>
-<rect width="${W}" height="${H}" fill="#05080c"/>
-<rect width="${W}" height="${H}" fill="url(#glow)"/>
+<rect width="${W}" height="${H}" fill="url(#ground)"/>
+<path d="M800 0H1280V640H460Z" fill="#071520"/>
+<path d="M800 0H1280V640H460Z" fill="url(#grid)"/>
+<path d="M798 0L458 640M826 0L486 640" stroke="#66e4f6" stroke-opacity=".15" fill="none"/>
+<path d="M490 514H649L695 477H830L881 517H1060L1106 476H1280" fill="none" stroke="url(#trace)" stroke-width="2"/>
+<path d="M612 568H780L825 546H958L1004 569H1280" fill="none" stroke="url(#trace)" stroke-width="1"/>
+<path d="M64 175H100" stroke="#66e4f6" stroke-width="3"/>
+<text x="114" y="182" font-family="${FONT}" font-size="19" font-weight="700" letter-spacing="3.5" fill="#66e4f6">GRAN TURISMO 7</text>
 ${logo}
-<text x="64" y="166" font-family="${FONT}" font-size="15" font-weight="700" letter-spacing="3.6" fill="#66e4f6">GRAN TURISMO 7</text>
-<text x="64" y="300" font-family="${FONT}" font-size="60" font-weight="700" fill="#eef3f7">Your race</text>
-<text x="64" y="366" font-family="${FONT}" font-size="60" font-weight="700" fill="#eef3f7">engineer on</text>
-<text x="64" y="432" font-family="${FONT}" font-size="60" font-weight="700" fill="#66e4f6">the radio.</text>
-<text x="64" y="500" font-family="Arial, sans-serif" font-size="24" fill="#a9b7c4">Live telemetry, race radio and</text>
-<text x="64" y="532" font-family="Arial, sans-serif" font-size="24" fill="#a9b7c4">lap analysis. Free, local, for Windows.</text>
-<g clip-path="url(#card)">
-  <rect x="${sx}" y="${sy}" width="${W - sx + 40}" height="${H}" fill="#0d141c"/>
+<text x="65" y="451" font-family="Arial, sans-serif" font-size="27" fill="#bfced7">Live telemetry, race radio and lap analysis.</text>
+<rect x="${sx - 8}" y="${sy + 10}" width="${sw + 16}" height="${sh + 14}" rx="18" fill="#02060c" opacity=".62"/>
+<rect x="${sx - 6}" y="${sy - 6}" width="${sw + 12}" height="${sh + 12}" rx="18" fill="#0b1723" stroke="#3e5a69"/>
+<g clip-path="url(#panel)">
+  <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#0d141c"/>
   <image x="${sx}" y="${sy}" width="${sw}" height="${sh}" href="data:image/png;base64,${data}"/>
 </g>
-<rect x="${sx}" y="${sy}" width="${W - sx + 40}" height="${H - sy + 40}" rx="22" fill="none" stroke="#324658" stroke-width="2"/>
-<g>
-  <rect x="${sx - 56}" y="${sy - 22}" width="352" height="64" rx="32" fill="#0d141c" stroke="#66e4f6" stroke-opacity="0.6" stroke-width="2"/>
-  <circle cx="${sx - 22}" cy="${sy + 10}" r="20" fill="#66e4f6"/>
-  <g transform="translate(${sx - 22 - 14.4} ${sy + 10 - 14.4}) scale(1.2)" fill="none" stroke="#04141a" stroke-width="1.9" stroke-linecap="round">
-    <path d="M6 9a8 8 0 0 0 0 6M18 9a8 8 0 0 1 0 6M9 7a5 5 0 0 0 0 10M15 7a5 5 0 0 1 0 10"/>
-    <circle cx="12" cy="12" r="1.2" fill="#04141a"/>
-  </g>
-  <text x="${sx + 14}" y="${sy + 19}" font-family="${FONT}" font-size="26" font-weight="700" fill="#eef3f7">Brake at T4. Release early.</text>
-</g>
+<path d="M${sx + 18} ${sy - 6}h92" fill="none" stroke="#66e4f6" stroke-width="2"/>
 </svg>`;
 }
 
