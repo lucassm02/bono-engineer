@@ -21,6 +21,7 @@ import {
   WINDOW_MARGIN_MS,
 } from './context.ts';
 import type { RadioUtterance } from './phrases.ts';
+import { type CallImportance, importanceOf, importanceRank, RACE_RADIO_BUDGET } from './policy.ts';
 import { raceStartInProgress } from './race-presence.ts';
 import { type AnyRadioRule, phaseBlock, priorityRank, RADIO_RULES, ruleRuns } from './registry.ts';
 import {
@@ -73,6 +74,7 @@ interface Pending {
   candidate: RadioCandidate;
   priority: RadioPriority;
   reason: string;
+  timing?: RadioCandidate['evidence'];
 }
 
 interface Active {
@@ -87,6 +89,7 @@ interface Evaluated {
   index: number;
   candidate: RadioCandidate;
   priority: RadioPriority;
+  importance: CallImportance;
   id: string;
 }
 
@@ -119,6 +122,7 @@ export class RadioEngine {
   #approachSpeedKmh = 0;
   #seenPasses = new Set<string>();
   #spoken: RadioDecision[] = [];
+  #raceSpeech: { seq: number; t: number; lap: number; importance: CallImportance }[] = [];
   #blockSeq = 0;
   #envBlock: string | null = null;
   #trainingBlock: RadioBlock = this.#newBlock(null);
@@ -168,6 +172,10 @@ export class RadioEngine {
     if (!active) return;
     this.#active = null;
     const d = active.decision;
+    this.#raceSpeech = this.#raceSpeech.filter(({ seq }) => seq !== d.seq);
+    this.#spoken = this.#spoken.filter(({ seq }) => seq !== d.seq);
+    const rule = this.#rules.find(({ id }) => id === d.ruleId);
+    rule?.playbackFailed?.(d.key, this.#previous?.t ?? d.t, this.#state(rule));
     this.#push({ ...d, seq: ++this.#seq, outcome: 'panel', reason: 'falha na reprodução' });
     this.#note = this.#note && { ...this.#note, spoken: false };
   }
@@ -203,6 +211,7 @@ export class RadioEngine {
     this.#summaryRequested = false;
     this.#seenPasses.clear();
     this.#spoken = [];
+    this.#raceSpeech = [];
     this.#envBlock = null;
     this.#trainingBlock = this.#newBlock(null);
   }
@@ -250,7 +259,10 @@ export class RadioEngine {
       const attempt = frame.race?.startedAt;
       if (attempt !== undefined && attempt === this.#raceAttempt) {
         for (const rule of this.#rules) if (!rule.perRace) this.#states.delete(rule.id);
-      } else this.#states.clear();
+      } else {
+        this.#states.clear();
+        this.#raceSpeech = [];
+      }
       this.#suppressed.clear();
       this.#lastDelivery.clear();
       this.#cornerCalls.clear();
@@ -384,19 +396,22 @@ export class RadioEngine {
           index,
           candidate,
           priority,
+          importance: importanceOf(candidate, priority),
           id: `${rule.id}:${candidate.key}`,
         });
       }
     });
 
-    // 3. Order: priority class, registry order, urgent first, earliest deadline, key.
+    // 3. Protect time-sensitive calls, then compare the value of high calls across rules.
     evaluated.sort(
       (a, b) =>
+        importanceRank[a.importance] - importanceRank[b.importance] ||
+        (a.importance === 'high' ? (b.candidate.weight ?? 0) - (a.candidate.weight ?? 0) : 0) ||
         priorityRank(a.priority) - priorityRank(b.priority) ||
-        a.index - b.index ||
         Number(!!b.candidate.urgent) - Number(!!a.candidate.urgent) ||
         (a.candidate.deadlineT ?? Number.POSITIVE_INFINITY) -
           (b.candidate.deadlineT ?? Number.POSITIVE_INFINITY) ||
+        a.index - b.index ||
         (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
     );
 
@@ -404,6 +419,12 @@ export class RadioEngine {
     let speak: RadioStepResult['speak'] = null;
     const seen = new Set<string>();
     let window: number | null = null;
+    if (config.mode === 'race' && this.#raceSpeech.length) {
+      const { laps, ms } = RACE_RADIO_BUDGET;
+      this.#raceSpeech = this.#raceSpeech.filter(
+        (call) => frame.lap.lap - call.lap < laps && t - call.t < ms,
+      );
+    }
     for (const item of evaluated) {
       const { candidate, id } = item;
       seen.add(id);
@@ -443,6 +464,20 @@ export class RadioEngine {
         this.#deliver(item, ctx, 'panel', 'sem clipe de áudio', null);
         continue;
       }
+      const raceBudget =
+        config.mode === 'race' && item.importance !== 'protected' ? this.#budgetEvidence() : null;
+      if (raceBudget) {
+        const reason =
+          raceBudget.totalUsed >= raceBudget.totalLimit
+            ? 'cota total de corrida'
+            : item.importance === 'routine' && raceBudget.routineUsed >= raceBudget.routineLimit
+              ? 'cota normal de corrida'
+              : null;
+        if (reason) {
+          this.#wait(item, reason, raceBudget);
+          continue;
+        }
+      }
       if (speak) {
         this.#wait(item, 'uma fala por vez');
         continue;
@@ -454,9 +489,14 @@ export class RadioEngine {
         continue;
       }
       const budget = (candidate.deadlineT ?? Infinity) - t - outputLatencyMs;
+      const minClipMs = Math.min(...takes.map((take) => take.durationMs));
       const beforeDeadline = takes.filter((take) => take.durationMs <= budget);
       if (!beforeDeadline.length) {
-        this.#wait(item, 'não cabe antes do ponto');
+        this.#wait(item, 'não cabe antes do ponto', {
+          clipMinMs: minClipMs,
+          neededMs: Math.ceil(minClipMs + outputLatencyMs),
+          availableMs: Math.max(0, Math.floor(budget + outputLatencyMs)),
+        });
         continue;
       }
       let safeBudget = Infinity;
@@ -466,14 +506,22 @@ export class RadioEngine {
       }
       const take = beforeDeadline.find(({ durationMs }) => durationMs <= safeBudget);
       if (!take) {
-        this.#wait(item, 'sem janela livre');
+        this.#wait(item, 'sem janela livre', {
+          clipMinMs: minClipMs,
+          neededMs: Math.ceil(minClipMs + outputLatencyMs + WINDOW_MARGIN_MS),
+          availableMs: Math.max(0, Math.floor(window ?? 0)),
+        });
         continue;
       }
       const { utterance, durationMs } = take;
-      const spokenItem =
-        utterance === candidate.utterance
-          ? item
-          : { ...item, candidate: { ...candidate, utterance } };
+      const spokenItem = {
+        ...item,
+        candidate: {
+          ...candidate,
+          utterance,
+          evidence: { ...candidate.evidence, ...raceBudget },
+        },
+      };
       const decision = this.#deliver(
         spokenItem,
         ctx,
@@ -487,6 +535,13 @@ export class RadioEngine {
         deadlineT: candidate.deadlineT,
         urgent: !!candidate.urgent,
       };
+      if (raceBudget)
+        this.#raceSpeech.push({
+          seq: decision.seq,
+          t,
+          lap: frame.lap.lap,
+          importance: item.importance,
+        });
       speak = {
         utterance,
         durationMs,
@@ -505,7 +560,7 @@ export class RadioEngine {
         phase,
         pending.rule,
         pending.priority,
-        pending.candidate,
+        this.#pendingCandidate(pending),
         'discarded',
         pending.reason,
       );
@@ -543,8 +598,8 @@ export class RadioEngine {
     return this.#states.get(rule.id);
   }
 
-  #cornerPass(frame: LiveFrame, cornerId: string): string {
-    return `${frame.lap.startedAt ?? frame.lap.lap}|${cornerId}`;
+  #cornerPass(frame: LiveFrame, candidate: RadioCandidate): string {
+    return `${candidate.evidence.lapStartedAt ?? frame.lap.startedAt ?? frame.lap.lap}|${candidate.cornerId}`;
   }
 
   /** Mode, level, per-corner limit and interval. */
@@ -553,8 +608,8 @@ export class RadioEngine {
     const config = this.#cfg;
     const phaseReason = phaseBlock(candidate, priority, config, phase, rule.id);
     if (phaseReason) return phaseReason;
-    if (candidate.cornerId) {
-      const calls = this.#cornerCalls.get(this.#cornerPass(frame, candidate.cornerId)) ?? 0;
+    if (candidate.cornerId && !candidate.panelOnly) {
+      const calls = this.#cornerCalls.get(this.#cornerPass(frame, candidate)) ?? 0;
       if (calls >= RADIO_CORNER_LIMIT[config.speechLevel]) return 'limite da curva';
     }
     const last = this.#lastDelivery.get(rule.id);
@@ -562,13 +617,33 @@ export class RadioEngine {
     return null;
   }
 
-  #wait(item: Evaluated, reason: string): void {
+  #budgetEvidence() {
+    return {
+      routineUsed: this.#raceSpeech.filter((call) => call.importance === 'routine').length,
+      totalUsed: this.#raceSpeech.length,
+      routineLimit: RACE_RADIO_BUDGET.routine,
+      totalLimit: RACE_RADIO_BUDGET.total,
+    };
+  }
+
+  #wait(item: Evaluated, reason: string, timing?: RadioCandidate['evidence']): void {
+    const previous = this.#pending.get(item.id);
+    if (previous?.reason === reason && typeof timing?.availableMs === 'number') {
+      const available = previous.timing?.availableMs;
+      if (typeof available === 'number' && available > timing.availableMs) timing = previous.timing;
+    }
     this.#pending.set(item.id, {
       rule: item.rule,
       candidate: item.candidate,
       priority: item.priority,
       reason,
+      ...(timing ? { timing } : {}),
     });
+  }
+
+  #pendingCandidate(pending: Pending): RadioCandidate {
+    const { candidate, timing } = pending;
+    return timing ? { ...candidate, evidence: { ...candidate.evidence, ...timing } } : candidate;
   }
 
   #deliver(
@@ -594,8 +669,8 @@ export class RadioEngine {
     if (outcome === 'spoken') {
       this.#spoken = [...this.#spoken, decision].slice(-RECENT_SPOKEN);
     }
-    if (candidate.cornerId) {
-      const pass = this.#cornerPass(ctx.frame, candidate.cornerId);
+    if (outcome === 'spoken' && candidate.cornerId) {
+      const pass = this.#cornerPass(ctx.frame, candidate);
       this.#cornerCalls.set(pass, (this.#cornerCalls.get(pass) ?? 0) + 1);
       if (this.#cornerCalls.size > 64)
         this.#cornerCalls.delete(this.#cornerCalls.keys().next().value!);
@@ -624,7 +699,15 @@ export class RadioEngine {
     for (const [id, pending] of this.#pending) {
       if (pending.rule !== rule) continue;
       this.#pending.delete(id);
-      this.#decide(frame, phase, rule, pending.priority, pending.candidate, 'discarded', reason);
+      this.#decide(
+        frame,
+        phase,
+        rule,
+        pending.priority,
+        this.#pendingCandidate(pending),
+        'discarded',
+        reason,
+      );
     }
   }
 
@@ -638,7 +721,7 @@ export class RadioEngine {
           'unknown',
           pending.rule,
           pending.priority,
-          pending.candidate,
+          this.#pendingCandidate(pending),
           'discarded',
           reason,
         );
@@ -678,7 +761,16 @@ export class RadioEngine {
       outcome,
       ...(reason ? { reason } : {}),
       ...(candidate && !candidate.panelOnly ? { utterance: candidate.utterance } : {}),
-      ...(candidate ? { label: candidate.label, evidence: candidate.evidence } : {}),
+      ...(candidate
+        ? {
+            label: candidate.label,
+            evidence: {
+              ...candidate.evidence,
+              importance: importanceOf(candidate, priority),
+              ...(candidate.weight !== undefined ? { weight: candidate.weight } : {}),
+            },
+          }
+        : {}),
       ...(durationMs !== undefined ? { durationMs } : {}),
       referenceLapId:
         engineer?.status === 'ready' ? engineer.referenceLapId : frame.lap.delta.referenceLapId,

@@ -49,6 +49,8 @@ export class RadioSim {
   bestLapMs: number | null = null;
   sectors: LiveFrame['sectors'] = [];
   race?: LiveFrame['race'];
+  plannedStops?: LiveFrame['plannedStops'];
+  stint?: LiveFrame['stint'];
   /** Lap time recorded at the next line crossing (default: elapsed time). */
   nextLapMs: number | null = null;
   /** Validity of the lap that starts at the next crossing (default: unchanged). */
@@ -276,6 +278,8 @@ export class RadioSim {
       ...(this.drill ? { drill: this.drill } : {}),
       ...(this.tasks.length ? { tasks: this.tasks } : {}),
       ...(this.tyreWear ? { tyreWear: this.tyreWear } : {}),
+      ...(this.plannedStops ? { plannedStops: this.plannedStops } : {}),
+      ...(this.stint ? { stint: this.stint } : {}),
       ...(this.pitTyreChange ? { pitTyreChange: this.pitTyreChange } : {}),
       ...(this.race ? { race: this.race } : {}),
       link: { rateHz: 60, lossPct: 0, lost: 0, received: this.seq, lastPacketAt: this.t },

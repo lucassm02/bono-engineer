@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   attentionCornerSegment,
+  cornerSegment,
   PACE_FASTER,
   PACE_RECOVERED,
   PACE_SLOWER,
   PACE_STABLE,
   RACE_CORNER_FOCUS,
   RACE_FINAL_LAP,
+  YOU_IMPROVED_HERE,
 } from './phrases.ts';
 import { raceFeedbackRule, raceFinalLapRule } from './race-feedback.ts';
 import { radioHarness } from './testing.ts';
@@ -101,6 +103,41 @@ describe('feedback de corrida', () => {
     h.lap(91_150);
     h.run(200);
     expect(h.said()).toEqual([]);
+  });
+
+  it('does not call a pace trend from a green lap with a recorded impact', () => {
+    const h = stint();
+    h.sim.totalLaps = 4;
+    h.lap(90_000, [30_000, 30_000]);
+    h.sim.race = {
+      state: 'racing',
+      totalLaps: 4,
+      position: 4,
+      cars: 16,
+      startPosition: 4,
+      gained: 0,
+      impacts: 1,
+      lastImpactAt: h.sim.t + 1000,
+      lastChange: null,
+    };
+    h.lap(92_000, [31_000, 31_000]);
+    h.run(200);
+    expect(h.said()).toEqual([]);
+  });
+
+  it('gives a measured improvement on a recurring corner the high reserve', () => {
+    const h = stint();
+    h.sim.reviews = [
+      {
+        cornerId: 'T3',
+        atM: 400,
+        make: (lap) => ({ timeLostMs: [600, 500, 210][lap - 2] ?? null }),
+      },
+    ];
+    for (const ms of [90_020, 90_005, 89_985]) h.lap(ms);
+    h.run(200);
+    expect(h.said()).toEqual([[cornerSegment(3), YOU_IMPROVED_HERE]]);
+    expect(h.spoken[0]?.decision.evidence).toMatchObject({ gainMs: 290, importance: 'high' });
   });
 });
 

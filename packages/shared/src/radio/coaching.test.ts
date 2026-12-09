@@ -156,7 +156,14 @@ describe('Aprender pista', () => {
     runToLap(h, 3);
     const lap2 = h.spoken.filter((s) => s.decision.lap === 2);
     expect(lap2.map((s) => s.utterance)).toEqual([[cornerSegment(1), gearSegment(3)]]);
-    expect(h.outcomes('cornerCues')).toContainEqual(['discarded', 'limite da curva']);
+    expect(h.outcomes('cornerCues')).not.toContainEqual(['discarded', 'limite da curva']);
+  });
+
+  it('keeps the braking point when both braking and gear were wrong', () => {
+    const h = learn((lap) => (lap === 1 ? { gearAtApex: 2, brakePointM: 470 } : {}));
+    runToLap(h, 3);
+    const lap2 = h.spoken.filter((s) => s.decision.lap === 2);
+    expect(lap2.map((s) => s.utterance)).toEqual([brakePhrase('brakeHard', 100)]);
   });
 
   it('without a compatible reference: no brake point, the engineer asks once for a first valid lap', () => {
@@ -273,6 +280,46 @@ describe('Ganhar tempo', () => {
     // Lap 5: T4 was not spoken (consecutive lap) → the summary carries it as the next action.
     const lap5 = summaries.find((s) => s.evidence?.lap === 5)!;
     expect(lap5.utterance).toEqual([cornerSegment(4), CAUSE_FOCUS.heldBrake]);
+  });
+
+  it('reserves an extra essential correction for a large supported loss', () => {
+    const h = training('gainTime');
+    h.sim.reviews = [
+      {
+        cornerId: 'T1',
+        atM: 620,
+        make: () => ({
+          timeLostMs: 430,
+          cause: cause('brakeEarly', { confidence: 'high', costMs: 370 }),
+        }),
+      },
+      {
+        cornerId: 'T2',
+        atM: 1220,
+        make: () => ({
+          timeLostMs: 598,
+          cause: cause('heldBrake', { confidence: 'high', costMs: 562 }),
+        }),
+      },
+      {
+        cornerId: 'T3',
+        atM: 1820,
+        make: () => ({
+          timeLostMs: 1053,
+          cause: cause('lateThrottle', { confidence: 'high', costMs: 327 }),
+        }),
+      },
+    ];
+    runToLap(h, 2);
+    expect(
+      spokenBy(h, 'cornerCorrection').map((d) => [d.cornerId, d.evidence?.importance]),
+    ).toEqual([
+      ['T1', 'routine'],
+      ['T2', 'high'],
+    ]);
+    expect(
+      h.engine.log.find((d) => d.ruleId === 'cornerCorrection' && d.cornerId === 'T3')?.evidence,
+    ).toMatchObject({ review: 'uma ação por volta' });
   });
 
   it('focus on up to two corners: the others stay silent', () => {

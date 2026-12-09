@@ -124,6 +124,7 @@ export const taskRule: RadioRule<TaskState> = {
         },
         deadlineT: ctx.t + etaMs - REACTION_MS - config.anticipationMs,
         approved: true,
+        ...(panelOnly ? {} : { importance: 'high' as const, weight: 75 }),
         ...(panelOnly ? { panelOnly: true } : {}),
       });
     }

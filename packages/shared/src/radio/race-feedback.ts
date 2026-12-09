@@ -1,5 +1,5 @@
 import type { LiveCornerPass } from '../live.ts';
-import { type ClosedLap, closeLaps, newBook } from './coaching.ts';
+import { type ClosedLap, closeLaps, newBook, repeatedCornerGain } from './coaching.ts';
 import {
   attentionCornerSegment,
   cornerSegment,
@@ -10,6 +10,7 @@ import {
   RACE_CORNER_CAUTION,
   RACE_CORNER_FOCUS,
   RACE_FINAL_LAP,
+  YOU_IMPROVED_HERE,
 } from './phrases.ts';
 import { cornerNumber } from './rules.ts';
 import type { RadioCandidate, RadioRule } from './types.ts';
@@ -36,6 +37,7 @@ interface FeedbackState {
   stint: number | null;
   skipLap: number | null;
   laps: ClosedLap[];
+  impacts: number[];
   lastCallLap: number;
   lastPace: PaceDirection | null;
   paceReferenceMs: number | null;
@@ -125,7 +127,7 @@ function cornerFeedback(baseline: ClosedLap[], recent: ClosedLap[]) {
   for (const pass of current.passes.values()) {
     const previous = prior.passes.get(pass.cornerId);
     const number = cornerNumber(pass.cornerId);
-    if (!previous || number === null) continue;
+    if (!previous || number === null || pass.incomparable || previous.incomparable) continue;
     const lossMs = cornerLoss(pass, previous, baseline);
     const event = pass.event && pass.event.kind === previous.event?.kind ? pass.event.kind : null;
     if ((lossMs ?? 0) < CORNER_MIN_LOSS_MS && !event) continue;
@@ -154,6 +156,7 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
     stint: null,
     skipLap: null,
     laps: [],
+    impacts: [],
     lastCallLap: -Infinity,
     lastPace: null,
     paceReferenceMs: null,
@@ -180,10 +183,22 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
     }
     if (frame.lap.finished || frame.race?.state === 'finished') return [];
 
+    const impactAt = frame.race?.lastImpactAt;
+    if (impactAt !== undefined && state.impacts.at(-1) !== impactAt)
+      state.impacts = [...state.impacts, impactAt].slice(-8);
+
     const closed = closeLaps(ctx, state.book);
     if (closed) {
       state.pending = null;
-      if (!closed.valid || closed.lap <= 1 || closed.lap === state.skipLap || closed.lapMs <= 0) {
+      const lineAt = frame.lap.startedAt ?? t;
+      const impacted = state.impacts.some((at) => at >= closed.startedAt && at < lineAt);
+      if (
+        !closed.valid ||
+        closed.lap <= 1 ||
+        closed.lap === state.skipLap ||
+        closed.lapMs <= 0 ||
+        impacted
+      ) {
         state.laps = [];
         return [];
       }
@@ -196,10 +211,45 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
         ? sprintPaceFeedback(recent)
         : paceFeedback(baseline, recent, state.paceReferenceMs);
       const focus = cornerFeedback(baseline, recent);
+      const gain = repeatedCornerGain(state.laps.slice(0, -1), closed);
+      const bigLoss = (focus?.lossMs ?? 0) >= 450;
+      const slower = pace?.direction === 'slower';
+      const importantPace =
+        slower && Math.abs(pace.meanDeltaMs) >= Math.max(750, pace.referenceMs * 0.008);
       if (!focus) state.lastFocus = null;
-      if (closed.lap - state.lastCallLap >= FEEDBACK_MIN_LAPS) {
+      if (
+        closed.lap - state.lastCallLap >=
+        (bigLoss || gain || importantPace ? 1 : FEEDBACK_MIN_LAPS)
+      ) {
         let candidate: RadioCandidate | null = null;
-        if (pace && pace.direction !== state.lastPace) {
+        if (
+          bigLoss &&
+          focus &&
+          focus.cornerId !== state.lastFocus &&
+          focus.cornerId !== gain?.from
+        ) {
+          const corner = attentionCornerSegment(focus.number);
+          candidate = {
+            key: `focus:${closed.lap}`,
+            utterance: [corner, RACE_CORNER_FOCUS],
+            alternatives: [corner],
+            label: `${corner} ${RACE_CORNER_FOCUS}`,
+            evidence: { lap: closed.lap, ...focus },
+            needsFreeWindow: true,
+            importance: 'high',
+            weight: Math.min(90, 55 + Math.floor((focus.lossMs ?? 0) / 30)),
+          };
+        } else if (gain && !importantPace) {
+          candidate = {
+            key: `gain:${closed.lap}`,
+            utterance: [cornerSegment(gain.fromN), YOU_IMPROVED_HERE],
+            label: `Você melhorou na ${gain.from}`,
+            evidence: { lap: closed.lap, gainCorner: gain.from, gainMs: Math.round(gain.ms) },
+            needsFreeWindow: true,
+            importance: 'high',
+            weight: 65,
+          };
+        } else if (pace && pace.direction !== state.lastPace) {
           const recovered =
             state.paceBeforeDropMs !== null &&
             pace.referenceMs + pace.meanDeltaMs <= state.paceBeforeDropMs + PACE_MIN_MS;
@@ -211,6 +261,7 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
             label: phrase,
             evidence: { lap: closed.lap, ...pace },
             needsFreeWindow: true,
+            ...(importantPace ? { importance: 'high' as const, weight: 65 } : {}),
           };
         } else if (focus && focus.cornerId !== state.lastFocus) {
           const loss = (focus.lossMs ?? 0) >= CORNER_MIN_LOSS_MS;
@@ -219,6 +270,7 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
           candidate = {
             key: `focus:${closed.lap}`,
             utterance: [corner, phrase],
+            ...(loss ? { alternatives: [corner] } : {}),
             label: `${corner}, ${phrase}`,
             evidence: { lap: closed.lap, ...focus },
             needsFreeWindow: true,
@@ -322,6 +374,8 @@ export const raceFinalLapRule: RadioRule<{ delivered: boolean }> = {
         key: 'final',
         label: RACE_FINAL_LAP,
         utterance: RACE_FINAL_LAP,
+        importance: 'high',
+        weight: 55,
         evidence: { lap: frame.lap.lap, totalLaps: race.totalLaps },
         needsFreeWindow: true,
       },

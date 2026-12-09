@@ -33,6 +33,9 @@ it('covers the Rafael radio catalog, every finishing position and all detailed b
 it('plays Rafael coaching and qualifying compositions from the base pack', () => {
   const audio = radioAudio('rafael', 1);
   const utterances = [
+    ['Box nesta volta.'],
+    ['Box na próxima volta.'],
+    ['Na T3', 'você melhorou.'],
     ['Na T12', 'você demorou a acelerar.', 'Na próxima, acelere mais cedo.'],
     ['Na T6', 'você demorou a acelerar.', 'Na próxima, acelere mais cedo.'],
     ['Na T12', 'foque na retomada do acelerador.'],

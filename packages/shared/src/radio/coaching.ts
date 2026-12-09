@@ -39,6 +39,7 @@ import {
   YOU_IMPROVED,
   YOU_IMPROVED_HERE,
 } from './phrases.ts';
+import { significantCorrection } from './policy.ts';
 import { cornerNumber, formatLapMs, LAP_TIME_WAIT_MS } from './rules.ts';
 import type { RadioCandidate, RadioRule, RadioRuleContext } from './types.ts';
 
@@ -125,11 +126,13 @@ export const drivingEventRule: RadioRule<EventState> = {
       if (!settled(ctx, pass, e.settledM!)) continue;
       const utterance = drivingEventUtterance(e, pass.cornerId);
       const keys = utterance ? utteranceKeys(utterance) : [];
+      const important = (pass.timeLostMs ?? 0) >= 600;
       out.push({
         key: id,
         cornerId: pass.cornerId,
         utterance: utterance ?? [],
-        ...(keys.length === 3 ? { alternatives: [[keys[0]!, keys[1]!]] } : {}),
+        ...(keys.length === 3 ? { alternatives: [[keys[0]!, keys[2]!]] } : {}),
+        ...(important ? { importance: 'high' as const, weight: 72 } : {}),
         label: `${EVENT_LABELS[e.kind]} na ${pass.cornerId} · ${e.action}`,
         evidence: {
           passId: pass.id,
@@ -140,6 +143,7 @@ export const drivingEventRule: RadioRule<EventState> = {
           startM: e.startM,
           endM: e.endM,
           settledM: e.settledM,
+          timeLostMs: pass.timeLostMs,
         },
         needsFreeWindow: true,
         ...(utterance ? {} : { panelOnly: true }),
@@ -163,6 +167,7 @@ export const CORRECTION_ISOLATED_MIN_MS = 250;
 export const CORRECTION_MAX_AGE_MS = 12_000;
 /** Spoken corrections per lap by level: one action at a time. */
 export const CORRECTION_PER_LAP = { essential: 1, detailed: 2, mute: 2 } as const;
+const IMPORTANT_CORRECTION_MAX_AGE_MS = 25_000;
 /** Passes of a corner looked at for a recurring pattern. */
 export const CORRECTION_HISTORY = 3;
 /** Clean passes that resolve the block priority. */
@@ -184,6 +189,7 @@ interface PendingCorrection {
   cause: LiveCornerCause;
   recurring: boolean;
   isolated: boolean;
+  important: boolean;
   since: number;
 }
 
@@ -194,7 +200,7 @@ interface CorrectionState {
   priority: { cornerId: string; kind: LiveCornerCauseKind; clean: number } | null;
   pending: Map<string, PendingCorrection>;
   /** Spoken corrections per lap (lap start time). */
-  perLap: Map<number, number>;
+  perLap: Map<number, { regular: number; total: number }>;
   /** Lap number of the last spoken correction per corner + cause. */
   lastLap: Map<string, number>;
 }
@@ -204,7 +210,8 @@ interface CorrectionState {
  * cause of a pass and one action. Recurring patterns (same cause in 2 of the last 3 passes) come
  * first; an isolated cause only when clear (high) and costly; everything else goes to the review
  * (panel). One priority per block (the first recurring correction spoken, until two clean
- * passes resolve it), at most one action per lap (Essencial), never the same correction on consecutive laps, and
+ * passes resolve it), one regular action per lap (Essencial) and one reserved for a major loss.
+ * Never the same correction on consecutive laps, and
  * a pass with a car event leaves the call to that event. Clean passes: silence.
  */
 export const cornerCorrectionRule: RadioRule<CorrectionState> = {
@@ -239,18 +246,27 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
         if (priority.clean >= PRIORITY_RESOLVED_PASSES) s.priority = null;
       }
       if (!cause || pass.event) continue;
+      const recurring =
+        cause.confidence !== 'low' && history.filter((k) => k === cause.kind).length >= 2;
       s.pending.set(pass.id, {
         pass,
         cause,
-        recurring:
-          cause.confidence !== 'low' && history.filter((k) => k === cause.kind).length >= 2,
+        recurring,
         isolated: cause.confidence === 'high' && cause.costMs >= CORRECTION_ISOLATED_MIN_MS,
+        important:
+          cause.confidence === 'high' &&
+          significantCorrection(cause.costMs, pass.timeLostMs, recurring),
         since: ctx.t,
       });
     }
     const out: RadioCandidate[] = [];
     for (const [id, p] of s.pending) {
-      if (ctx.t - p.since > CORRECTION_MAX_AGE_MS || !inFocus(ctx, p.pass.cornerId)) {
+      const maxAge = p.important ? IMPORTANT_CORRECTION_MAX_AGE_MS : CORRECTION_MAX_AGE_MS;
+      if (
+        ctx.t - p.since > maxAge ||
+        ctx.frame.lap.lap > p.pass.lap + 1 ||
+        !inFocus(ctx, p.pass.cornerId)
+      ) {
         s.pending.delete(id);
         continue;
       }
@@ -259,13 +275,15 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
       const priority = s.priority;
       const utterance = correctionUtterance(pass.cornerId, cause);
       const keys = utterance ? utteranceKeys(utterance) : [];
+      const spoken = s.perLap.get(pass.lapStartedAt) ?? { regular: 0, total: 0 };
+      const limit = CORRECTION_PER_LAP[ctx.config.speechLevel];
       const review = !(p.recurring || p.isolated)
         ? 'ocorrência menor'
         : priority &&
             (priority.cornerId !== pass.cornerId || priority.kind !== cause.kind) &&
             !p.isolated
           ? 'fora da prioridade do bloco'
-          : (s.perLap.get(pass.lapStartedAt) ?? 0) >= CORRECTION_PER_LAP[ctx.config.speechLevel]
+          : spoken.total >= limit + 1 || (!p.important && spoken.regular >= limit)
             ? 'uma ação por volta'
             : s.lastLap.get(key) === pass.lap - 1
               ? 'falado na volta anterior'
@@ -275,6 +293,12 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
       out.push({
         key: id,
         cornerId: pass.cornerId,
+        ...(p.important && !review
+          ? {
+              importance: 'high' as const,
+              weight: Math.min(100, 50 + Math.floor(cause.costMs / 20) + (p.recurring ? 10 : 0)),
+            }
+          : {}),
         utterance: utterance ?? [],
         ...(keys.length === 3 ? { alternatives: [[keys[0]!, keys[2]!]] } : {}),
         label: review ? `Revisão · ${cause.message}` : cause.message,
@@ -295,12 +319,15 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
     }
     return out;
   },
-  delivered(candidate, s) {
+  delivered(candidate, s, _ctx, outcome) {
     const p = s.pending.get(candidate.key);
     s.pending.delete(candidate.key);
-    if (!p || candidate.panelOnly) return;
+    if (!p || outcome !== 'spoken') return;
     const lapStartedAt = p.pass.lapStartedAt;
-    s.perLap.set(lapStartedAt, (s.perLap.get(lapStartedAt) ?? 0) + 1);
+    const spoken = s.perLap.get(lapStartedAt) ?? { regular: 0, total: 0 };
+    spoken.total++;
+    if (!p.important) spoken.regular++;
+    s.perLap.set(lapStartedAt, spoken);
     if (s.perLap.size > 8) s.perLap.delete(s.perLap.keys().next().value!);
     s.lastLap.set(`${p.pass.cornerId}:${p.cause.kind}`, p.pass.lap);
     // A recurring pattern becomes the block priority; an isolated intervention does not.
@@ -366,6 +393,8 @@ export const liftThrottleRule: RadioRule<{ issues: Map<string, boolean[]>; said:
         key,
         cornerId,
         utterance: LIFT_THROTTLE,
+        importance: 'high',
+        weight: 90,
         label: `Alivie o acelerador antes da ${cornerId}`,
         evidence: {
           aheadM: Math.round(cue.aheadM),
@@ -510,6 +539,8 @@ export function cornerGain(base: ClosedLap, lap: ClosedLap): Gain | null {
     if (
       !n ||
       !before ||
+      pass.incomparable ||
+      before.incomparable ||
       pass.timeLostMs === null ||
       before.timeLostMs === null ||
       pass.referenceLapId !== before.referenceLapId
@@ -537,6 +568,34 @@ export function cornerGain(base: ClosedLap, lap: ClosedLap): Gain | null {
     if (g.ms >= GAIN_CORNER_MIN_MS) run.push(g);
   }
   close();
+  return best;
+}
+
+/** A gain on a repeated weakness, measured against the better of two comparable passes. */
+export function repeatedCornerGain(before: readonly ClosedLap[], lap: ClosedLap): Gain | null {
+  let best: Gain | null = null;
+  for (const [id, pass] of lap.passes) {
+    const number = cornerNumber(id);
+    const current = pass.timeLostMs;
+    if (!number || current === null || !pass.referenceLapId || pass.incomparable || pass.event)
+      continue;
+    const samples = before
+      .flatMap((prior) => {
+        const p = prior.passes.get(id);
+        return p &&
+          !p.incomparable &&
+          p.referenceLapId === pass.referenceLapId &&
+          p.timeLostMs !== null
+          ? [p.timeLostMs]
+          : [];
+      })
+      .slice(-2);
+    if (samples.length < 2) continue;
+    const previous = Math.min(...samples);
+    const ms = previous - current;
+    if (previous >= 200 && ms >= 160 && (!best || ms > best.ms))
+      best = { from: id, to: id, fromN: number, toN: number, ms };
+  }
   return best;
 }
 
@@ -628,7 +687,8 @@ function lapSummary(
   const bestBefore = before.length ? Math.min(...before.map((l) => l.lapMs)) : null;
   const goal = goalMs(ctx);
   const withinGoal = goal !== null && lap.lapMs <= goal + ctx.config.goalToleranceMs;
-  const gain = base ? cornerGain(base, lap) : null;
+  const repeatedGain = repeatedCornerGain(before, lap);
+  const gain = repeatedGain ?? (base ? cornerGain(base, lap) : null);
   const action = nextAction(ctx, lap);
   const praise = praiseDue(ctx, s, (bestBefore !== null && lap.lapMs < bestBefore) || withinGoal);
   if (!gain && !action && !praise) return null;
@@ -647,9 +707,10 @@ function lapSummary(
   return {
     key: `lap-${lap.startedAt}`,
     utterance,
-    alternatives: [actionKeys, gainKeys, praise ? [GOOD_LAP] : []].filter(
+    alternatives: (repeatedGain ? [gainKeys, actionKeys] : [actionKeys, gainKeys]).filter(
       (keys) => keys.length > 0 && keys.length < utterance.length,
     ),
+    ...(repeatedGain ? { importance: 'high' as const, weight: 65 } : {}),
     label,
     evidence: {
       lap: lap.lap,
@@ -658,6 +719,7 @@ function lapSummary(
       gainFrom: gain?.from ?? null,
       gainTo: gain?.to ?? null,
       gainMs: gain ? Math.round(gain.ms) : null,
+      repeatedGain: !!repeatedGain,
       actionCorner: action?.cornerId ?? null,
       actionKind: action?.cause?.kind ?? null,
       praise,
@@ -709,7 +771,7 @@ function blockSummary(
   return {
     key,
     utterance,
-    alternatives: [actionKeys, goalKeys, gainKeys, praise ? [GOOD_LAP] : []].filter(
+    alternatives: [actionKeys, goalKeys, gainKeys].filter(
       (keys) => keys.length > 0 && keys.length < utterance.length,
     ),
     label,

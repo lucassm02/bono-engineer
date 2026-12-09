@@ -108,6 +108,7 @@ describe('a race through the engine', () => {
         ),
       );
     }
+    w.engine.setPlannedStops([2]);
     // countdown: totalLaps appears, the slot is 4th
     w.feed(
       still(
@@ -159,6 +160,14 @@ describe('a race through the engine', () => {
       finishPosition: 5,
     });
     expect(race!.endedAt).not.toBeNull();
+  });
+
+  it('keeps the pre-race pit plan when the previous practice session closes at race start', () => {
+    const { frames, engine } = run();
+    expect(frames.find((f) => f.race?.state === 'racing' && f.lap.lap === 2)?.plannedStops).toEqual(
+      [2],
+    );
+    expect(engine.plannedStops).toEqual([]);
   });
 
   it('stores the race laps (N of them, no extra lap) apart from the laps before', () => {

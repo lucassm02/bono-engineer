@@ -516,6 +516,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
   #wearMultiplier = 1;
   /** Laps the driver planned to pit in (pre-race screen); memory only, cleared with the session. */
   #plannedStops: number[] = [];
+  #nextPlannedStops: number[] | null = null;
   #hintTrack: Track | null = null;
   /** The driver insisted on the chosen track after a mismatch: laps are not re-identified. */
   #userLocked = false;
@@ -995,12 +996,14 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
   }
 
   get plannedStops(): readonly number[] {
-    return this.#plannedStops;
+    return this.#nextPlannedStops ?? this.#plannedStops;
   }
 
   /** The laps the driver plans to pit in; invalid entries are dropped, empty = no plan. */
   setPlannedStops(laps: unknown): void {
-    this.#plannedStops = normalizePlannedStops(laps);
+    const plan = normalizePlannedStops(laps);
+    if (this.#race.state === 'racing') this.#plannedStops = plan;
+    else this.#nextPlannedStops = plan;
   }
 
   /** The wear rate of the game; applies from now on, the wear so far is kept. */
@@ -1697,6 +1700,9 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
   #onRaceSignal(sig: RaceSignal): void {
     switch (sig.type) {
       case 'start': {
+        const plan =
+          this.#nextPlannedStops ?? (sig.restartedFromLap !== null ? this.#plannedStops : []);
+        this.#nextPlannedStops = null;
         this.#raceMeta = {
           totalLaps: sig.totalLaps,
           fieldSize: sig.lobby.cars,
@@ -1727,6 +1733,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
             this.#updateRaceSession();
           }
         }
+        this.#plannedStops = plan;
         this.#raceEvent('grid', sig.at, 0, null, {
           position: sig.lobby.position,
           cars: sig.lobby.cars,
@@ -3027,7 +3034,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
         ? { stint: { number: this.#stint, inPits: this.#pit.inPits } }
         : {}),
       ...(this.#drill ? { drill: this.#drill.tracker.frame() } : {}),
-      ...(this.#plannedStops.length ? { plannedStops: [...this.#plannedStops] } : {}),
+      ...(this.plannedStops.length ? { plannedStops: [...this.plannedStops] } : {}),
       tyreWear: {
         ...this.#tyreWear.snapshot(
           this.#tyreCompound,

@@ -49,7 +49,7 @@ o rádio fica reservado a alertas críticos.
 |---|---|---|
 | Conexão de voz pronta | Uma confirmação de rádio no menu ou com o carro parado fora de uma prova. Repetir ao entrar em outro canal elegível ou reativar a saída. | Aguardar a próxima oportunidade segura. Na prova, a chamada de largada continua a confirmar a presença. |
 | Treino · Aprender pista | Antes da curva, ponto de freada ou marcha. Em Detalhado, usar soltura, rolagem e retomada quando houver referência compatível. Respeitar o formato de freada escolhido. | Trocar o percentual pela chamada qualitativa quando só a curta couber. Encerrar a oportunidade se o pedal já mudou ou o ponto passou. |
-| Treino · Ganhar tempo | Depois de um erro claro, mencionar curva, causa e ação. Depois da volta, combinar ganho, elogio merecido e foco da próxima passagem. | Preservar curva e ação na correção. Para o resumo curto, priorizar a ação, depois o ganho e por fim o elogio. |
+| Treino · Ganhar tempo | Depois de um erro claro, mencionar curva, causa e ação. Depois da volta, combinar ganho, elogio habilitado e foco da próxima passagem. | Preservar curva e ação na correção. No resumo curto, dar preferência a uma melhora confirmada num ponto recorrente ou à ação para a próxima volta. |
 | Treino · Consistência | No fim do bloco, dizer a dispersão e quantas voltas respeitaram a meta. | Dizer somente a aderência à meta. |
 | Classificação | Na volta de saída, preparação dos pneus. Na volta rápida, itens críticos e tarefas explicitamente aprovadas. Depois da linha, resultado curto na primeira janela livre. | Preservar a volta rápida em silêncio enquanto a janela estiver ocupada. |
 | Corrida | Largada, combustível que muda a estratégia, pneus e box, última volta e bandeirada. Usar ritmo e foco de curva apenas quando já passaram pelos critérios de persistência da prova. | Priorizar a estratégia sobre os comentários. Na bandeirada, falar posição e comentário se houver áudio completo. Com cobertura parcial, manter bandeirada e posição, ou só bandeirada. |
@@ -129,14 +129,49 @@ alta, depois que o carro endireitar, com no máximo uma chamada por passagem pel
 
 ## Alertas do carro e de corrida
 
+### Prioridade e cotas
+
+| Faixa | Como o motor decide |
+|---|---|
+| Protegida | Box na volta planejada, parada imediata por combustível, autonomia crítica, desgaste no limite e bandeirada. Essas chamadas têm regras próprias de frequência e preservam suas exigências de janela. |
+| Alta | Preparação do box planejado, estratégia de combustível e pneus que pede atenção, última volta e perda ou melhora significativa com evidência. Em Treino, freada e marcha relevantes, intervenção imediata e tarefa aprovada ganham precedência quando têm prazo útil. |
+| Normal | Largada, saudações, confirmações, autonomia informativa, aquecimento, incentivo opcional, metas, resumos e pequenas variações. |
+
+Em Corrida, até três falas normais e cinco no total entre as falas normais e de prioridade alta.
+A janela é móvel. Cada fala libera sua vaga depois de três voltas ou cinco minutos, o que vier
+primeiro. As chamadas de prioridade alta podem usar a reserva. As falas protegidas têm frequência
+própria. Áudio indisponível e avisos restritos ao painel não consomem a cota.
+
+No perfil Ganhar tempo, a cota por volta admite uma correção normal em Essencial ou duas em
+Detalhado, com uma vaga extra para uma perda importante. Com diagnóstico de alta confiança,
+uma correção recebe prioridade quando a causa custa pelo menos 450 ms, quando custa 275 ms
+numa perda de zona de 900 ms ou mais, ou quando um erro recorrente custa pelo menos 250 ms
+numa perda de 600 ms ou mais. Ela pode aguardar até 25 segundos por uma janela. Uma melhora
+numa fraqueza repetida exige duas passagens comparáveis com perdas de pelo menos 200 ms
+e uma recuperação de pelo menos 160 ms em relação à melhor delas. Em Aprender pista, o erro
+de freada tem precedência quando a marcha também saiu errada.
+
+Nos descartes por janela ou prazo, o log registra a duração da menor versão, a margem total
+necessária e a melhor janela observada sob aquele motivo. Os descartes por cota registram a
+ocupação. A decisão inclui a prioridade aplicada e, quando houver, o peso do candidato.
+
+Esses limites iniciais usam 17 corridas arquivadas de duas a quatro voltas e os logs da sessão
+de Treino de 8 a 9 de dezembro em Lago Maggiore. As provas arquivadas antecedem os logs do
+rádio e somam 54 voltas sem parada registrada, portanto a calibração das cotas e do box em pista
+depende de novas corridas com log de reprodução.
+
+### Quando falar
+
 - **Presença.** Confirmar o rádio uma vez por tentativa nas primeiras amostras do grid ou da
   largada lançada, com áudio disponível. A passagem pela linha de largada é a última oportunidade.
   A indicação no painel acompanha a saída, a conexão de voz do Discord e o sinal de telemetria.
 - **Ritmo e curva em Corrida.** Comparar duas voltas válidas do mesmo stint com a mediana das
   três anteriores. Em provas de até seis voltas, comparar duas voltas válidas consecutivas quando
-  pelo menos dois setores confirmarem a mudança. Um lembrete de curva pede duas passagens com
-  perda relevante ou o mesmo evento de alta confiança. Priorizar a estratégia e deixar pelo menos
-  duas voltas entre chamadas de ritmo e curva.
+  pelo menos dois setores confirmarem a mudança. Voltas com impacto registrado ficam fora da
+  sequência. Um lembrete de curva pede duas passagens com
+  perda relevante ou o mesmo evento de alta confiança. Manter duas voltas entre comentários
+  comuns. Perda significativa, melhora sustentada e queda de ritmo confirmada podem falar na
+  volta seguinte quando houver janela e vaga.
 - **Ritmo estável.** Em provas de oito voltas ou mais, uma confirmação após a metade da prova
   exige três voltas limpas consecutivas no mesmo stint e pelo menos 45 segundos sem falas.
 - **Última volta.** Em uma corrida identificada, avisar uma vez na primeira janela segura da última
@@ -147,7 +182,10 @@ alta, depois que o carro endireitar, com no máximo uma chamada por passagem pel
 - **Incentivo após perder posição.** Opção desligada por padrão. Quando uma perda de posição
   confirmada coincide com um erro detectado ou impacto, aguardar uma janela livre para a fala.
   Fazer no máximo duas chamadas por tentativa, com pelo menos um minuto entre elas.
-- **Janela de box.** A autonomia e o consumo projetado determinam a volta de parada. Se a corrida
+- **Janela de box.** Avisar uma vez na volta anterior e uma vez na volta registrada pelo piloto
+  em Pré-corrida. A segunda chamada usa a primeira janela livre, mesmo com a cota cheia. A
+  oportunidade termina ao passar a volta ou após detectar a entrada nos boxes. A autonomia e o
+  consumo projetado ainda podem recomendar uma parada antecipada. Se a corrida
   for mais longa que a vida estimada dos pneus, avisar da preparação em cerca de quatro voltas
   e sugerir a parada quando a estimativa cair para duas.
 

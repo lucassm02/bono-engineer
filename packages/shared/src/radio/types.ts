@@ -69,6 +69,10 @@ export interface RadioCandidate {
   approved?: boolean;
   /** Overrides the rule's priority class for this candidate. */
   priority?: RadioPriority;
+  /** High calls may use the race reserve. Protected calls have their own, rule-deduplicated lane. */
+  importance?: 'high' | 'protected';
+  /** Relative value among high calls (0–100), based on the rule's evidence. */
+  weight?: number;
   /** Overrides the rule's level: 'detailed' = only with Detalhado. */
   level?: 'essential' | 'detailed';
 }
@@ -127,7 +131,7 @@ export interface RadioRuleContext {
 
 /**
  * A deterministic rule. Its state is created by `init` on every context change, and only
- * mutated by `evaluate`, `delivered` and `interrupt`.
+ * mutated by `evaluate`, `delivered`, `playbackFailed` and `interrupt`.
  */
 export interface RadioRule<S = unknown> {
   id: string;
@@ -158,6 +162,8 @@ export interface RadioRule<S = unknown> {
     ctx: RadioRuleContext,
     outcome?: RadioOutcome,
   ): void;
+  /** A selected call could not start or the output reported an error. */
+  playbackFailed?(key: string, t: number, state: S): void;
   /** Pause, signal loss or discontinuity: drop timing windows, keep what was already said. */
   interrupt?(state: S): void;
 }

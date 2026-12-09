@@ -72,6 +72,7 @@ export const racePresenceRule: RadioRule<PresenceState> = {
           alternatives: positionCall ? [[RACE_FLAG, positionCall], RACE_FLAG] : [RACE_FLAG],
           evidence: { attempt: race.startedAt, position, recovered, crossedAt: finish.at },
           urgent: true,
+          importance: 'protected',
         },
       ];
     }

@@ -17,6 +17,7 @@ import {
 } from './coaching.ts';
 import { drillRule } from './drill.ts';
 import { goalRule } from './goal.ts';
+import { plannedPitRule } from './planned-pit.ts';
 import { raceEncouragementRule } from './race-encouragement.ts';
 import { raceFeedbackRule, raceFinalLapRule } from './race-feedback.ts';
 import { racePresenceRule } from './race-presence.ts';
@@ -44,6 +45,7 @@ export type AnyRadioRule = RadioRule<any>;
 
 export const RADIO_RULES: readonly AnyRadioRule[] = [
   fuelRule,
+  plannedPitRule,
   tyresWearRule,
   tyresHotRule,
   tyresWarmUpRule,

@@ -132,7 +132,11 @@ export const tyresWearRule: RadioRule<WearWarningState> = {
           : remaining === null
             ? TYRES_WEAR_SOON
             : TYRES_WEAR_PIT;
-    const utterance = left === 0 && remaining !== null ? [phrase, PIT_THIS_LAP] : phrase;
+    const announceBox =
+      left === 0 &&
+      remaining !== null &&
+      !(frame.race?.state === 'racing' && frame.plannedStops?.includes(frame.lap.lap));
+    const utterance = announceBox ? [phrase, PIT_THIS_LAP] : phrase;
     return [
       {
         key: `${set}:${stage}`,
@@ -147,6 +151,11 @@ export const tyresWearRule: RadioRule<WearWarningState> = {
           estimatedLapsLeft: round1(left),
         },
         needsFreeWindow: true,
+        ...(left === 0
+          ? { importance: 'protected' as const, alternatives: [phrase], weight: 95 }
+          : stage === 'pit'
+            ? { importance: 'high' as const, weight: 85 }
+            : {}),
       },
     ];
   },
@@ -328,6 +337,8 @@ export const tyresHotRule: RadioRule<HotState> = {
         label: `Pneus quentes · ${tyreTempsLabel(temps)}`,
         evidence: { hottestC: round1(hottest), hotC: hot, tempsC: temps.map(Math.round).join('/') },
         needsFreeWindow: true,
+        importance: 'high',
+        weight: 60,
       },
     ];
   },
@@ -430,8 +441,16 @@ export const fuelRule: RadioRule<FuelState> = {
           const band = Math.floor(p.lapsOfFuel) as FuelLapsLeft;
           const pitCall = call === 'next' ? PIT_NEXT_LAP : PIT_THIS_LAP;
           const autonomy = FUEL_LAPS[band];
+          const samePlannedStop =
+            plan.kind === 'stop' &&
+            frame.plannedStops?.includes(critical ? frame.lap.lap : plan.pitByLap) &&
+            frame.race?.state === 'racing';
           const utterance =
-            plan.kind === 'stop' ? (autonomy ? [autonomy, pitCall] : pitCall) : autonomy;
+            plan.kind === 'stop' && !samePlannedStop
+              ? autonomy
+                ? [autonomy, pitCall]
+                : pitCall
+              : autonomy;
           if (!utterance) return [];
           return [
             {
@@ -443,6 +462,11 @@ export const fuelRule: RadioRule<FuelState> = {
                 ...(plan.kind === 'stop' ? { pitByLap: plan.pitByLap, addL: plan.addL } : {}),
               },
               priority: critical ? 'critical' : 'strategy',
+              importance: call === 'next' ? 'high' : 'protected',
+              weight: call === 'next' ? 85 : 100,
+              ...(Array.isArray(utterance)
+                ? { alternatives: [critical ? (autonomy ?? pitCall) : pitCall] }
+                : {}),
               urgent: critical,
               needsFreeWindow: !critical,
             },
@@ -457,6 +481,8 @@ export const fuelRule: RadioRule<FuelState> = {
           utterance: FUEL_SHORT,
           label: `Combustível: faltam ${(p.missing ?? 0).toFixed(1)} L${save}`,
           evidence: { ...evidence, missingL: round1(p.missing ?? 0) },
+          importance: 'high',
+          weight: 70,
           needsFreeWindow: true,
         },
       ];
@@ -487,6 +513,7 @@ export const fuelRule: RadioRule<FuelState> = {
         label: `Autonomia: ${p.lapsOfFuel.toFixed(1)} volta${p.lapsOfFuel >= 2 ? 's' : ''}`,
         evidence,
         priority: band === 0 ? 'critical' : 'strategy',
+        ...(band === 1 ? { importance: 'high' as const, weight: 70 } : {}),
         urgent: band === 0,
         needsFreeWindow: band > 0,
       },
@@ -667,7 +694,7 @@ interface CornerCuesState {
   corners: Map<string, LearnCorner>;
   /** Decision for each corner pass: call, gear call first, or skipped (mastered corner). */
   passMode: Map<string, 'call' | 'gear' | 'skip'>;
-  gearDone: Set<string>;
+  gearDone: Map<string, 'spoken' | 'missed'>;
 }
 
 const CUE_LABELS: Record<string, string> = {
@@ -704,7 +731,7 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
     spoken: new Set<string>(),
     corners: new Map(),
     passMode: new Map(),
-    gearDone: new Set(),
+    gearDone: new Map(),
   }),
   evaluate(ctx, s) {
     const { frame, t } = ctx;
@@ -720,8 +747,14 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
       };
       s.corners.set(pass.cornerId, c);
       c.streak = right ? c.streak + 1 : 0;
-      c.gearNext =
-        !right && gearMissed(pass) && pass.brakePointM !== null ? pass.referenceGearAtApex : null;
+      const brakeTolerance = pass.referenceIsReplay
+        ? LEARN_BRAKE_TOLERANCE_REPLAY_M
+        : LEARN_BRAKE_TOLERANCE_M;
+      const brakeRight =
+        pass.brakePointM !== null &&
+        pass.referenceBrakePointM !== null &&
+        Math.abs(pass.brakePointM - pass.referenceBrakePointM) <= brakeTolerance;
+      c.gearNext = brakeRight && gearMissed(pass) ? pass.referenceGearAtApex : null;
       if (!right) {
         c.mastered = false;
         c.masteredPasses = 0;
@@ -751,7 +784,11 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
       if (!c?.mastered || ctx.assist.has(cornerId)) mode = help;
       else mode = ++c.masteredPasses % LEARN_MASTERED_EVERY === 0 ? help : 'skip';
       s.passMode.set(key, mode);
-      if (s.passMode.size > 64) s.passMode.delete(s.passMode.keys().next().value!);
+      if (s.passMode.size > 64) {
+        const oldest = s.passMode.keys().next().value!;
+        s.passMode.delete(oldest);
+        s.gearDone.delete(oldest);
+      }
       return mode;
     };
 
@@ -767,14 +804,16 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
       if (!cue.cornerId || !isBrakeCue(cue.kind) || modeOf(cue.cornerId) !== 'gear') continue;
       const key = passKey(cue.cornerId);
       const gear = s.corners.get(cue.cornerId)?.gearNext;
+      if (s.gearDone.get(key) === 'spoken') gearCorners.add(cue.cornerId);
       if (!gear || s.gearDone.has(key) || speed < 8 || cue.aheadM < 0) continue;
       const n = cornerNumber(cue.cornerId);
-      const utterance = n ? [cornerSegment(n), gearSegment(gear)] : gearSegment(gear);
+      const short = gearSegment(gear);
+      const utterance = n ? [cornerSegment(n), short] : short;
       const eta = (cue.aheadM / speed) * 1000;
       const budget = eta - REACTION_MS - ctx.config.anticipationMs;
       if (eta - ctx.outputLatencyMs > LEARN_GEAR_LEAD_MS) continue;
-      if (budget < estimate(utterance) + ctx.outputLatencyMs) {
-        s.gearDone.add(key); // no longer fits: back to the brake call
+      if (budget < Math.min(estimate(utterance), estimate(short)) + ctx.outputLatencyMs) {
+        s.gearDone.set(key, 'missed'); // no longer fits: back to the brake call
         continue;
       }
       gearCorners.add(cue.cornerId);
@@ -782,6 +821,9 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
         key: `gear:${key}`,
         cornerId: cue.cornerId,
         utterance,
+        ...(n ? { alternatives: [short] } : {}),
+        importance: 'high',
+        weight: 80,
         label: `${cue.cornerId} · ${gear}ª marcha`,
         evidence: { gear, aheadM: Math.round(cue.aheadM), speedKmh: Math.round(car.speedKmh) },
         urgent: true,
@@ -815,6 +857,7 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
           speedKmh: Math.round(car.speedKmh),
         },
         urgent: call.brake,
+        ...(call.brake ? { importance: 'high' as const, weight: 85 } : {}),
         deadlineT: t + call.expiresInMs,
       });
     }
@@ -822,7 +865,8 @@ export const cornerCuesRule: RadioRule<CornerCuesState> = {
   },
   delivered(candidate, s) {
     if (candidate.cueId) s.spoken.add(candidate.cueId);
-    if (candidate.key.startsWith('gear:')) s.gearDone.add(candidate.key.slice('gear:'.length));
+    if (candidate.key.startsWith('gear:'))
+      s.gearDone.set(candidate.key.slice('gear:'.length), 'spoken');
   },
 };
 
