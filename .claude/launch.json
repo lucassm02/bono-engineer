@@ -53,6 +53,12 @@
         "5176"
       ],
       "port": 5176
+    },
+    {
+      "name": "site-serve",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["site/serve.mjs"],
+      "port": 5180
     }
   ]
 }

@@ -23,6 +23,20 @@ export const BRAKING_DECEL = 10;
 export const UNKNOWN_LAYOUT_WINDOW_MS = 2500;
 /** Margin added to an utterance before it is considered to fit in the free window. */
 export const WINDOW_MARGIN_MS = 600;
+export const STRAIGHT_WINDOW_MARGIN_MS = 250;
+
+export function freeWindowMarginMs(frame: LiveFrame): number {
+  const corner = frame.nextCorner;
+  return frame.track?.confidence === 'confirmed' &&
+    corner &&
+    corner.referenceBrakePointM !== null &&
+    frame.g &&
+    Math.abs(frame.g.lateral) < 0.25 &&
+    frame.car.throttle > 0.2 &&
+    (frame.car.brakeRaw ?? frame.car.brake) < BRAKE_ON_THRESHOLD
+    ? STRAIGHT_WINDOW_MARGIN_MS
+    : WINDOW_MARGIN_MS;
+}
 
 /** Why the engine cannot evaluate this frame at all, or null when it can. */
 export function suspensionReason(
@@ -117,7 +131,7 @@ export function freeWindowMs(frame: LiveFrame, cues: readonly EngineerCue[]): nu
     if (corner.referenceBrakePointM !== null && frame.distanceM !== null && length) {
       const toBrake =
         (((corner.referenceBrakePointM - frame.distanceM) % length) + length) % length;
-      if (toBrake <= corner.distanceToEntryM) ahead = Math.min(ahead, toBrake);
+      if (toBrake <= corner.distanceToEntryM) ahead = toBrake;
     }
   }
   for (const cue of cues)

@@ -160,6 +160,16 @@ export const RACE_FINAL_LAP = 'Última volta.';
 export const RACE_FLAG = 'Bandeirada.';
 export const RACE_WELL_DONE = 'Boa corrida.';
 export const RACE_FINISH_RECOVERY = 'Boa recuperação no fim.';
+export const RACE_SECTOR_GAINS = [
+  'No primeiro setor, você ganhou',
+  'No segundo setor, você ganhou',
+  'No último setor, você ganhou',
+] as const;
+export const RACE_BEST_FINAL_LAP = 'Sua melhor volta foi a última.';
+export const RACE_BEST_LAP_NOW = 'Essa foi sua melhor volta da corrida.';
+export const RACE_BEST_LAP_PREFIX = 'Sua melhor volta da corrida foi a volta';
+export const MAX_RECORDED_LAP_NUMBER = 25;
+export const lapNumberSegment = (lap: number) => `@lap-number/${lap}`;
 export const RACE_POSITION_RECOVERY = 'Foco. Dá pra recuperar essa posição.';
 export const RACE_CORNER_FOCUS = 'a gente tá perdendo tempo ali.';
 export const RACE_CORNER_CAUTION = 'mais calma na próxima passagem.';
@@ -323,6 +333,12 @@ export function tenthsAmount(tenths: number): string {
 }
 
 export const SEGMENTS: readonly RadioEntry[] = [
+  ...RACE_SECTOR_GAINS.map((text) => ({ text })),
+  ...[RACE_BEST_FINAL_LAP, RACE_BEST_LAP_NOW, RACE_BEST_LAP_PREFIX].map((text) => ({ text })),
+  ...Array.from({ length: MAX_RECORDED_LAP_NUMBER }, (_, i) => ({
+    text: lapNumberSegment(i + 1),
+    say: `${ptNumber(i + 1)}.`,
+  })),
   ...BRAKE_PERCENTAGES.map((percent) => ({ text: brakePercentSegment(percent) })),
   ...BRAKE_MARKS.map((meters) => ({ text: brakeDistanceSegment(meters) })),
   ...Array.from({ length: MAX_CORNER }, (_, i) => ({

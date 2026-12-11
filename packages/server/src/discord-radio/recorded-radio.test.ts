@@ -6,12 +6,18 @@ import { TASK_VOICE_MANIFEST } from '@gt7/shared';
 import {
   BRAKE_MARKS,
   detailedBrakeUtterance,
+  lapNumberSegment,
   MAX_RADIO_POSITION,
+  MAX_RECORDED_LAP_NUMBER,
   positionSegment,
+  RACE_BEST_FINAL_LAP,
+  RACE_BEST_LAP_PREFIX,
   RACE_FINISH_RECOVERY,
   RACE_FLAG,
+  RACE_SECTOR_GAINS,
   RACE_WELL_DONE,
   RADIO_CATALOG,
+  tenthsAmount,
 } from '@gt7/shared/radio-phrases';
 import { expect, it } from 'vitest';
 import { createApp } from '../app.ts';
@@ -48,6 +54,18 @@ it('plays Rafael coaching and qualifying compositions from the base pack', () =>
     expect(audio.durationMs(utterance), utterance.join(' | ')).toBeGreaterThan(0);
     expect(audio.stream(utterance)).not.toBeNull();
   }
+});
+
+it('plays the sector and best-lap compositions from the Rafael recordings', () => {
+  const audio = radioAudio('rafael', 1);
+  for (const prefix of RACE_SECTOR_GAINS)
+    expect(audio.durationMs([prefix, tenthsAmount(4)])).toBeGreaterThan(0);
+  const end = [RACE_FLAG, positionSegment(7)];
+  expect(audio.durationMs([...end, RACE_BEST_FINAL_LAP])).toBeGreaterThan(0);
+  for (let lap = 1; lap <= MAX_RECORDED_LAP_NUMBER; lap++)
+    expect(audio.durationMs([...end, RACE_BEST_LAP_PREFIX, lapNumberSegment(lap)])).toBeGreaterThan(
+      0,
+    );
 });
 
 it('serves the bundled Rafael tasks offline and plays each approved take at its recorded duration', async () => {

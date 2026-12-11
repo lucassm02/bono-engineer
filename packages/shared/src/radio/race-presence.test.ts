@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest';
 import {
+  lapNumberSegment,
   positionSegment,
+  RACE_BEST_FINAL_LAP,
+  RACE_BEST_LAP_PREFIX,
   RACE_FINISH_RECOVERY,
   RACE_FLAG,
   RACE_HELLO,
@@ -25,6 +28,31 @@ function race(config: Parameters<typeof radioHarness>[0] = { mode: 'race' }) {
   };
   return h;
 }
+
+it.each([79_000, 81_000])(
+  'announces the verified best lap when the finish time is %s ms',
+  (finalMs) => {
+    const h = race();
+    h.sim.lengthM = 1000;
+    h.sim.speedKmh = 180;
+    h.sim.lap = 3;
+    h.sim.nextLapMs = 80_000;
+    h.run(20_100);
+    expect(h.sim.lap).toBe(4);
+    h.sim.race = { ...h.sim.race!, state: 'finished', chequered: { at: h.sim.t, position: 7 } };
+    h.run(100);
+    expect(h.said()).toEqual([]);
+    h.sim.lastLapMs = finalMs;
+    h.run(100);
+    expect(h.said()).toEqual([
+      [
+        RACE_FLAG,
+        positionSegment(7),
+        ...(finalMs < 80_000 ? [RACE_BEST_FINAL_LAP] : [RACE_BEST_LAP_PREFIX, lapNumberSegment(3)]),
+      ],
+    ]);
+  },
+);
 
 it('greets on the first racing frame, including a rolling start', () => {
   const h = race();

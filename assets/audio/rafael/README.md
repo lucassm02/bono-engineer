@@ -20,6 +20,11 @@ O Bono usa uma voz por idioma e reproduz a gravação na velocidade original. O 
 
 ## Essencial e Detalhado no GT7
 
+Os avisos de ganho por setor juntam o prefixo do setor com um valor gravado em décimos.
+Na bandeirada, o rádio pode acrescentar que a última volta foi a melhor ou citar o número de
+uma volta anterior, até a volta 25. A transmissão composta usa um único bip de abertura e o
+mesmo fechamento com chiado do restante do pacote.
+
 Essencial é o padrão. Em Aprender pista ele prioriza o aviso de freada e permite até uma chamada por curva. Detalhado permite até três e acrescenta orientações de soltura, rolagem e retomada quando a referência, os pedais e a janela de áudio permitem. Em Ganhar tempo, o teto passa de uma para duas correções por volta. O Detalhado também pode confirmar que os pneus entraram na faixa depois de um alerta de frio.
 
 As cinco ações de pedal têm chamadas completas. “Solta o freio” dura 1,62 s e “Volta no acelerador” dura 1,86 s, incluindo o bip e o fechamento. Com fim de zona conhecido, o Bono verifica se a gravação cabe até esse limite. Sem fim explícito, usa o tempo até o ponto mais 750 ms. A latência de saída também entra na decisão.

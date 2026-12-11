@@ -8,6 +8,8 @@ import {
   PACE_STABLE,
   RACE_CORNER_FOCUS,
   RACE_FINAL_LAP,
+  RACE_SECTOR_GAINS,
+  tenthsAmount,
   YOU_IMPROVED_HERE,
 } from './phrases.ts';
 import { raceFeedbackRule, raceFinalLapRule } from './race-feedback.ts';
@@ -52,6 +54,16 @@ describe('feedback de corrida', () => {
     h.lap(91_000, [31_000, 30_000]);
     h.run(200);
     expect(h.said()).toEqual([]);
+  });
+
+  it('reports the strongest sector gain without a trend across the whole lap', () => {
+    const h = stint();
+    h.sim.totalLaps = 4;
+    h.lap(133_356, [41_648, 40_736]);
+    h.lap(133_165, [42_394, 40_218]);
+    h.run(200);
+    // The second sector improved more than the final sector in these laps.
+    expect(h.said()).toEqual([[RACE_SECTOR_GAINS[1], tenthsAmount(5)]]);
   });
 
   it('confirms two laps of lost pace and two laps of recovery', () => {
@@ -138,6 +150,27 @@ describe('feedback de corrida', () => {
     h.run(200);
     expect(h.said()).toEqual([[cornerSegment(3), YOU_IMPROVED_HERE]]);
     expect(h.spoken[0]?.decision.evidence).toMatchObject({ gainMs: 290, importance: 'high' });
+  });
+
+  it('uses the short focus before the next braking point when the prior passes locate it', () => {
+    const h = stint();
+    h.sim.reviews = [
+      {
+        cornerId: 'T3',
+        atM: 750,
+        make: (lap) => ({
+          referenceBrakePointM: 600,
+          zoneTimeMs: lap <= 4 ? 3000 : 3700,
+        }),
+      },
+    ];
+    for (const ms of [90_020, 90_005, 89_985, 90_080, 90_060]) h.lap(ms);
+    h.run(300);
+    expect(h.said()).toEqual([attentionCornerSegment(3)]);
+    expect(h.spoken[0]?.decision.evidence).toMatchObject({ targetLap: 7, brakeM: 600 });
+    expect(
+      Number(h.spoken[0]?.decision.evidence?.estimatedAudioEndBeforeBrakeMs),
+    ).toBeGreaterThanOrEqual(2000);
   });
 });
 

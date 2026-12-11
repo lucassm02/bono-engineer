@@ -551,5 +551,222 @@
     "file": "296-radio-pronto.wav",
     "source": "cartesia_2026-12-09T01_15_37Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
     "emotion": "content"
+  },
+  {
+    "key": "No último setor, você ganhou",
+    "say": "No último setor, você ganhou",
+    "file": "297-sector-3-gain.wav",
+    "source": "cartesia_2026-12-11T01_52_00Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Sua melhor volta foi a última.",
+    "say": "Sua melhor volta foi a última.",
+    "file": "298-best-final-lap.wav",
+    "source": "cartesia_2026-12-11T01_52_14Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "content"
+  },
+  {
+    "key": "No primeiro setor, você ganhou",
+    "say": "No primeiro setor, você ganhou",
+    "file": "299-sector-1-gain.wav",
+    "source": "cartesia_2026-12-11T01_54_39Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "No segundo setor, você ganhou",
+    "say": "No segundo setor, você ganhou",
+    "file": "300-sector-2-gain.wav",
+    "source": "cartesia_2026-12-11T01_54_43Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Essa foi sua melhor volta da corrida.",
+    "say": "Essa foi sua melhor volta da corrida.",
+    "file": "301-best-lap-generic.wav",
+    "source": "cartesia_2026-12-11T01_54_47Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "content"
+  },
+  {
+    "key": "Sua melhor volta da corrida foi a volta",
+    "say": "Sua melhor volta da corrida foi a volta",
+    "file": "302-best-lap-prefix.wav",
+    "source": "cartesia_2026-12-11T01_54_51Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "content"
+  },
+  {
+    "key": "@lap-number/1",
+    "say": "Número da volta 1",
+    "file": "303-lap-number-1.wav",
+    "source": "cartesia_2026-12-11T01_59_09Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/2",
+    "say": "Número da volta 2",
+    "file": "304-lap-number-2.wav",
+    "source": "cartesia_2026-12-11T01_59_16Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/3",
+    "say": "Número da volta 3",
+    "file": "305-lap-number-3.wav",
+    "source": "cartesia_2026-12-11T01_59_44Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/4",
+    "say": "Número da volta 4",
+    "file": "306-lap-number-4.wav",
+    "source": "cartesia_2026-12-11T01_59_53Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/5",
+    "say": "Número da volta 5",
+    "file": "307-lap-number-5.wav",
+    "source": "cartesia_2026-12-11T01_59_59Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/6",
+    "say": "Número da volta 6",
+    "file": "308-lap-number-6.wav",
+    "source": "cartesia_2026-12-11T02_00_15Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/7",
+    "say": "Número da volta 7",
+    "file": "309-lap-number-7.wav",
+    "source": "cartesia_2026-12-11T02_00_21Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/8",
+    "say": "Número da volta 8",
+    "file": "310-lap-number-8.wav",
+    "source": "cartesia_2026-12-11T02_00_26Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/9",
+    "say": "Número da volta 9",
+    "file": "311-lap-number-9.wav",
+    "source": "cartesia_2026-12-11T02_00_32Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/10",
+    "say": "Número da volta 10",
+    "file": "312-lap-number-10.wav",
+    "source": "cartesia_2026-12-11T02_00_37Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/11",
+    "say": "Número da volta 11",
+    "file": "313-lap-number-11.wav",
+    "source": "cartesia_2026-12-11T02_00_47Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/12",
+    "say": "Número da volta 12",
+    "file": "314-lap-number-12.wav",
+    "source": "cartesia_2026-12-11T02_00_53Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/13",
+    "say": "Número da volta 13",
+    "file": "315-lap-number-13.wav",
+    "source": "cartesia_2026-12-11T02_01_15Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/14",
+    "say": "Número da volta 14",
+    "file": "316-lap-number-14.wav",
+    "source": "cartesia_2026-12-11T02_01_36Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/15",
+    "say": "Número da volta 15",
+    "file": "317-lap-number-15.wav",
+    "source": "cartesia_2026-12-11T02_01_46Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/16",
+    "say": "Número da volta 16",
+    "file": "318-lap-number-16.wav",
+    "source": "cartesia_2026-12-11T02_02_22Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/17",
+    "say": "Número da volta 17",
+    "file": "319-lap-number-17.wav",
+    "source": "cartesia_2026-12-11T02_02_31Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/18",
+    "say": "Número da volta 18",
+    "file": "320-lap-number-18.wav",
+    "source": "cartesia_2026-12-11T02_02_56Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/19",
+    "say": "Número da volta 19",
+    "file": "321-lap-number-19.wav",
+    "source": "cartesia_2026-12-11T02_03_06Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/20",
+    "say": "Número da volta 20",
+    "file": "322-lap-number-20.wav",
+    "source": "cartesia_2026-12-11T02_03_37Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/21",
+    "say": "Número da volta 21",
+    "file": "323-lap-number-21.wav",
+    "source": "cartesia_2026-12-11T02_03_49Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/22",
+    "say": "Número da volta 22",
+    "file": "324-lap-number-22.wav",
+    "source": "cartesia_2026-12-11T02_03_55Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/23",
+    "say": "Número da volta 23",
+    "file": "325-lap-number-23.wav",
+    "source": "cartesia_2026-12-11T02_04_01Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/24",
+    "say": "Número da volta 24",
+    "file": "326-lap-number-24.wav",
+    "source": "cartesia_2026-12-11T02_04_07Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/25",
+    "say": "Número da volta 25",
+    "file": "327-lap-number-25.wav",
+    "source": "cartesia_2026-12-11T02_04_23Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
   }
 ]

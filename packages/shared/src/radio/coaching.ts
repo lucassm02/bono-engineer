@@ -202,7 +202,7 @@ interface CorrectionState {
   /** Spoken corrections per lap (lap start time). */
   perLap: Map<number, { regular: number; total: number }>;
   /** Lap number of the last spoken correction per corner + cause. */
-  lastLap: Map<string, number>;
+  lastLap: Map<string, { lap: number; costMs: number }>;
 }
 
 /**
@@ -277,23 +277,30 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
       const keys = utterance ? utteranceKeys(utterance) : [];
       const spoken = s.perLap.get(pass.lapStartedAt) ?? { regular: 0, total: 0 };
       const limit = CORRECTION_PER_LAP[ctx.config.speechLevel];
-      const review = !(p.recurring || p.isolated)
-        ? 'ocorrência menor'
-        : priority &&
-            (priority.cornerId !== pass.cornerId || priority.kind !== cause.kind) &&
-            !p.isolated
-          ? 'fora da prioridade do bloco'
-          : spoken.total >= limit + 1 || (!p.important && spoken.regular >= limit)
-            ? 'uma ação por volta'
-            : s.lastLap.get(key) === pass.lap - 1
-              ? 'falado na volta anterior'
-              : !utterance
-                ? 'sem frase'
-                : null;
+      const previousCall = s.lastLap.get(key);
+      const worsened =
+        p.important &&
+        previousCall !== undefined &&
+        cause.costMs >= previousCall.costMs + 180 &&
+        cause.costMs >= previousCall.costMs * 1.5;
+      const review =
+        !(p.recurring || p.isolated) || cause.costMs < 125
+          ? 'ocorrência menor'
+          : priority &&
+              (priority.cornerId !== pass.cornerId || priority.kind !== cause.kind) &&
+              !p.isolated
+            ? 'fora da prioridade do bloco'
+            : spoken.total >= limit + 1 || (!p.important && spoken.regular >= limit)
+              ? 'uma ação por volta'
+              : previousCall?.lap === pass.lap - 1 && !worsened
+                ? 'falado na volta anterior'
+                : !utterance
+                  ? 'sem frase'
+                  : null;
       out.push({
         key: id,
         cornerId: pass.cornerId,
-        ...(p.important && !review
+        ...(p.important
           ? {
               importance: 'high' as const,
               weight: Math.min(100, 50 + Math.floor(cause.costMs / 20) + (p.recurring ? 10 : 0)),
@@ -311,6 +318,7 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
           costMs: cause.costMs,
           timeLostMs: pass.timeLostMs,
           recurring: p.recurring,
+          worsened,
           review,
         },
         needsFreeWindow: true,
@@ -329,7 +337,10 @@ export const cornerCorrectionRule: RadioRule<CorrectionState> = {
     if (!p.important) spoken.regular++;
     s.perLap.set(lapStartedAt, spoken);
     if (s.perLap.size > 8) s.perLap.delete(s.perLap.keys().next().value!);
-    s.lastLap.set(`${p.pass.cornerId}:${p.cause.kind}`, p.pass.lap);
+    s.lastLap.set(`${p.pass.cornerId}:${p.cause.kind}`, {
+      lap: p.pass.lap,
+      costMs: p.cause.costMs,
+    });
     // A recurring pattern becomes the block priority; an isolated intervention does not.
     if (p.recurring) s.priority ??= { cornerId: p.pass.cornerId, kind: p.cause.kind, clean: 0 };
   },
@@ -824,7 +835,11 @@ export const lapSummaryRule: RadioRule<SummaryState> = {
     const closed = closeLaps(ctx, s.book);
     const summary = ctx.config.summary;
     const set = (candidate: RadioCandidate | null, from = t) => {
-      if (candidate) s.pending = { candidate, expiresT: from + SUMMARY_MAX_AGE_MS };
+      if (candidate) {
+        const useful =
+          candidate.evidence.actionCorner != null || candidate.evidence.gainFrom != null;
+        s.pending = { candidate, expiresT: from + SUMMARY_MAX_AGE_MS + (useful ? 5000 : 0) };
+      }
     };
     if (closed) {
       s.lastLap = closed;

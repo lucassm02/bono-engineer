@@ -131,6 +131,14 @@ alta, depois que o carro endireitar, com no máximo uma chamada por passagem pel
 
 ### Prioridade e cotas
 
+Um aviso de curva em Corrida com ponto de freada conhecido fica agendado para a próxima passagem.
+O motor estima o tempo até lá pelo ritmo recente em trechos de 100 m e pela velocidade atual.
+Pode usar uma oportunidade antecipada a até 20 segundos da freada. Na aproximação direta, busca
+disparar dentro dos últimos 8 segundos, com o áudio terminando pelo menos 2 segundos antes da freada.
+Quando há tempo para duas chamadas, “Última volta” pode vir primeiro e o aviso de curva pode sair
+assim que o rádio ficar livre. Em todos os modos, uma reta estável com ponto de freada de referência
+usa 250 ms de folga. As demais janelas usam 600 ms.
+
 | Faixa | Como o motor decide |
 |---|---|
 | Protegida | Box na volta planejada, parada imediata por combustível, autonomia crítica, desgaste no limite e bandeirada. Essas chamadas têm regras próprias de frequência e preservam suas exigências de janela. |

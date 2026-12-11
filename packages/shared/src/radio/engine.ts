@@ -15,10 +15,10 @@ import type { LiveCornerPass, LiveFrame } from '../live.ts';
 import {
   availableChannels,
   discontinuity,
+  freeWindowMarginMs,
   freeWindowMs,
   phaseOf,
   suspensionReason,
-  WINDOW_MARGIN_MS,
 } from './context.ts';
 import type { RadioUtterance } from './phrases.ts';
 import { type CallImportance, importanceOf, importanceRank, RACE_RADIO_BUDGET } from './policy.ts';
@@ -500,16 +500,18 @@ export class RadioEngine {
         continue;
       }
       let safeBudget = Infinity;
+      const windowMarginMs = candidate.needsFreeWindow ? freeWindowMarginMs(frame) : 0;
       if (candidate.needsFreeWindow) {
         window ??= freeWindowMs(frame, engineer?.status === 'ready' ? engineer.cues : []);
-        safeBudget = window - outputLatencyMs - WINDOW_MARGIN_MS;
+        safeBudget = window - outputLatencyMs - windowMarginMs;
       }
       const take = beforeDeadline.find(({ durationMs }) => durationMs <= safeBudget);
       if (!take) {
         this.#wait(item, 'sem janela livre', {
           clipMinMs: minClipMs,
-          neededMs: Math.ceil(minClipMs + outputLatencyMs + WINDOW_MARGIN_MS),
+          neededMs: Math.ceil(minClipMs + outputLatencyMs + windowMarginMs),
           availableMs: Math.max(0, Math.floor(window ?? 0)),
+          windowMarginMs,
         });
         continue;
       }
@@ -519,7 +521,20 @@ export class RadioEngine {
         candidate: {
           ...candidate,
           utterance,
-          evidence: { ...candidate.evidence, ...raceBudget },
+          evidence: {
+            ...candidate.evidence,
+            ...raceBudget,
+            ...(candidate.needsFreeWindow && window !== null && Number.isFinite(window)
+              ? { availableMs: Math.floor(window), windowMarginMs }
+              : {}),
+            ...(typeof candidate.evidence.etaToBrakeMs === 'number'
+              ? {
+                  estimatedAudioEndBeforeBrakeMs: Math.round(
+                    candidate.evidence.etaToBrakeMs - outputLatencyMs - durationMs,
+                  ),
+                }
+              : {}),
+          },
         },
       };
       const decision = this.#deliver(

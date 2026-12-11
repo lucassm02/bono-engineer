@@ -10,10 +10,12 @@ import {
   RACE_CORNER_CAUTION,
   RACE_CORNER_FOCUS,
   RACE_FINAL_LAP,
+  RACE_SECTOR_GAINS,
+  tenthsAmount,
   YOU_IMPROVED_HERE,
 } from './phrases.ts';
 import { cornerNumber } from './rules.ts';
-import type { RadioCandidate, RadioRule } from './types.ts';
+import type { RadioCandidate, RadioRule, RadioRuleContext } from './types.ts';
 
 const BASELINE_LAPS = 3;
 const CONFIRM_LAPS = 2;
@@ -30,6 +32,11 @@ const SPRINT_PACE_MAX_AGE_MS = 45_000;
 const QUIET_AFTER_ALERT_MS = 12_000;
 const LONG_RACE_MIN_LAPS = 8;
 const STABLE_QUIET_MS = 45_000;
+const FOCUS_REACTION_MS = 2000;
+const FOCUS_PREFERRED_LEAD_MS = 8000;
+const FOCUS_EARLIEST_LEAD_MS = 20_000;
+const FOCUS_FINAL_LAP_PAIR_MS = 10_000;
+const FOCUS_SEGMENT_M = 100;
 
 type PaceDirection = 'slower' | 'faster';
 interface FeedbackState {
@@ -38,11 +45,13 @@ interface FeedbackState {
   skipLap: number | null;
   laps: ClosedLap[];
   impacts: number[];
+  segmentSpeed: Map<number, number>;
   lastCallLap: number;
   lastPace: PaceDirection | null;
   paceReferenceMs: number | null;
   paceBeforeDropMs: number | null;
   stableReported: boolean;
+  sectorReported: boolean;
   lastFocus: string | null;
   pending: { candidate: RadioCandidate; expiresT: number } | null;
 }
@@ -145,6 +154,34 @@ function stablePace(laps: ClosedLap[]): number | null {
   return spreadMs <= Math.max(400, medianOfThree(times) * 0.004) ? spreadMs : null;
 }
 
+function sectorGain(ctx: RadioRuleContext, recent: ClosedLap[]): RadioCandidate | null {
+  const [prior, current] = recent;
+  if (
+    !prior ||
+    !current ||
+    prior.lap + 1 !== current.lap ||
+    prior.sectorsMs.length !== current.sectorsMs.length ||
+    current.sectorsMs.length < 2
+  )
+    return null;
+  const gains = current.sectorsMs.map((ms, index) => ({ index, ms: prior.sectorsMs[index]! - ms }));
+  const best = gains.sort((a, b) => b.ms - a.ms)[0];
+  if (!best || best.ms < 400 || (best.index >= 2 && best.index !== gains.length - 1)) return null;
+  const prefix =
+    best.index === gains.length - 1 ? RACE_SECTOR_GAINS[2] : RACE_SECTOR_GAINS[best.index]!;
+  const amount = tenthsAmount(best.ms / 100);
+  const utterance = [prefix, amount];
+  if (ctx.utteranceMs(utterance) === null) return null;
+  return {
+    key: `sector:${current.lap}`,
+    utterance,
+    label: `${prefix} ${amount}`,
+    evidence: { lap: current.lap, sector: best.index + 1, gainMs: best.ms },
+    needsFreeWindow: true,
+    priority: 'summary',
+  };
+}
+
 /** One short pace or corner call once a pattern is confirmed across clean laps of this stint. */
 export const raceFeedbackRule: RadioRule<FeedbackState> = {
   id: 'raceFeedback',
@@ -157,11 +194,13 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
     skipLap: null,
     laps: [],
     impacts: [],
+    segmentSpeed: new Map(),
     lastCallLap: -Infinity,
     lastPace: null,
     paceReferenceMs: null,
     paceBeforeDropMs: null,
     stableReported: false,
+    sectorReported: false,
     lastFocus: null,
     pending: null,
   }),
@@ -174,6 +213,7 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
         stint,
         skipLap,
         stableReported: state.stableReported,
+        sectorReported: state.sectorReported,
       });
     }
     if (frame.stint?.inPits || frame.pitTyreChange) {
@@ -182,6 +222,12 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
       return [];
     }
     if (frame.lap.finished || frame.race?.state === 'finished') return [];
+
+    if (frame.distanceM !== null && ctx.approachSpeedKmh >= 30) {
+      const segment = Math.floor(frame.distanceM / FOCUS_SEGMENT_M);
+      const speed = state.segmentSpeed.get(segment) ?? ctx.approachSpeedKmh;
+      state.segmentSpeed.set(segment, speed + (ctx.approachSpeedKmh - speed) * 0.05);
+    }
 
     const impactAt = frame.race?.lastImpactAt;
     if (impactAt !== undefined && state.impacts.at(-1) !== impactAt)
@@ -222,6 +268,7 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
         (bigLoss || gain || importantPace ? 1 : FEEDBACK_MIN_LAPS)
       ) {
         let candidate: RadioCandidate | null = null;
+        const sector = state.sectorReported ? null : sectorGain(ctx, recent);
         if (
           bigLoss &&
           focus &&
@@ -276,6 +323,8 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
             needsFreeWindow: true,
             priority: 'summary',
           };
+        } else if (sector) {
+          candidate = sector;
         } else if (
           !state.stableReported &&
           totalLaps !== null &&
@@ -299,12 +348,98 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
             sprint && candidate.key.startsWith('pace:')
               ? SPRINT_PACE_MAX_AGE_MS
               : FEEDBACK_MAX_AGE_MS;
-          state.pending = { candidate, expiresT: t + ageMs };
+          const pass =
+            focus && candidate.key.startsWith('focus:') ? closed.passes.get(focus.cornerId) : null;
+          const brakeM = pass?.referenceBrakePointM ?? pass?.brakePointM;
+          if (
+            pass &&
+            !pass.incomparable &&
+            typeof brakeM === 'number' &&
+            brakeM >= 0 &&
+            brakeM < pass.atM
+          ) {
+            const utterance = attentionCornerSegment(focus!.number);
+            candidate = {
+              ...candidate,
+              utterance,
+              alternatives: [],
+              label: utterance,
+              evidence: {
+                ...candidate.evidence,
+                targetLap: frame.lap.lap,
+                brakeM,
+                scheduledAtMs: t,
+                scheduledAtM: frame.distanceM,
+              },
+            };
+          }
+          state.pending = {
+            candidate,
+            expiresT: typeof candidate.evidence.brakeM === 'number' ? Infinity : t + ageMs,
+          };
         }
       }
     }
 
     if (!state.pending) return [];
+    let { candidate } = state.pending;
+    const brakeM = candidate.evidence.brakeM;
+    const scheduled = typeof brakeM === 'number';
+    if (scheduled) {
+      const distance = frame.distanceM;
+      if (
+        frame.lap.lap !== candidate.evidence.targetLap ||
+        (distance !== null && distance >= brakeM)
+      ) {
+        state.pending = null;
+        return [];
+      }
+      if (distance === null || frame.car.speedKmh < 30) return [];
+      const speed = Math.max(frame.car.speedKmh, ctx.approachSpeedKmh) / 3.6;
+      let eta = 0;
+      for (let from = distance; from < brakeM; ) {
+        const segment = Math.floor(from / FOCUS_SEGMENT_M);
+        const to = Math.min(brakeM, (segment + 1) * FOCUS_SEGMENT_M);
+        const knownSpeed = state.segmentSpeed.get(segment);
+        const segmentSpeed = knownSpeed === undefined ? speed : knownSpeed / 3.6;
+        eta += ((to - from) * 1000) / segmentSpeed;
+        from = to;
+      }
+      // The fastest plausible approach controls the deadline if the driver is gaining speed.
+      eta = Math.min(eta, ((brakeM - distance) * 1000) / speed);
+      if (eta > FOCUS_EARLIEST_LEAD_MS) return [];
+      const clipMs = ctx.utteranceMs(candidate.utterance);
+      if (clipMs !== null && eta < clipMs + ctx.outputLatencyMs + FOCUS_REACTION_MS) {
+        state.pending = null;
+        return [];
+      }
+      const finalLap = frame.race?.totalLaps === frame.lap.lap;
+      const finalLapSpoken = ctx.recentSpoken.some(
+        (call) => call.ruleId === 'raceFinalLap' && call.lap === frame.lap.lap,
+      );
+      const pairWithFinalLap = finalLap && !finalLapSpoken && eta >= FOCUS_FINAL_LAP_PAIR_MS;
+      // A measured approach directly into the target lets us wait for the preferred lead.
+      // With other corners in between, keep the earlier opportunities open.
+      if (
+        !finalLap &&
+        frame.nextCorner &&
+        frame.nextCorner.cornerId === candidate.evidence.cornerId &&
+        frame.nextCorner.referenceBrakePointM !== null &&
+        eta > FOCUS_PREFERRED_LEAD_MS
+      )
+        return [];
+      candidate = {
+        ...candidate,
+        importance: 'high',
+        weight: pairWithFinalLap ? 50 : Math.max(candidate.weight ?? 0, 60),
+        deadlineT: t + eta - FOCUS_REACTION_MS,
+        evidence: {
+          ...candidate.evidence,
+          etaToBrakeMs: Math.round(eta),
+          earlyWindow: eta > FOCUS_PREFERRED_LEAD_MS,
+        },
+      };
+    }
     if (t >= state.pending.expiresT) {
       state.pending = null;
       return [];
@@ -313,14 +448,12 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
       (call) =>
         (call.priority === 'critical' ||
           call.priority === 'strategy' ||
-          call.ruleId === 'raceFinalLap') &&
+          (!scheduled && call.ruleId === 'raceFinalLap')) &&
         t - call.t < QUIET_AFTER_ALERT_MS,
     );
     const stable = state.pending.candidate.key.startsWith('stable:');
     const last = ctx.recentSpoken.at(-1);
-    return recentAlert || (stable && last && t - last.t < STABLE_QUIET_MS)
-      ? []
-      : [state.pending.candidate];
+    return recentAlert || (stable && last && t - last.t < STABLE_QUIET_MS) ? [] : [candidate];
   },
   delivered(candidate, state, _ctx, outcome) {
     const evidence = candidate.evidence;
@@ -335,6 +468,7 @@ export const raceFeedbackRule: RadioRule<FeedbackState> = {
       }
     }
     if (candidate.key.startsWith('stable:') && outcome === 'spoken') state.stableReported = true;
+    if (candidate.key.startsWith('sector:') && outcome === 'spoken') state.sectorReported = true;
     state.pending = null;
   },
   interrupt(state) {

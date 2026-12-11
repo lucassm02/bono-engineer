@@ -8,7 +8,13 @@ import {
   detailedBrakeUtterance,
   fromCornerSegment,
   gearSegment,
+  lapNumberSegment,
+  MAX_RECORDED_LAP_NUMBER,
   positionSegment,
+  RACE_BEST_FINAL_LAP,
+  RACE_BEST_LAP_NOW,
+  RACE_BEST_LAP_PREFIX,
+  RACE_SECTOR_GAINS,
   RADIO_CATALOG,
   type RadioEntry,
   type RadioUtterance,
@@ -59,6 +65,18 @@ const fixed: Record<string, Translation> = {
   ],
   'Última volta.': ['Final lap.', 'Última vuelta.'],
   'Bandeirada.': ['Chequered flag.', 'Bandera a cuadros.'],
+  [RACE_SECTOR_GAINS[0]]: ['In sector one, you gained', 'En el primer sector ganaste'],
+  [RACE_SECTOR_GAINS[1]]: ['In sector two, you gained', 'En el segundo sector ganaste'],
+  [RACE_SECTOR_GAINS[2]]: ['In the final sector, you gained', 'En el último sector ganaste'],
+  [RACE_BEST_FINAL_LAP]: ['Your best lap was the last one.', 'Tu mejor vuelta fue la última.'],
+  [RACE_BEST_LAP_NOW]: [
+    'That was your best lap of the race.',
+    'Esa fue tu mejor vuelta de la carrera.',
+  ],
+  [RACE_BEST_LAP_PREFIX]: [
+    'Your best lap of the race was lap',
+    'Tu mejor vuelta de la carrera fue la vuelta',
+  ],
   'Boa corrida.': ['Good race.', 'Buena carrera.'],
   'Boa recuperação no fim.': ['Nice recovery at the end.', 'Buena remontada al final.'],
   'Foco. Dá pra recuperar essa posição.': [
@@ -249,6 +267,10 @@ const gears = [
 ] as const;
 
 const translations: Record<string, Translation> = { ...fixed };
+for (let lap = 1; lap <= MAX_RECORDED_LAP_NUMBER; lap++) {
+  const [en, es] = numberWords[lap] ?? [String(lap), String(lap)];
+  translations[lapNumberSegment(lap)] = [`${en}.`, `${es}.`];
+}
 for (const distance of BRAKE_MARKS) {
   const [en, es] = numberWords[distance]!;
   for (const kind of Object.keys(braking) as (keyof typeof braking)[]) {
