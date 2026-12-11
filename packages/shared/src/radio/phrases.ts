@@ -272,6 +272,14 @@ export const CAUSE_ACTIONS = {
   lateThrottle: 'Na próxima, acelere mais cedo.',
   coasting: 'Na próxima, emende freio e acelerador.',
 } as const;
+/**
+ * Causes whose action only restates the cause in reverse ("você demorou a acelerar" →
+ * "acelere mais cedo"): the correction stops at the cause, which already says what to do.
+ */
+export const CAUSES_WITHOUT_ACTION: ReadonlySet<keyof typeof CAUSE_WORDS> = new Set([
+  'brakeEarly',
+  'lateThrottle',
+]);
 /** Next action of the summary: "Na T4" + "foque na soltura do freio." */
 export const CAUSE_FOCUS = {
   heldBrake: 'foque na soltura do freio.',

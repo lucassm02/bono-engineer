@@ -21,6 +21,7 @@ import {
   CAUSE_ACTIONS,
   CAUSE_FOCUS,
   CAUSE_WORDS,
+  CAUSES_WITHOUT_ACTION,
   cornerSegment,
   EVENT_ACTIONS,
   EVENT_WORDS,
@@ -173,7 +174,10 @@ export const CORRECTION_HISTORY = 3;
 /** Clean passes that resolve the block priority. */
 export const PRIORITY_RESOLVED_PASSES = 2;
 
-/** "Na T4" + "você segurou o freio." + "Na próxima, comece a soltar quando virar." */
+/**
+ * "Na T4" + "você segurou o freio." + "Na próxima, comece a soltar quando virar."; just
+ * "Na T3" + "você demorou a acelerar." when the action would only restate the cause.
+ */
 export function correctionUtterance(
   cornerId: string,
   cause: LiveCornerCause,
@@ -181,6 +185,7 @@ export function correctionUtterance(
   const n = cornerNumber(cornerId);
   if (!n) return null;
   if (cause.kind === 'gear') return cause.gear ? [cornerSegment(n), gearSegment(cause.gear)] : null;
+  if (CAUSES_WITHOUT_ACTION.has(cause.kind)) return [cornerSegment(n), CAUSE_WORDS[cause.kind]];
   return [cornerSegment(n), CAUSE_WORDS[cause.kind], CAUSE_ACTIONS[cause.kind]];
 }
 

@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { LiveCornerCause, LiveCornerPass, LiveDrivingEventCall } from '../live.ts';
+import { correctionUtterance } from './coaching.ts';
 import { REACTION_MS } from './cues.ts';
 import {
   ADHERENCE,
@@ -233,6 +234,18 @@ describe('Ganhar tempo', () => {
     ]);
     runToLap(h, 4);
     expect(spokenBy(h, 'cornerCorrection').map((d) => d.utterance)).toEqual([T4_CORRECTION]);
+  });
+
+  it('stops at the cause when the action would only restate it', () => {
+    expect(correctionUtterance('T3', cause('lateThrottle'))).toEqual([
+      cornerSegment(3),
+      CAUSE_WORDS.lateThrottle,
+    ]);
+    expect(correctionUtterance('T1', cause('brakeEarly'))).toEqual([
+      cornerSegment(1),
+      CAUSE_WORDS.brakeEarly,
+    ]);
+    expect(correctionUtterance('T4', cause('heldBrake'))).toEqual(T4_CORRECTION);
   });
 
   it('one action at a time: one correction per lap, not repeated on the next lap', () => {
