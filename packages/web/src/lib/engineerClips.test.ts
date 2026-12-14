@@ -1,22 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// Synthetic manifest: voice 2 (santa) lacks one phrase that voice 1 (alex) has, and one that nobody has.
+// Synthetic manifest: the English voice lacks one phrase the Portuguese default (rafael) has.
 vi.mock('./radio-manifest.json', () => ({
   default: {
     format: 1,
     sampleRate: 24000,
     sequenceGapMs: 60,
     voices: {
-      alex: {
-        file: 'alex-test.wav',
+      rafael: {
+        file: 'rafael-test.wav',
         clips: {
           'Pneus frios.': [0, 24000],
           Melhorou: [26400, 2400],
           'dois décimos.': [31200, 4800],
         },
       },
-      santa: {
-        file: 'santa-test.wav',
+      'en-michael': {
+        file: 'en-michael-test.wav',
         clips: { Melhorou: [0, 2400], 'dois décimos.': [4800, 4800] },
       },
     },
@@ -29,7 +29,7 @@ const { pickRadioPack, radioClipMs, radioPack, radioUtteranceMs, hasRadioUtteran
 
 describe('montagem determinística', () => {
   it('returns the exact played duration of a sequence: clips / rate + fixed gaps', () => {
-    const pack = radioPack('radio:santa')!;
+    const pack = radioPack('radio:en-michael')!;
     expect(radioClipMs(pack, 'Melhorou')).toBe(100);
     expect(radioUtteranceMs(pack, 'Melhorou')).toBe(100);
     expect(radioUtteranceMs(pack, ['Melhorou', 'dois décimos.'])).toBe(100 + 200 + 60);
@@ -44,21 +44,18 @@ describe('montagem determinística', () => {
 });
 
 describe('fallback de pacote', () => {
-  it('uses the default pack only when it has the phrase', () => {
+  it('plays only the chosen voice: one voice per language, nothing to fall back to', () => {
     const all = () => true;
-    expect(pickRadioPack('radio:santa', 'Melhorou', all)?.voiceId).toBe('radio:santa');
-    expect(pickRadioPack('radio:santa', 'Pneus frios.', all)?.voiceId).toBe('radio:alex');
-    expect(pickRadioPack('radio:santa', ['Pneus frios.', 'Melhorou'], all)?.voiceId).toBe(
-      'radio:alex',
-    );
-    expect(pickRadioPack('radio:santa', 'Sem clipe.', all)).toBeNull();
+    expect(pickRadioPack('radio:en-michael', 'Melhorou', all)?.voiceId).toBe('radio:en-michael');
+    expect(pickRadioPack('radio:en-michael', 'Pneus frios.', all)).toBeNull();
+    expect(pickRadioPack('radio:en-michael', ['Pneus frios.', 'Melhorou'], all)).toBeNull();
+    expect(pickRadioPack('radio:rafael', 'Sem clipe.', all)).toBeNull();
   });
 
-  it('skips a failed pack and reports unavailable audio when no pack can play', () => {
-    const santaFailed = (pack: { voiceId: string }) => pack.voiceId !== 'radio:santa';
-    expect(pickRadioPack('radio:santa', 'Melhorou', santaFailed)?.voiceId).toBe('radio:alex');
-    expect(pickRadioPack('radio:santa', 'Melhorou', () => false)).toBeNull();
+  it('reports unavailable audio when the pack failed, and sends removed IDs to the default', () => {
+    expect(pickRadioPack('radio:rafael', 'Melhorou', () => false)).toBeNull();
     // Unknown/removed IDs never reach device synthesis: they resolve to the default pack.
-    expect(pickRadioPack('radio:dora', 'Melhorou', () => true)?.voiceId).toBe('radio:alex');
+    expect(pickRadioPack('radio:santa', 'Melhorou', () => true)?.voiceId).toBe('radio:rafael');
+    expect(pickRadioPack('radio:dora', 'Pneus frios.', () => true)?.voiceId).toBe('radio:rafael');
   });
 });

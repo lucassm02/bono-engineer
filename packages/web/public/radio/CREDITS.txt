@@ -4,48 +4,12 @@ Clipes de rádio em português do Brasil, inglês e espanhol pré-gerados para o
 Regenerar: npm run radio:voices (packages/web/scripts/radio-voices).
 Pós-processamento: corte de silêncio, filtro passa-altas, normalização de volume.
 
-== Alex (radio:alex)
-Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
-https://huggingface.co/hexgrad/Kokoro-82M
-Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-Voz: pm_alex.
-
-== Santa (radio:santa)
-Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
-https://huggingface.co/hexgrad/Kokoro-82M
-Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-Voz: pm_santa.
-
-== Bruno (radio:bruno)
-Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
-https://huggingface.co/hexgrad/Kokoro-82M
-Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-Voz: mistura gerada pelo Bono dos estilos pm_alex (60%) e am_onyx (40%), modificação
-dos arquivos de voz Apache-2.0 do Kokoro, com fonemas em pt-BR.
-
 == Michael (radio:en-michael)
 Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
 https://huggingface.co/hexgrad/Kokoro-82M
 Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 Voice: am_michael.
-
-== Nick (radio:en-nick)
-Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
-https://huggingface.co/hexgrad/Kokoro-82M
-Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-Voice: am_santa.
-
-== Onyx (radio:en-onyx)
-Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
-https://huggingface.co/hexgrad/Kokoro-82M
-Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-Voice: am_onyx.
 
 == Álex (radio:es-alex)
 Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
@@ -54,19 +18,5 @@ Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 Voz: em_alex.
 
-== Santos (radio:es-santos)
-Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
-https://huggingface.co/hexgrad/Kokoro-82M
-Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-Voz: em_santa.
-
-== Bruno ES (radio:es-bruno)
-Modelo: Kokoro-82M v1.0, de hexgrad. Licença Apache-2.0.
-https://huggingface.co/hexgrad/Kokoro-82M
-Conversão ONNX: k2-fsa/sherpa-onnx, kokoro-multi-lang-v1_0 (Apache-2.0).
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
-Voz: mezcla de em_alex (55 %) y am_onyx (45 %), con fonemas en español.
-
-== Rafael (radio:rafael)
-Gravações Cartesia em português, com mixagem de rádio. Fontes e roteiro: assets/audio/rafael.
+== Bono (radio:rafael)
+Gravações Cartesia (voz Rafael) em português, com mixagem de rádio. Fontes e roteiro: assets/audio/rafael.

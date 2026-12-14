@@ -247,8 +247,8 @@ function writeCredits(
   for (const { voice, source } of sources)
     lines.push(`== ${voice.name} (${voice.id})`, ...source.credits, '');
   lines.push(
-    '== Rafael (radio:rafael)',
-    'Gravações Cartesia em português, com mixagem de rádio. Fontes e roteiro: assets/audio/rafael.',
+    '== Bono (radio:rafael)',
+    'Gravações Cartesia (voz Rafael) em português, com mixagem de rádio. Fontes e roteiro: assets/audio/rafael.',
     '',
   );
   writeFileSync(join(OUT_DIR, 'CREDITS.txt'), lines.join('\n'));

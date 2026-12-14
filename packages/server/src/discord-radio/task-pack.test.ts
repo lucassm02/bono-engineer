@@ -35,8 +35,8 @@ const MANIFEST: TaskVoiceManifest = {
   dictionaryVersion: 1,
   sampleRate: RATE,
   voices: {
-    alex: {
-      file: 'tasks-alex-0123456789.wav',
+    'en-michael': {
+      file: 'tasks-en-michael-0123456789.wav',
       bytes: PACK.length,
       sha256: createHash('sha256').update(PACK).digest('hex'),
       clips: CLIPS,
@@ -46,12 +46,12 @@ const MANIFEST: TaskVoiceManifest = {
 
 const status = (over: Partial<ApiTaskVoice>): ApiTaskVoice => ({
   enabled: true,
-  voice: 'alex',
+  voice: 'en-michael',
   status: 'ready',
   progress: 1,
   bytes: PACK.length,
   error: null,
-  file: 'tasks-alex-0123456789.wav',
+  file: 'tasks-en-michael-0123456789.wav',
   ...over,
 });
 
@@ -73,7 +73,7 @@ function fakeBono(voice: ApiTaskVoice, file: Buffer = PACK) {
 }
 
 const options = (fetcher: typeof fetch, extra = {}) => ({
-  voice: 'alex',
+  voice: 'en-michael',
   baseUrl: 'http://127.0.0.1:8770',
   manifest: MANIFEST,
   fetch: fetcher,
@@ -82,7 +82,7 @@ const options = (fetcher: typeof fetch, extra = {}) => ({
 
 describe('task voice of the Discord radio', () => {
   it('speaks a task sentence once the task pack is loaded', async () => {
-    const audio = radioAudio('alex', 1);
+    const audio = radioAudio('en-michael', 1);
     const sentence = ['loc.after.13', 'act.gear.up'];
     expect(audio.durationMs(sentence)).toBeNull();
     expect(audio.stream(sentence)).toBeNull();
@@ -108,7 +108,7 @@ describe('task voice of the Discord radio', () => {
   });
 
   it('keeps playing the bundled clips with a task pack loaded', async () => {
-    const audio = radioAudio('alex', 1);
+    const audio = radioAudio('en-michael', 1);
     audio.setTaskPack(PACK, CLIPS, RATE);
     expect(audio.stream('inexistente')).toBeNull();
     // a sentence that only the task pack has is not mixed with clips of the other pack
@@ -116,7 +116,7 @@ describe('task voice of the Discord radio', () => {
   });
 
   it('refuses a task pack in the wrong audio format', () => {
-    const audio = radioAudio('alex', 1);
+    const audio = radioAudio('en-michael', 1);
     const bad = wav(10);
     bad.writeUInt32LE(44_100, 24);
     expect(() => audio.setTaskPack(bad, CLIPS, RATE)).toThrow();
@@ -127,8 +127,8 @@ describe('task voice of the Discord radio', () => {
     const bono = fakeBono(status({}));
     await fetchTaskPack(options(bono.fetcher, { token: 'secret' }));
     expect(bono.calls).toEqual([
-      'GET /api/tasks/voice?voice=alex',
-      'GET /api/tasks/voice/file/tasks-alex-0123456789.wav',
+      'GET /api/tasks/voice?voice=en-michael',
+      'GET /api/tasks/voice/file/tasks-en-michael-0123456789.wav',
     ]);
     expect(bono.headers.every((h) => h['x-gt7-token'] === 'secret')).toBe(true);
   });
@@ -137,7 +137,7 @@ describe('task voice of the Discord radio', () => {
     const bono = fakeBono(status({ enabled: false, status: 'idle', progress: null, file: null }));
     const result = await fetchTaskPack(options(bono.fetcher));
     expect(result).toMatchObject({ state: 'waiting' });
-    expect(bono.calls).toEqual(['GET /api/tasks/voice?voice=alex']);
+    expect(bono.calls).toEqual(['GET /api/tasks/voice?voice=en-michael']);
   });
 
   it('starts the download when it is allowed but nobody asked yet', async () => {
@@ -145,7 +145,7 @@ describe('task voice of the Discord radio', () => {
     const result = await fetchTaskPack(options(bono.fetcher));
     expect(result).toMatchObject({ state: 'waiting' });
     expect(bono.calls).toEqual([
-      'GET /api/tasks/voice?voice=alex',
+      'GET /api/tasks/voice?voice=en-michael',
       'POST /api/tasks/voice/download',
     ]);
   });
@@ -159,7 +159,7 @@ describe('task voice of the Discord radio', () => {
 
   it('gives up on a voice without a task pack and survives a Bono that is down', async () => {
     const bono = fakeBono(status({}));
-    expect(await fetchTaskPack(options(bono.fetcher, { voice: 'en-nick' }))).toEqual({
+    expect(await fetchTaskPack(options(bono.fetcher, { voice: 'es-alex' }))).toEqual({
       state: 'unavailable',
     });
     expect(bono.calls).toEqual([]);

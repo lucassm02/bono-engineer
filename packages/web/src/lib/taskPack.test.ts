@@ -28,11 +28,11 @@ describe('the task packs', () => {
     const composed = composeTask(example.request);
     if (!composed.ok) throw new Error('example does not compose');
     const keys = composed.composition.keys;
-    const voice = 'radio:alex';
+    const voice = 'radio:en-michael';
     expect(taskPack(voice)).toBeNull();
     expect(pickRadioPack(voice, keys)).toBeNull();
 
-    const file = TASK_VOICE_MANIFEST.voices.alex!.file;
+    const file = TASK_VOICE_MANIFEST.voices['en-michael']!.file;
     const pack = setTaskPack(voice, file);
     expect(pack?.url).toBe(`/api/tasks/voice/file/${file}`);
     expect(pickRadioPack(voice, keys)).toBe(pack);

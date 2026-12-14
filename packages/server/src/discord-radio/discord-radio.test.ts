@@ -42,7 +42,7 @@ describe('rádio do Discord', () => {
     expect(() => calibratedDelay('1600')).toThrow();
   });
 
-  it.each(['alex', 'en-michael', 'es-alex'])(
+  it.each(['rafael', 'en-michael', 'es-alex'])(
     'matches the clip duration to the PCM sent to Discord for %s',
     async (pack) => {
       const radio = radioAudio(pack, 0.5);
@@ -181,7 +181,7 @@ describe('arquivo de configuração salvo', () => {
       delay: '280',
       enabled: true,
       brakePercent: false,
-      voice: 'alex',
+      voice: 'rafael',
       encryptedToken: 'abc',
     });
     expect(migrated).not.toHaveProperty('driverId');

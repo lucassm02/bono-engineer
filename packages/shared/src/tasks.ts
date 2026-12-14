@@ -140,7 +140,7 @@ export interface ApiTaskPatch {
 export interface ApiTaskVoice {
   /** The driver allowed the download (opt-in, global). */
   enabled: boolean;
-  /** The voice pack name (`alex`, `en-nick`...). */
+  /** The voice pack name (`en-michael`, `es-alex`...). */
   voice: string;
   /** `unavailable`: this app version has no pack for the voice. */
   status: 'idle' | 'downloading' | 'ready' | 'failed' | 'unavailable';

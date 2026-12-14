@@ -17,8 +17,8 @@ export interface RadioVoice {
    * generator and the license credits use it.
    */
   name: string;
-  /** Position in the picker, 1 to 3: the user knows the voice as 'Voz 1', 'Voice 2'... */
-  slot: 1 | 2 | 3 | 4;
+  /** Position in the picker: one voice per language, so always 'Voz 1' / 'Voice 1'. */
+  slot: 1;
   description: string;
 }
 
@@ -29,37 +29,18 @@ export function voiceLabel(voice: Pick<RadioVoice, 'language' | 'slot'>): string
   return `${VOICE_WORD[voice.language]} ${voice.slot}`;
 }
 
+/**
+ * One voice per language. Portuguese is the recorded engineer, Bono (pack `rafael`: the source
+ * recordings are named after the Cartesia voice). English and Spanish are plain Kokoro voices,
+ * with no style mix and no pitch or speed change.
+ */
 export const RADIO_VOICES: readonly RadioVoice[] = [
-  {
-    id: 'radio:alex',
-    pack: 'alex',
-    language: 'pt-BR',
-    name: 'Alex',
-    slot: 1,
-    description: 'timbre médio, direto',
-  },
-  {
-    id: 'radio:santa',
-    pack: 'santa',
-    language: 'pt-BR',
-    name: 'Santa',
-    slot: 2,
-    description: 'mais claro e enérgico',
-  },
-  {
-    id: 'radio:bruno',
-    pack: 'bruno',
-    language: 'pt-BR',
-    name: 'Bruno',
-    slot: 3,
-    description: 'grave e calmo',
-  },
   {
     id: 'radio:rafael',
     pack: 'rafael',
     language: 'pt-BR',
-    name: 'Rafael',
-    slot: 4,
+    name: 'Bono',
+    slot: 1,
     description: 'rádio de pista, com bip e chiado',
   },
   {
@@ -71,44 +52,12 @@ export const RADIO_VOICES: readonly RadioVoice[] = [
     description: 'direct, mid-range',
   },
   {
-    id: 'radio:en-nick',
-    pack: 'en-nick',
-    language: 'en',
-    name: 'Nick',
-    slot: 2,
-    description: 'clear and energetic',
-  },
-  {
-    id: 'radio:en-onyx',
-    pack: 'en-onyx',
-    language: 'en',
-    name: 'Onyx',
-    slot: 3,
-    description: 'deep and calm',
-  },
-  {
     id: 'radio:es-alex',
     pack: 'es-alex',
     language: 'es',
     name: 'Álex',
     slot: 1,
     description: 'tono medio y directo',
-  },
-  {
-    id: 'radio:es-santos',
-    pack: 'es-santos',
-    language: 'es',
-    name: 'Santos',
-    slot: 2,
-    description: 'claro y enérgico',
-  },
-  {
-    id: 'radio:es-bruno',
-    pack: 'es-bruno',
-    language: 'es',
-    name: 'Bruno ES',
-    slot: 3,
-    description: 'grave y tranquilo',
   },
 ];
 
@@ -118,7 +67,7 @@ export function voiceLabelOf(id: string): string | null {
   return voice ? voiceLabel(voice) : null;
 }
 
-export const DEFAULT_RADIO_VOICE = 'radio:alex';
+export const DEFAULT_RADIO_VOICE = 'radio:rafael';
 
 export function defaultRadioVoice(language: Language): RadioVoice {
   return RADIO_VOICES.find((voice) => voice.language === language)!;

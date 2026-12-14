@@ -15,6 +15,6 @@ export interface TaskVoiceManifest {
   /** The dictionary version the packs were generated from. */
   dictionaryVersion: number;
   sampleRate: number;
-  /** By voice pack (`alex`, `en-nick`...). */
+  /** By voice pack (`en-michael`, `es-alex`...). */
   voices: Record<string, TaskVoiceFile>;
 }

@@ -25,7 +25,7 @@ export const FAQ_EN = [
   },
   {
     q: 'Does the app speak English?',
-    a: 'Yes. The interface and the radio come in Brazilian Portuguese, English and Spanish, with three offline neural voices per language. Pick the language in Settings.',
+    a: 'Yes. The interface and the radio come in Brazilian Portuguese, English and Spanish, with one offline voice per language. Pick the language in Settings.',
   },
   {
     q: 'How do I back up my history?',

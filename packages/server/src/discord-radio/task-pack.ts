@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { type ApiTaskVoice, TASK_VOICE_MANIFEST, type TaskVoiceManifest } from '@gt7/shared';
 
 export interface TaskPackOptions {
-  /** Voice pack name (`alex`, `en-nick`...). */
+  /** Voice pack name (`en-michael`, `es-alex`...). */
   voice: string;
   /** `http://127.0.0.1:<port>` of the Bono server. */
   baseUrl: string;

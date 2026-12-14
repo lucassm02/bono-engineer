@@ -73,7 +73,7 @@ export function render(ctx) {
   <h3>Meu token fica seguro?</h3>
   <p>O Bono guarda o token com a criptografia do Windows e nunca o mostra de novo: a tela exibe só “Token salvo” e os quatro últimos caracteres. Para remover, use <strong>Apagar configuração</strong>.</p>
   <h3>Posso usar o rádio sem o Discord?</h3>
-  <p>Pode. O mesmo rádio toca no PC e no tablet, com três vozes por idioma que funcionam sem internet. O Discord só leva a voz para o headset do PS5.</p>
+  <p>Pode. O mesmo rádio toca no PC e no tablet, com uma voz por idioma que funciona sem internet. O Discord só leva a voz para o headset do PS5.</p>
   <h3>Quero que o bot entre só quando eu entrar.</h3>
   <p>Em <strong>Ajuste fino</strong>, use <strong>Só seguir este usuário</strong> e informe o ID da sua conta. Vem vazio por padrão.</p>
   <p>Próximo passo: <a href="${ctx.rel('guide')}">entenda o que o engenheiro quer dizer na pista</a>.</p>

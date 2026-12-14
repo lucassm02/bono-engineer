@@ -32,7 +32,7 @@ export const FAQ = [
   },
   {
     q: 'O engenheiro fala português?',
-    a: 'Fala. A interface e o rádio têm português do Brasil, inglês e espanhol, com três vozes por idioma. As vozes funcionam sem internet.',
+    a: 'Fala. A interface e o rádio têm português do Brasil, inglês e espanhol, com uma voz por idioma. A voz funciona sem internet.',
   },
   {
     q: 'Como eu faço backup do meu histórico?',

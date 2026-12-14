@@ -32,30 +32,24 @@ const WEB = join(import.meta.dirname, '..', '..');
 const voices = manifest.voices as Record<string, { file: string; clips: Record<string, number[]> }>;
 
 describe('catálogo de vozes neurais', () => {
-  it('offers four Portuguese voices and three per other language and keeps radio:alex (Voz 1) as the Portuguese default', () => {
-    expect(DEFAULT_RADIO_VOICE).toBe('radio:alex');
-    expect(radioVoice(DEFAULT_RADIO_VOICE)?.slot).toBe(1);
+  it('offers one voice per language, with the recorded Bono as the Portuguese default', () => {
+    expect(DEFAULT_RADIO_VOICE).toBe('radio:rafael');
+    expect(radioVoice(DEFAULT_RADIO_VOICE)).toMatchObject({ name: 'Bono', language: 'pt-BR' });
     for (const language of ['pt-BR', 'en', 'es'] as const) {
-      expect(RADIO_VOICES.filter((v) => v.language === language)).toHaveLength(
-        language === 'pt-BR' ? 4 : 3,
-      );
+      expect(RADIO_VOICES.filter((v) => v.language === language)).toHaveLength(1);
       expect(defaultRadioVoice(language).language).toBe(language);
     }
-    expect(new Set(RADIO_VOICES.map((v) => v.name)).size).toBe(RADIO_VOICES.length);
-    expect(RADIO_VOICES.every((v) => v.id.startsWith('radio:'))).toBe(true);
+    expect(RADIO_VOICES.map((v) => v.id)).toEqual([
+      'radio:rafael',
+      'radio:en-michael',
+      'radio:es-alex',
+    ]);
     expect(RADIO_VOICES.some((v) => /dora/i.test(v.id))).toBe(false);
   });
 
   it('names the voices by number, following the language, with no proper name', () => {
-    const labels = (language: string) =>
-      RADIO_VOICES.filter((v) => v.language === language).map(voiceLabel);
-    expect(labels('pt-BR')).toEqual(['Voz 1', 'Voz 2', 'Voz 3', 'Voz 4']);
-    expect(labels('en')).toEqual(['Voice 1', 'Voice 2', 'Voice 3']);
-    expect(labels('es')).toEqual(['Voz 1', 'Voz 2', 'Voz 3']);
-    expect(voiceLabelOf('radio:alex')).toBe('Voz 1');
-    expect(voiceLabelOf('radio:santa')).toBe('Voz 2');
-    expect(voiceLabelOf('radio:bruno')).toBe('Voz 3');
-    expect(voiceLabelOf('radio:en-onyx')).toBe('Voice 3');
+    expect(RADIO_VOICES.map(voiceLabel)).toEqual(['Voz 1', 'Voice 1', 'Voz 1']);
+    expect(voiceLabelOf('radio:santa')).toBeNull();
     expect(voiceLabelOf('radio:dora')).toBeNull();
     for (const v of RADIO_VOICES) {
       expect(voiceLabel(v)).not.toMatch(new RegExp(v.name, 'i'));
@@ -158,7 +152,7 @@ describe('números em pt-BR', () => {
 
 describe('migração da voz salva', () => {
   it('keeps a voice of the new catalog', () => {
-    expect(migrateRadioVoice('radio:santa')).toBe('radio:santa');
+    expect(migrateRadioVoice('radio:en-michael')).toBe('radio:en-michael');
   });
 
   it('moves empty, Dora, device and unknown voices to the default neural voice, keeping the pace', () => {
@@ -172,22 +166,22 @@ describe('migração da voz salva', () => {
       'Google português do Brasil',
       'Microsoft Daniel - Portuguese (Brazil)',
       'radio:antiga',
+      'radio:alex',
+      'radio:santa',
+      'radio:bruno',
+      'radio:en-onyx',
+      'radio:es-bruno',
     ])
       expect(migrateRadioVoice(saved), String(saved)).toBe(DEFAULT_RADIO_VOICE);
   });
 });
 
 describe('fallback com o manifesto real', () => {
-  it('falls back to the default voice only when the chosen one cannot play', () => {
+  it('plays the chosen voice and reports unavailable audio when it cannot play', () => {
     const phrase = 'Freio em cem.';
-    expect(pickRadioPack('radio:santa', phrase, () => true)?.voiceId).toBe('radio:santa');
-    expect(pickRadioPack('radio:santa', phrase, (p) => p.voiceId !== 'radio:santa')?.voiceId).toBe(
-      DEFAULT_RADIO_VOICE,
-    );
-    expect(pickRadioPack('radio:santa', phrase, () => false)).toBeNull();
-    expect(pickRadioPack('radio:santa', 'Frase que não existe.', () => true)).toBeNull();
-    expect(
-      pickRadioPack('radio:es-bruno', phrase, (p) => p.voiceId !== 'radio:es-bruno')?.voiceId,
-    ).toBe('radio:es-alex');
+    expect(pickRadioPack('radio:en-michael', phrase, () => true)?.voiceId).toBe('radio:en-michael');
+    expect(pickRadioPack('radio:en-michael', phrase, () => false)).toBeNull();
+    expect(pickRadioPack('radio:es-alex', 'Frase que não existe.', () => true)).toBeNull();
+    expect(pickRadioPack('radio:santa', phrase, () => true)?.voiceId).toBe(DEFAULT_RADIO_VOICE);
   });
 });

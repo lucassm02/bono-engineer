@@ -15,11 +15,11 @@ afterEach(async () => {
 
 const AUDIO = Buffer.from('RIFF....WAVE'.repeat(5000));
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
-const FILE = `tasks-alex-${sha(AUDIO).slice(0, 10)}.wav`;
+const FILE = `tasks-en-michael-${sha(AUDIO).slice(0, 10)}.wav`;
 const MANIFEST: TaskVoiceManifest = {
   dictionaryVersion: 1,
   sampleRate: 24000,
-  voices: { alex: { file: FILE, bytes: AUDIO.length, sha256: sha(AUDIO), clips: {} } },
+  voices: { 'en-michael': { file: FILE, bytes: AUDIO.length, sha256: sha(AUDIO), clips: {} } },
 };
 
 /** A fake "GitHub Release": serves `body` for the file, honouring Range. */
@@ -75,13 +75,13 @@ describe('the downloaded voice of the tasks', () => {
     const { app, taskVoice } = server;
 
     const idle = (
-      await app.inject({ method: 'GET', url: '/api/tasks/voice?voice=alex' })
+      await app.inject({ method: 'GET', url: '/api/tasks/voice?voice=en-michael' })
     ).json<ApiTaskVoice>();
     expect(idle).toMatchObject({ enabled: false, status: 'idle', bytes: AUDIO.length });
     const refused = await app.inject({
       method: 'POST',
       url: '/api/tasks/voice/download',
-      payload: { voice: 'alex' },
+      payload: { voice: 'en-michael' },
     });
     expect(refused.statusCode).toBe(409);
 
@@ -90,17 +90,17 @@ describe('the downloaded voice of the tasks', () => {
         app.inject({
           method: 'PUT',
           url: '/api/tasks/voice',
-          payload: { enabled: true, voice: 'alex' },
+          payload: { enabled: true, voice: 'en-michael' },
         }),
       ),
     );
     for (const response of attempts) {
       expect(['downloading', 'ready']).toContain(response.json<ApiTaskVoice>().status);
     }
-    await taskVoice.settled('alex');
+    await taskVoice.settled('en-michael');
     expect(downloads).toBe(1);
     const ready = (
-      await app.inject({ method: 'GET', url: '/api/tasks/voice?voice=alex' })
+      await app.inject({ method: 'GET', url: '/api/tasks/voice?voice=en-michael' })
     ).json<ApiTaskVoice>();
     expect(ready).toMatchObject({ enabled: true, status: 'ready', file: FILE });
 
@@ -109,8 +109,12 @@ describe('the downloaded voice of the tasks', () => {
     expect(audio.headers['content-type']).toContain('audio/wav');
     expect(audio.rawPayload.equals(AUDIO)).toBe(true);
     expect(
-      (await app.inject({ method: 'GET', url: '/api/tasks/voice/file/tasks-alex-0000000000.wav' }))
-        .statusCode,
+      (
+        await app.inject({
+          method: 'GET',
+          url: '/api/tasks/voice/file/tasks-en-michael-0000000000.wav',
+        })
+      ).statusCode,
     ).toBe(404);
     expect(
       (await app.inject({ method: 'GET', url: '/api/tasks/voice/file/..%2Fsessions.db' }))
@@ -118,7 +122,7 @@ describe('the downloaded voice of the tasks', () => {
     ).toBe(404);
 
     const gone = (
-      await app.inject({ method: 'DELETE', url: '/api/tasks/voice?voice=alex' })
+      await app.inject({ method: 'DELETE', url: '/api/tasks/voice?voice=en-michael' })
     ).json<ApiTaskVoice>();
     expect(gone.status).toBe('idle');
   });
@@ -129,9 +133,9 @@ describe('the downloaded voice of the tasks', () => {
     const base = await releaseServer(() => corrupt);
     const { server } = await makeApp(base);
     server.taskVoice.setEnabled(true);
-    await server.taskVoice.ensure('alex');
-    await server.taskVoice.settled('alex');
-    const st = await server.taskVoice.status('alex');
+    await server.taskVoice.ensure('en-michael');
+    await server.taskVoice.settled('en-michael');
+    const st = await server.taskVoice.status('en-michael');
     expect(st.status).toBe('failed');
     expect(st.error).toContain('SHA-256');
     expect(await server.taskVoice.servable(FILE)).toBeNull();
@@ -147,10 +151,10 @@ describe('the downloaded voice of the tasks', () => {
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, `${FILE}.part`), AUDIO.subarray(0, half));
     server.taskVoice.setEnabled(true);
-    await server.taskVoice.ensure('alex');
-    await server.taskVoice.settled('alex');
+    await server.taskVoice.ensure('en-michael');
+    await server.taskVoice.settled('en-michael');
     expect(hits.ranges).toEqual([`bytes=${half}-`]);
-    expect((await server.taskVoice.status('alex')).status).toBe('ready');
+    expect((await server.taskVoice.status('en-michael')).status).toBe('ready');
   });
 
   it('reports a voice the app has no pack for, and fails cleanly when the release is missing', async () => {
@@ -159,13 +163,13 @@ describe('the downloaded voice of the tasks', () => {
     const { app } = server;
     expect(
       (
-        await app.inject({ method: 'GET', url: '/api/tasks/voice?voice=en-nick' })
+        await app.inject({ method: 'GET', url: '/api/tasks/voice?voice=es-alex' })
       ).json<ApiTaskVoice>().status,
     ).toBe('unavailable');
     server.taskVoice.setEnabled(true);
-    await server.taskVoice.ensure('alex');
-    await server.taskVoice.settled('alex');
-    const st = await server.taskVoice.status('alex');
+    await server.taskVoice.ensure('en-michael');
+    await server.taskVoice.settled('en-michael');
+    const st = await server.taskVoice.status('en-michael');
     expect(st.status).toBe('failed');
     expect(st.error).toContain('404');
     expect(

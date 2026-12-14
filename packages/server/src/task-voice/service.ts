@@ -77,7 +77,7 @@ export class TaskVoiceService {
     this.#store.setSetting(SETTING_ENABLED, on);
   }
 
-  /** The packs the manifest knows (voice pack names: `alex`, `en-nick`...). */
+  /** The packs the manifest knows (voice pack names: `en-michael`, `es-alex`...). */
   voices(): string[] {
     return Object.keys(this.#manifest.voices);
   }
