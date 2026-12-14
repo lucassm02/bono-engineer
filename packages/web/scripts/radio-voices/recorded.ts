@@ -9,6 +9,7 @@ import {
   RADIO_CATALOG,
   RADIO_CLOSE,
   RADIO_HELLO,
+  RACE_BEST_LAP_PREFIX,
   RADIO_OPEN,
   RADIO_SEQUENCE_GAP_MS,
 } from '../../../shared/src/radio/phrases.ts';
@@ -52,6 +53,33 @@ function pcm(wav: Buffer): Buffer {
   )
     throw new Error('Expected mono 24 kHz 16-bit PCM');
   return wav.subarray(44);
+}
+
+/** Lead-ins always followed by another clip: their recorded tail pause is cut to `TIGHT_TAIL_MS`. */
+const TIGHT_LEAD_INS = [RACE_BEST_LAP_PREFIX];
+const TIGHT_TAIL_MS = 40;
+const FADE_MS = 15;
+
+/** Cut the trailing pause of a 24 kHz clip to `keepMs` after the last voiced 10 ms window. */
+function trimTail(samples: Buffer, keepMs: number): Buffer {
+  const window = 240;
+  const levels: number[] = [];
+  for (let i = 0; i + window <= samples.length / 2; i += window) {
+    let sum = 0;
+    for (let j = i; j < i + window; j++) sum += (samples.readInt16LE(j * 2) / 32768) ** 2;
+    levels.push(Math.sqrt(sum / window));
+  }
+  const voiced = Math.max(...levels) / 8; // 18 dB below the peak: above the radio noise bed.
+  let last = levels.length - 1;
+  while (last > 0 && levels[last]! < voiced) last--;
+  const end = Math.min(samples.length / 2, (last + 1) * window + 24 * keepMs);
+  const out = Buffer.from(samples.subarray(0, end * 2));
+  const fade = 24 * FADE_MS;
+  for (let i = 0; i < fade && i < end; i++) {
+    const at = (end - 1 - i) * 2;
+    out.writeInt16LE(Math.round((out.readInt16LE(at) * i) / fade), at);
+  }
+  return out;
 }
 
 function sprite(prefix: string, parts: Map<string, Buffer>) {
@@ -114,7 +142,8 @@ export function recordedRadio() {
   for (const entry of fragments) {
     if (!radioKeys.has(entry.key) || parts.has(entry.key))
       throw new Error(`Unknown or duplicate radio fragment: ${entry.key}`);
-    parts.set(entry.key, pcm(read(join('radio-fragments', entry.file))));
+    const clip = pcm(read(join('radio-fragments', entry.file)));
+    parts.set(entry.key, TIGHT_LEAD_INS.includes(entry.key) ? trimTail(clip, TIGHT_TAIL_MS) : clip);
   }
   const taskFiles = new Map(catalog.map(({ key, file }) => [key, file]));
   const gap = Buffer.alloc(2 * 24 * RADIO_SEQUENCE_GAP_MS);
