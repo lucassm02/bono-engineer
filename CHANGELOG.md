@@ -7,6 +7,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+### Added
+
+- **End-of-race feedback.** After the flag, Bono says your finishing position, which sectors you gained time in, and which lap was your best of the race.
+
+### Changed
+
+- **One engineer voice per language.** Portuguese is now Bono, the recorded track radio with beep and static. English and Spanish each have one offline voice, played as recorded with no pitch or speed changes. If you had picked a voice that was removed, Bono switches to the voice for your language.
+- **Clearer corrections.** When the cause already says what to do, the radio stops there: "Na curva doze, você demorou pra acelerar." instead of adding "acelere mais cedo".
+- **Better call timing.** Race calls fit the driving windows better, and the lap number in the best-lap call follows the sentence without a long pause.
+
 ## [0.9.4] - 2026-12-09
 
 ### Added
@@ -332,7 +344,9 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Added replay reference capture, distance-aligned lap comparisons, synchronized telemetry charts, consistency and progress analysis, and data exports.
 - Added the driving guide, an Anthropic-powered AI debrief, and MCP tools for telemetry, laps, sessions, tracks, comparisons, and PNG charts.
 
-[Unreleased]: https://github.com/lucassm02/bono-engineer/compare/v0.9.3...main
+[Unreleased]: https://github.com/lucassm02/bono-engineer/compare/v1.0.0...main
+[1.0.0]: https://github.com/lucassm02/bono-engineer/releases/tag/v1.0.0
+[0.9.4]: https://github.com/lucassm02/bono-engineer/releases/tag/v0.9.4
 [0.9.3]: https://github.com/lucassm02/bono-engineer/releases/tag/v0.9.3
 [0.9.2]: https://github.com/lucassm02/bono-engineer/releases/tag/v0.9.2
 [0.9.1]: https://github.com/lucassm02/bono-engineer/releases/tag/v0.9.1
