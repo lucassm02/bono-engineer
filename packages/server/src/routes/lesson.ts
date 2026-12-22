@@ -34,7 +34,10 @@ export function lessonRoutes(app: FastifyInstance, ctx: RouteContext): void {
     if (!EXERCISES.includes(exercise)) throw badRequest('Exercício desconhecido.');
     const equipment = b.equipment ?? 'wheel';
     if (equipment !== 'wheel' && equipment !== 'pad') throw badRequest('Equipamento inválido.');
-    const start: LessonStart = { exercise, equipment };
+    const voice = b.voice ?? 'all';
+    if (voice !== 'all' && voice !== 'less' && voice !== 'end')
+      throw badRequest('Opção de fala inválida.');
+    const start: LessonStart = { exercise, equipment, voice };
     if (b.cornerId !== undefined) start.cornerId = reqString(b, 'cornerId', 'cornerId', 20);
     const target = optNumber(b, 'target', 'target', { min: 30, max: 100 });
     if (target != null) start.target = target;

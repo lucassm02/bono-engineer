@@ -17,6 +17,7 @@ import {
 } from './coaching.ts';
 import { drillRule } from './drill.ts';
 import { goalRule } from './goal.ts';
+import { lessonRule } from './lesson.ts';
 import { plannedPitRule } from './planned-pit.ts';
 import { raceEncouragementRule } from './race-encouragement.ts';
 import { raceFeedbackRule, raceFinalLapRule } from './race-feedback.ts';
@@ -57,6 +58,7 @@ export const RADIO_RULES: readonly AnyRadioRule[] = [
   lapResultRule,
   goalRule,
   drillRule,
+  lessonRule,
   taskRule,
   raceFeedbackRule,
   raceFinalLapRule,

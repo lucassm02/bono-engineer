@@ -103,6 +103,8 @@ export class RadioEngine {
   #raceAttempt: number | undefined;
   /** A corner drill is running (env.drill): only the drill rules and car alerts speak. */
   #drilling = false;
+  /** A lesson is running (env.lesson): only the lesson rule and car alerts speak. */
+  #lessoning = false;
   #log: RadioDecision[] = [];
   #seq = 0;
   #states = new Map<string, unknown>();
@@ -144,7 +146,8 @@ export class RadioEngine {
    * An active drill in Treino uses the learning profile for its corner.
    */
   get #cfg(): RadioEngineConfig {
-    if (this.#drilling) return { ...this.#config, mode: 'training', trainingProfile: 'learnTrack' };
+    if (this.#drilling || this.#lessoning)
+      return { ...this.#config, mode: 'training', trainingProfile: 'learnTrack' };
     return this.#mode === this.#config.mode ? this.#config : { ...this.#config, mode: this.#mode };
   }
 
@@ -237,6 +240,9 @@ export class RadioEngine {
 
     // 1. Validate the inputs.
     this.#mode = effectiveRadioMode(this.#config, !!frame.race);
+    // A lesson (spec 22) is asked for by the driver, so it talks in any mode but a race.
+    this.#lessoning = env.lesson === true && this.#mode !== 'race';
+    if (this.#lessoning) this.#mode = 'training';
     this.#drilling = env.drill === true && this.#mode === 'training';
     const race = this.#mode === 'race' ? frame.race : undefined;
     const finished = race?.state === 'finished';
@@ -374,6 +380,7 @@ export class RadioEngine {
     const starting = race?.startedAt !== undefined && raceStartInProgress(frame);
     this.#rules.forEach((rule, index) => {
       if (this.#drilling && !rule.drill && !rule.carAlert) return;
+      if (this.#lessoning && !rule.lesson && !rule.carAlert) return;
       if (!ruleRuns(rule, config)) return;
       if (finished && !rule.afterRace) return;
       const missing = rule.requires?.find((channel) => !channels.has(channel));
@@ -621,7 +628,10 @@ export class RadioEngine {
   #block(item: Evaluated, frame: LiveFrame, phase: RadioPhase, t: number): string | null {
     const { rule, candidate, priority } = item;
     const config = this.#cfg;
-    const phaseReason = phaseBlock(candidate, priority, config, phase, rule.id);
+    // A lesson also runs on tracks without lap timing, where the phase is unknown.
+    const phaseReason = rule.lesson
+      ? null
+      : phaseBlock(candidate, priority, config, phase, rule.id);
     if (phaseReason) return phaseReason;
     if (candidate.cornerId && !candidate.panelOnly) {
       const calls = this.#cornerCalls.get(this.#cornerPass(frame, candidate)) ?? 0;

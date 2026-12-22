@@ -15,12 +15,14 @@ import {
   type LessonEquipment,
   type LessonExercise,
   type LessonPhase,
+  type LessonVoice,
   type LessonVoidReason,
   type LiveLesson,
   lessonLevel,
   lessonScore,
   lessonTolerance,
   nextStepTarget,
+  RELEASE_LIMITS,
   releaseGrade,
 } from '@gt7/shared';
 import { CornerDrillTracker, type DrillCornerInput } from './corner-drill.ts';
@@ -61,6 +63,7 @@ export interface LessonCorner extends DrillCornerInput {
 
 interface LessonBase {
   equipment: LessonEquipment;
+  voice?: LessonVoice;
   startedAt: number;
   reps?: number;
   random?: () => number;
@@ -122,6 +125,7 @@ export class LessonRunner {
     return {
       exercise: this.exercise,
       cornerId: this.#opts.exercise === 'brakeStep' ? null : this.#opts.corner.id,
+      voice: this.#opts.voice ?? 'all',
       phase: this.#phase,
       target: this.#target,
       level,
@@ -215,7 +219,12 @@ export class LessonRunner {
       lengthM: this.#opts.lengthM,
     });
     if (!facts) return this.#record(null, null, 'noBraking');
-    return this.#record(application.peak, releaseGrade(facts, this.level), null);
+    const grade = releaseGrade(facts, this.level);
+    const reapply =
+      grade === 'abrupt' &&
+      facts.reapply > RELEASE_LIMITS.maxReapply &&
+      facts.maxDrop <= RELEASE_LIMITS.maxDrop[this.level];
+    return this.#record(application.peak, grade, null, reapply);
   }
 
   #judge(pedal: number): LessonAttempt {
@@ -228,6 +237,7 @@ export class LessonRunner {
     pedal: number | null,
     verdict: LessonAttempt['verdict'],
     voidReason: LessonVoidReason | null,
+    reapply = false,
   ): LessonAttempt {
     const attempt: LessonAttempt = {
       n: this.attempts.length + 1,
@@ -235,6 +245,7 @@ export class LessonRunner {
       measured: pedal === null ? null : Math.round(pedal * 100),
       verdict,
       voidReason,
+      ...(reapply ? { reapply } : {}),
     };
     this.attempts.push(attempt);
     // the next step gets a new target; a void one is asked again

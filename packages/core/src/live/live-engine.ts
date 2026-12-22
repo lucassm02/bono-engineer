@@ -1142,6 +1142,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     if (this.#race.state === 'racing') return { refused: 'race' };
     const base = {
       equipment: start.equipment ?? 'wheel',
+      voice: start.voice ?? 'all',
       startedAt: this.#lastReceivedAt ?? Date.now(),
       ...(start.reps ? { reps: start.reps } : {}),
     } as const;

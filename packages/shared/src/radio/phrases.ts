@@ -116,7 +116,7 @@ export const ACTION_WORDS = {
 export const BRAKE_MARKS = [50, 100, 150, 200, 250, 300] as const;
 
 const BRAKE_PERCENTAGES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const;
-const brakePercentSegment = (percent: number) => `${ptNumber(percent)} por cento de freio`;
+export const brakePercentSegment = (percent: number) => `${ptNumber(percent)} por cento de freio`;
 const brakeDistanceSegment = (meters: number) => `em ${ptNumber(meters)} metros.`;
 
 export const detailedBrakeUtterance = (percent: number, meters: number): RadioUtterance => [

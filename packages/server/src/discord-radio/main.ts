@@ -332,6 +332,7 @@ export function startDiscordRadio(
         audio: 'ready',
         sampleAgeMs: Math.max(0, lastFrameAt - msg.frame.t),
         outputLatencyMs: config.delayMs,
+        ...(msg.frame.lesson ? { lesson: true } : {}),
         ...(drill && effectiveRadioMode(engine.config, !!msg.frame.race) === 'training'
           ? { drill: true, focusCornerIds: [drill.cornerId], assistCornerIds: [drill.cornerId] }
           : {}),

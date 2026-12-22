@@ -56,9 +56,10 @@ const NO_SIGNAL_REASONS = new Set(['amostra velha', 'sem sinal', 'página oculta
 
 type Display = ReturnType<typeof engineerDisplay>;
 
-export function LiveEngineer() {
+/** `headless`: the radio runs without the card, for pages that have their own (Aulas). */
+export function LiveEngineer({ headless = false }: { headless?: boolean }) {
   const enabled = useEngineer((s) => s.enabled);
-  return enabled ? <EngineerHud /> : null;
+  return enabled ? <EngineerHud headless={headless} /> : null;
 }
 
 export function EngineerHudButton() {
@@ -82,7 +83,7 @@ export function EngineerHudButton() {
   );
 }
 
-function EngineerHud() {
+function EngineerHud({ headless }: { headless: boolean }) {
   const [view, setView] = useState<EngineerStatusView>(WAITING_VIEW);
   const [display, setDisplay] = useState<Display>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -169,6 +170,7 @@ function EngineerHud() {
       focusCornerIds,
       assistCornerIds: cornerCalls || drilling ? focusCornerIds : null,
       ...(drilling ? { drill: true } : {}),
+      ...(f.lesson ? { lesson: true } : {}),
     };
     const out = radioEngine.step(f, env);
     if (out.stop) stopEngineerVoice();
@@ -293,7 +295,7 @@ function EngineerHud() {
   }, [open]);
 
   // Hide only the overlay. This component still receives frames and plays the radio.
-  if (!visible) return null;
+  if (!visible || headless) return null;
 
   const mode = RADIO_MODE_LABELS[radioMode];
   const audioStatus = silent

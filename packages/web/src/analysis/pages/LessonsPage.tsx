@@ -9,19 +9,28 @@ import {
   type LessonEquipment,
   type LessonExercise,
   type LessonStart,
+  type LessonVoice,
   type LiveLesson,
   type MapCorner,
 } from '@gt7/shared';
 import { useCallback, useEffect, useState } from 'react';
+import { LiveEngineer } from '../../components/LiveEngineer.tsx';
 import { t as uiText } from '../../lib/i18n.ts';
 import { loadString, saveString } from '../../lib/storage.ts';
 import { live } from '../../live/liveStore.ts';
+import { setEngineerEnabled, useEngineer } from '../../state/engineer.ts';
 import { cornerLabel } from '../../views/MapView.tsx';
 import { ApiError, api } from '../api.ts';
 import { PageHead } from '../components/ui.tsx';
 
 const POLL_MS = 500;
 const EQUIPMENT_KEY = 'bono.lesson.equipment';
+const VOICE_KEY = 'bono.lesson.voice';
+
+const storedVoice = (): LessonVoice => {
+  const value = loadString(VOICE_KEY);
+  return value === 'less' || value === 'end' ? value : 'all';
+};
 
 const EXERCISES: { id: LessonExercise; corner: boolean; title: string; text: string }[] = [
   {
@@ -171,6 +180,8 @@ export function LessonsPage() {
   const [equipment, setEquipment] = useState<LessonEquipment>(() =>
     loadString(EQUIPMENT_KEY) === 'pad' ? 'pad' : 'wheel',
   );
+  const [voice, setVoice] = useState<LessonVoice>(storedVoice);
+  const radioOn = useEngineer((s) => s.enabled);
   const [trackId, setTrackId] = useState<string | null>(null);
   const [corners, setCorners] = useState<MapCorner[]>([]);
   const [cornerId, setCornerId] = useState('');
@@ -225,7 +236,12 @@ export function LessonsPage() {
   };
 
   const start = (exercise: LessonExercise, corner: boolean) => {
-    const body: LessonStart = { exercise, equipment, ...(corner ? { cornerId } : {}) };
+    const body: LessonStart = {
+      exercise,
+      equipment,
+      voice,
+      ...(corner ? { cornerId } : {}),
+    };
     void run(async () => (await api.startLesson(body)).lesson);
   };
   // stopping returns the finished lesson; the screen goes back to the list
@@ -241,6 +257,20 @@ export function LessonsPage() {
         title={uiText('Aulas')}
         sub={uiText('Treinos curtos de freio: o alvo, a sua medida e o que ajustar.')}
       />
+      <LiveEngineer headless />
+      {!radioOn && (
+        <div className="les-radio">
+          <p className="ui-help">{uiText('Ligue o engenheiro para o Bono narrar a aula.')}</p>
+          <button
+            type="button"
+            className="ui-btn"
+            data-variant="secondary"
+            onClick={() => setEngineerEnabled(true)}
+          >
+            {uiText('Ligar o engenheiro')}
+          </button>
+        </div>
+      )}
       {error && (
         <p className="ui-error" role="alert">
           {error}
@@ -264,6 +294,22 @@ export function LessonsPage() {
               >
                 <option value="wheel">{uiText('Volante com pedais')}</option>
                 <option value="pad">{uiText('Controle')}</option>
+              </select>
+            </label>
+            <label className="ui-field">
+              <span className="ui-label">{uiText('Quanto o Bono fala')}</span>
+              <select
+                className="ui-select"
+                value={voice}
+                onChange={(e) => {
+                  const next = e.target.value as LessonVoice;
+                  setVoice(next);
+                  saveString(VOICE_KEY, next);
+                }}
+              >
+                <option value="all">{uiText('Tudo')}</option>
+                <option value="less">{uiText('Menos: só o que muda ou errar')}</option>
+                <option value="end">{uiText('Só no fim')}</option>
               </select>
             </label>
             <label className="ui-field">

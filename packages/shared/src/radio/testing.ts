@@ -94,6 +94,8 @@ export class RadioSim {
   tasks: LiveTask[] = [];
   /** Corner drill carried by the frames (spec 18). */
   drill: LiveDrill | null = null;
+  /** Training lesson carried by the frames (spec 22). */
+  lesson: LiveFrame['lesson'];
   /** Engineer status when there are no marks. */
   engineerStatus: Exclude<LiveEngineerFrame['status'], 'ready'> = 'noCues';
   dtMs = 50;
@@ -276,6 +278,7 @@ export class RadioSim {
       engineer,
       ...(this.passes.length ? { cornerPasses: this.passes.slice(-2) } : {}),
       ...(this.drill ? { drill: this.drill } : {}),
+      ...(this.lesson ? { lesson: this.lesson } : {}),
       ...(this.tasks.length ? { tasks: this.tasks } : {}),
       ...(this.tyreWear ? { tyreWear: this.tyreWear } : {}),
       ...(this.plannedStops ? { plannedStops: this.plannedStops } : {}),

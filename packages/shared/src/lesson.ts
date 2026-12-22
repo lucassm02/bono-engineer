@@ -5,6 +5,8 @@
 
 export type LessonExercise = 'brakeStep' | 'brakePeak' | 'brakeRelease';
 export type LessonEquipment = 'wheel' | 'pad';
+/** How much the engineer says: every attempt, only what changed or missed, or only the end. */
+export type LessonVoice = 'all' | 'less' | 'end';
 export type LessonLevel = 1 | 2 | 3;
 
 /** `near-*` missed the target but inside the second band; `low`/`high` are outside it. */
@@ -20,6 +22,8 @@ export interface LessonAttempt {
   measured: number | null;
   verdict: BrakeVerdict | ReleaseGrade | null;
   voidReason: LessonVoidReason | null;
+  /** The release was graded abrupt because the driver pressed again. */
+  reapply?: boolean;
 }
 
 export interface Tolerance {
@@ -176,6 +180,7 @@ export interface LiveLesson {
   exercise: LessonExercise;
   /** Null on the straight. */
   cornerId: string | null;
+  voice?: LessonVoice;
   phase: LessonPhase;
   /** Target pedal %, null for the release exercise or before a step is armed. */
   target: number | null;
@@ -193,6 +198,7 @@ export interface LessonStart {
   /** Required for the corner exercises. */
   cornerId?: string;
   equipment?: LessonEquipment;
+  voice?: LessonVoice;
   /** Desired peak %, still kept close to the usual one. */
   target?: number;
   reps?: number;
