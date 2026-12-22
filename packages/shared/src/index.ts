@@ -6,6 +6,7 @@
  * radio/ (radio engineer decision engine).
  */
 
+export * from './academy.ts';
 export * from './analysis.ts';
 export * from './api.ts';
 export * from './brand.ts';

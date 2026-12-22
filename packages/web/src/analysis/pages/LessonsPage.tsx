@@ -1,9 +1,16 @@
 /**
- * Training lessons (spec 22): pick a braking exercise, start it and follow the attempts. The page
+ * Training lessons (specs 22 and 24): the learning trail, one module at a time, and the lesson in
+ * progress with its attempts. The page
  * polls /api/lesson, so it also works on a second device next to the wheel.
  */
 
 import {
+  ACADEMY,
+  type AcademyExercise,
+  type AcademyModule,
+  type AcademyState,
+  exerciseState,
+  findTrackLayout,
   isHit,
   type LessonAttempt,
   type LessonEquipment,
@@ -13,13 +20,19 @@ import {
   type LessonVoice,
   type LiveLesson,
   lessonLevel,
+  lessonPassed,
   lessonScore,
   lessonTolerance,
   type MapCorner,
+  moduleState,
+  nextModule,
+  PASS_ATTEMPTS,
+  PASS_HITS,
 } from '@gt7/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { LiveEngineer } from '../../components/LiveEngineer.tsx';
 import { getLanguage, t as uiText } from '../../lib/i18n.ts';
+import { type Route, routes } from '../../lib/route.ts';
 import { loadString, saveString } from '../../lib/storage.ts';
 import { live } from '../../live/liveStore.ts';
 import { setEngineerEnabled, useEngineer } from '../../state/engineer.ts';
@@ -30,6 +43,8 @@ import { PageHead } from '../components/ui.tsx';
 const POLL_MS = 500;
 const EQUIPMENT_KEY = 'bono.lesson.equipment';
 const VOICE_KEY = 'bono.lesson.voice';
+
+const needsCorner = (id: LessonExercise) => EXERCISES.some((e) => e.id === id && e.corner);
 
 const storedVoice = (): LessonVoice => {
   const value = loadString(VOICE_KEY);
@@ -161,7 +176,111 @@ function Charts({
   );
 }
 
-type Stored = LessonRecord & { trackName: string | null };
+type Stored = LessonRecord & { trackName: string | null; venue: string | null };
+
+const STATE_TEXT: Record<AcademyState, () => string> = {
+  new: () => uiText('Novo'),
+  training: () => uiText('Treinando'),
+  mastered: () => uiText('Dominado'),
+};
+
+function Trail({ lessons, carCode }: { lessons: Stored[]; carCode: number | null }) {
+  const next = nextModule(lessons, carCode);
+  return (
+    <ol className="les-trail">
+      {ACADEMY.map((m) => {
+        const ready = m.exercises.length > 0;
+        const state = moduleState(m, lessons, carCode);
+        return (
+          <li key={m.n} className="ui-card les-card">
+            <div className="les-head">
+              <h2 className="ui-card-title">
+                <span className="num">{m.n}.</span> {uiText(m.title)}
+              </h2>
+              <span className="ui-badge">{ready ? STATE_TEXT[state]() : uiText('Em breve')}</span>
+            </div>
+            <p className="ui-help">{uiText(m.idea)}</p>
+            {ready && (
+              <a
+                className="ui-btn"
+                data-variant={m === next ? 'primary' : 'secondary'}
+                href={routes.lessons({ m: String(m.n) })}
+              >
+                {m === next ? uiText('Continue daqui') : uiText('Abrir')}
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** One exercise of a module: its tracks, and the start button once the right one is open. */
+function ExerciseCard({
+  exercise,
+  state,
+  venue,
+  disabled,
+  onStart,
+}: {
+  exercise: AcademyExercise;
+  state: AcademyState;
+  venue: string | null;
+  disabled: boolean;
+  onStart: () => void;
+}) {
+  const info = EXERCISES.find((e) => e.id === exercise.id)!;
+  const rightTrack = venue === exercise.train || venue === exercise.proof;
+  return (
+    <section className="ui-card les-card">
+      <div className="les-head">
+        <h2 className="ui-card-title">{info.title}</h2>
+        <span className="ui-badge">{STATE_TEXT[state]()}</span>
+      </div>
+      <p className="ui-help">{info.text}</p>
+      {exercise.pick && <p className="ui-help">{uiText(exercise.pick)}</p>}
+      <dl className="les-tracks">
+        <dt className="ui-stat-label">{uiText('Treino')}</dt>
+        <dd>{exercise.train}</dd>
+        <dt className="ui-stat-label">{uiText('Prova')}</dt>
+        <dd>{exercise.proof}</dd>
+      </dl>
+      {!rightTrack && <p>{uiText('Abra {0} em contrarrelógio.', exercise.train)}</p>}
+      <button
+        type="button"
+        className="ui-btn"
+        data-variant={rightTrack ? 'primary' : 'secondary'}
+        disabled={disabled}
+        onClick={onStart}
+      >
+        {rightTrack ? uiText('Começar') : uiText('Treinar na pista aberta')}
+      </button>
+    </section>
+  );
+}
+
+function ModuleHead({ module }: { module: AcademyModule }) {
+  return (
+    <section className="ui-card les-why">
+      <a href={routes.lessons()}>{uiText('Voltar à trilha')}</a>
+      <h2 className="ui-card-title">
+        <span className="num">{module.n}.</span> {uiText(module.title)}
+      </h2>
+      {module.why.map((line) => (
+        <p key={line}>{uiText(line)}</p>
+      ))}
+      <p className="ui-help">
+        {uiText(
+          'Para dominar: {0} de {1} na margem mais estreita, na pista de prova e em outra, em dias diferentes, com o mesmo carro.',
+          PASS_HITS,
+          PASS_ATTEMPTS,
+        )}
+      </p>
+      <a href={routes.guide({ q: module.guide })}>{uiText('Ler no Guia de pilotagem')}</a>
+    </section>
+  );
+}
 
 function History({ lessons }: { lessons: Stored[] }) {
   if (lessons.length === 0) return null;
@@ -266,7 +385,20 @@ function Lesson({
         </ol>
       )}
 
-      {lesson.phase === 'done' && <Charts attempts={lesson.attempts} equipment={equipment} />}
+      {lesson.phase === 'done' && (
+        <>
+          <p>
+            {lessonPassed({ equipment, attempts: lesson.attempts })
+              ? uiText('Passou no critério. Repita em outra pista, em outro dia.')
+              : uiText(
+                  'Ainda não passou: o critério é {0} de {1} na margem mais estreita.',
+                  PASS_HITS,
+                  PASS_ATTEMPTS,
+                )}
+          </p>
+          <Charts attempts={lesson.attempts} equipment={equipment} />
+        </>
+      )}
 
       <button type="button" className="ui-btn" data-variant="secondary" onClick={onStop}>
         {lesson.phase === 'done' ? uiText('Fechar') : uiText('Encerrar aula')}
@@ -275,7 +407,10 @@ function Lesson({
   );
 }
 
-export function LessonsPage() {
+export function LessonsPage({ route }: { route: Route }) {
+  const module = ACADEMY.find((m) => String(m.n) === route.query.m && m.exercises.length > 0);
+  const [venue, setVenue] = useState<string | null>(null);
+  const [carCode, setCarCode] = useState<number | null>(null);
   const [lesson, setLesson] = useState<LiveLesson | null>(null);
   const [equipment, setEquipment] = useState<LessonEquipment>(() =>
     loadString(EQUIPMENT_KEY) === 'pad' ? 'pad' : 'wheel',
@@ -291,7 +426,13 @@ export function LessonsPage() {
   const idle = lesson === null;
 
   const poll = useCallback(async () => {
-    setTrackId(live.frame?.track?.id ?? null);
+    const track = live.frame?.track;
+    setTrackId(track?.id ?? null);
+    const layout = track?.name
+      ? findTrackLayout(track.name, null, track.lengthM ?? undefined)
+      : undefined;
+    setVenue(layout?.venue ?? null);
+    setCarCode(live.frame?.car.carCode || null);
     try {
       setLesson((await api.lesson()).lesson);
     } catch {
@@ -366,7 +507,7 @@ export function LessonsPage() {
     <>
       <PageHead
         title={uiText('Aulas')}
-        sub={uiText('Treinos curtos de freio: o alvo, a sua medida e o que ajustar.')}
+        sub={uiText('Uma trilha prática: cada módulo se treina na pista e a telemetria confere.')}
       />
       <LiveEngineer headless />
       {!radioOn && (
@@ -391,73 +532,79 @@ export function LessonsPage() {
         <Lesson lesson={lesson} equipment={equipment} onStop={stop} />
       ) : (
         <div className="les-list">
-          <section className="ui-card les-setup">
-            <label className="ui-field">
-              <span className="ui-label">{uiText('Equipamento')}</span>
-              <select
-                className="ui-select"
-                value={equipment}
-                onChange={(e) => {
-                  const next = e.target.value as LessonEquipment;
-                  setEquipment(next);
-                  saveString(EQUIPMENT_KEY, next);
-                }}
-              >
-                <option value="wheel">{uiText('Volante com pedais')}</option>
-                <option value="pad">{uiText('Controle')}</option>
-              </select>
-            </label>
-            <label className="ui-field">
-              <span className="ui-label">{uiText('Quanto o Bono fala')}</span>
-              <select
-                className="ui-select"
-                value={voice}
-                onChange={(e) => {
-                  const next = e.target.value as LessonVoice;
-                  setVoice(next);
-                  saveString(VOICE_KEY, next);
-                }}
-              >
-                <option value="all">{uiText('Tudo')}</option>
-                <option value="less">{uiText('Menos: só o que muda ou errar')}</option>
-                <option value="end">{uiText('Só no fim')}</option>
-              </select>
-            </label>
-            <label className="ui-field">
-              <span className="ui-label">{uiText('Curva')}</span>
-              <select
-                className="ui-select"
-                value={cornerId}
-                disabled={corners.length === 0}
-                onChange={(e) => setCornerId(e.target.value)}
-              >
-                {corners.length === 0 && (
-                  <option value="">{uiText('Dirija numa pista reconhecida')}</option>
+          {module ? (
+            <>
+              <ModuleHead module={module} />
+              <section className="ui-card les-setup">
+                <label className="ui-field">
+                  <span className="ui-label">{uiText('Equipamento')}</span>
+                  <select
+                    className="ui-select"
+                    value={equipment}
+                    onChange={(e) => {
+                      const next = e.target.value as LessonEquipment;
+                      setEquipment(next);
+                      saveString(EQUIPMENT_KEY, next);
+                    }}
+                  >
+                    <option value="wheel">{uiText('Volante com pedais')}</option>
+                    <option value="pad">{uiText('Controle')}</option>
+                  </select>
+                </label>
+                <label className="ui-field">
+                  <span className="ui-label">{uiText('Quanto o Bono fala')}</span>
+                  <select
+                    className="ui-select"
+                    value={voice}
+                    onChange={(e) => {
+                      const next = e.target.value as LessonVoice;
+                      setVoice(next);
+                      saveString(VOICE_KEY, next);
+                    }}
+                  >
+                    <option value="all">{uiText('Tudo')}</option>
+                    <option value="less">{uiText('Menos: só o que muda ou errar')}</option>
+                    <option value="end">{uiText('Só no fim')}</option>
+                  </select>
+                </label>
+                {module.exercises.some((e) => needsCorner(e.id)) && (
+                  <label className="ui-field">
+                    <span className="ui-label">{uiText('Curva')}</span>
+                    <select
+                      className="ui-select"
+                      value={cornerId}
+                      disabled={corners.length === 0}
+                      onChange={(e) => setCornerId(e.target.value)}
+                    >
+                      {corners.length === 0 && (
+                        <option value="">{uiText('Dirija numa pista reconhecida')}</option>
+                      )}
+                      {corners.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {cornerLabel(c.id, c.name)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 )}
-                {corners.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {cornerLabel(c.id, c.name)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </section>
-          {EXERCISES.map((e) => (
-            <section key={e.id} className="ui-card les-card">
-              <h2 className="ui-card-title">{e.title}</h2>
-              <p className="ui-help">{e.text}</p>
-              <button
-                type="button"
-                className="ui-btn"
-                data-variant="primary"
-                disabled={busy || (e.corner && !cornerId)}
-                onClick={() => start(e.id, e.corner)}
-              >
-                {uiText('Começar')}
-              </button>
-            </section>
-          ))}
-          <History lessons={history} />
+              </section>
+              {module.exercises.map((e) => (
+                <ExerciseCard
+                  key={e.id}
+                  exercise={e}
+                  state={exerciseState(e, history, carCode)}
+                  venue={venue}
+                  disabled={busy || (needsCorner(e.id) && !cornerId)}
+                  onStart={() => start(e.id, needsCorner(e.id))}
+                />
+              ))}
+            </>
+          ) : (
+            <>
+              <Trail lessons={history} carCode={carCode} />
+              <History lessons={history.slice(0, 30)} />
+            </>
+          )}
         </div>
       )}
     </>

@@ -168,7 +168,10 @@ function qs(q: Record<string, string | number | boolean | null | undefined>): st
 // ---------------------------------------------------------------------------------------------
 
 export const api = {
-  lessons: () => get<(LessonRecord & { trackName: string | null })[]>('/api/lessons'),
+  lessons: () =>
+    get<(LessonRecord & { trackName: string | null; venue: string | null })[]>(
+      '/api/lessons?limit=300',
+    ),
   lesson: () => get<{ lesson: LiveLesson | null }>('/api/lesson'),
   startLesson: (start: LessonStart) =>
     request<{ lesson: LiveLesson }>('POST', '/api/lesson', start),

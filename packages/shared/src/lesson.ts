@@ -24,6 +24,8 @@ export interface LessonAttempt {
   voidReason: LessonVoidReason | null;
   /** The release was graded abrupt because the driver pressed again. */
   reapply?: boolean;
+  /** A hit at the narrowest tolerance, which is what the learning trail counts (spec 24). */
+  strict?: boolean;
   /** The braking itself: pedal % evenly spaced over `durationS`. Left out of the live frames. */
   curve?: number[];
   durationS?: number;

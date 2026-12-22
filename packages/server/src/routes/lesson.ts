@@ -3,12 +3,13 @@
  * end it. GET /api/lessons lists the stored ones, newest first.
  */
 
-import type {
-  LessonExercise,
-  LessonRecord,
-  LessonRefusal,
-  LessonStart,
-  LiveLesson,
+import {
+  findTrackLayout,
+  type LessonExercise,
+  type LessonRecord,
+  type LessonRefusal,
+  type LessonStart,
+  type LiveLesson,
 } from '@gt7/shared';
 import type { FastifyInstance } from 'fastify';
 import {
@@ -32,28 +33,33 @@ const REFUSALS: Record<LessonRefusal, string> = {
   noBraking: 'Essa curva não tem uma freada que dê para treinar.',
 };
 
+type StoredLesson = LessonRecord & { trackName: string | null; venue: string | null };
+
 export function lessonRoutes(app: FastifyInstance, ctx: RouteContext): void {
   const { runtime } = ctx;
   const store = runtime.store;
 
-  app.get('/lessons', async (req): Promise<(LessonRecord & { trackName: string | null })[]> => {
+  app.get('/lessons', async (req): Promise<StoredLesson[]> => {
     const q = req.query as Obj;
     const exercise = queryString(q, 'exercise') as LessonExercise | undefined;
     if (exercise && !EXERCISES.includes(exercise)) throw badRequest('Exercício desconhecido.');
     const trackId = queryString(q, 'track');
     const cornerId = queryString(q, 'corner');
     const car = Number(queryString(q, 'car'));
+    const limit = Math.min(500, Math.max(1, Number(queryString(q, 'limit')) || 50));
     return store
       .listLessons({
         ...(exercise ? { exercise } : {}),
         ...(trackId ? { trackId } : {}),
         ...(cornerId ? { cornerId } : {}),
         ...(Number.isInteger(car) && car > 0 ? { carCode: car } : {}),
+        limit,
       })
-      .map((lesson) => ({
-        ...lesson,
-        trackName: lesson.trackId ? (store.getTrack(lesson.trackId)?.name ?? null) : null,
-      }));
+      .map((lesson) => {
+        const track = lesson.trackId ? store.getTrack(lesson.trackId) : null;
+        const layout = track && findTrackLayout(track.name, track.layout, track.lengthM);
+        return { ...lesson, trackName: track?.name ?? null, venue: layout?.venue ?? null };
+      });
   });
 
   app.get(

@@ -19,7 +19,7 @@
  *   #/help?t=<topic>&q=               help center (topics, search)
  *   #/help/<article-id>               one help article
  *   #/dailies                         Daily Races of the week
- *   #/lessons                         training lessons (spec 22)
+ *   #/lessons?m=                      learning trail and lessons (specs 22 and 24)
  *
  * Links written before the routes were renamed to English (`#/inicio`, `#/analise/pista/…?tab=sessoes`…)
  * still open: `canonicalHash` rewrites them.
@@ -340,7 +340,7 @@ export const routes = {
   capture: (q: { daily?: number | string } = {}) => href('/capture', { daily: q.daily }),
   /** Daily Races of the week (DG EDGE). */
   dailies: () => href('/dailies'),
-  lessons: () => href('/lessons'),
+  lessons: (q: { m?: string } = {}) => href('/lessons', q),
   guide: (q: { q?: string; class?: string; topic?: string } = {}) =>
     href('/guide', { q: q.q, class: q.class, topic: q.topic }),
   /** Help center: `help()` home, `help('discord')` a topic, `help(undefined, 'no-signal')` one article. */

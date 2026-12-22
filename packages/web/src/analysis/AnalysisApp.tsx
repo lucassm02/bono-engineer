@@ -262,7 +262,7 @@ function page(route: Route): ReactNode {
     case 'dailies':
       return <DailiesPage />;
     case 'lessons':
-      return <LessonsPage />;
+      return <LessonsPage route={route} />;
     default:
       return <NotFound />;
   }

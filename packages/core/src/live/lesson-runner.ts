@@ -236,24 +236,28 @@ export class LessonRunner {
     });
     if (!facts) return this.#record(null, null, 'noBraking');
     const grade = releaseGrade(facts, this.level);
+    const strict = releaseGrade(facts, 3) === 'good';
     const reapply =
       grade === 'abrupt' &&
       facts.reapply > RELEASE_LIMITS.maxReapply &&
       facts.maxDrop <= RELEASE_LIMITS.maxDrop[this.level];
-    return this.#record(application.peak, grade, null, reapply);
+    return this.#record(application.peak, grade, null, { strict, reapply });
   }
 
   #judge(pedal: number): LessonAttempt {
     const measured = Math.round(pedal * 100);
     const tolerance = lessonTolerance(this.#opts.equipment, this.level);
-    return this.#record(measured / 100, brakeVerdict(this.#target!, measured, tolerance), null);
+    const narrowest = lessonTolerance(this.#opts.equipment, 3);
+    return this.#record(measured / 100, brakeVerdict(this.#target!, measured, tolerance), null, {
+      strict: brakeVerdict(this.#target!, measured, narrowest) === 'hit',
+    });
   }
 
   #record(
     pedal: number | null,
     verdict: LessonAttempt['verdict'],
     voidReason: LessonVoidReason | null,
-    reapply = false,
+    extra: { strict?: boolean; reapply?: boolean } = {},
   ): LessonAttempt {
     const attempt: LessonAttempt = {
       n: this.attempts.length + 1,
@@ -261,7 +265,8 @@ export class LessonRunner {
       measured: pedal === null ? null : Math.round(pedal * 100),
       verdict,
       voidReason,
-      ...(reapply ? { reapply } : {}),
+      ...(extra.strict === undefined ? {} : { strict: extra.strict }),
+      ...(extra.reapply ? { reapply: true } : {}),
       ...(this.#last ?? {}),
     };
     this.#last = null;
