@@ -47,6 +47,7 @@ import {
   type Id,
   type IngestorState,
   type IngestorStats,
+  isCounted,
   isDriving,
   type KnownTrackMatch,
   type Lap,
@@ -1175,6 +1176,16 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
       if (start.exercise === 'brakeRelease') {
         if (usual !== null && usual < 30) return { refused: 'noBraking' };
         runner = new LessonRunner({ ...base, ...where, exercise: 'brakeRelease' });
+      } else if (start.exercise === 'brakeSpot' || start.exercise === 'brakeStraight') {
+        if (usual !== null && usual < 30) return { refused: 'noBraking' };
+        if (start.exercise === 'brakeStraight' && p.steeringAngle === undefined) {
+          return { refused: 'noSteering' };
+        }
+        runner = new LessonRunner({ ...base, ...where, exercise: start.exercise });
+      } else if (start.exercise === 'brakeQuick') {
+        if (usual === null) return { refused: 'noReference' };
+        if (usual < 30) return { refused: 'noBraking' };
+        runner = new LessonRunner({ ...base, ...where, exercise: 'brakeQuick', usual });
       } else {
         if (usual === null) return { refused: 'noReference' };
         const target = peakTarget(start.target ?? usual, usual);
@@ -1209,7 +1220,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
   /** Stores the lesson once it has something to show (again on every later call). */
   #saveLesson(): void {
     const lesson = this.#lesson;
-    if (!lesson?.runner.attempts.some((a) => !a.voidReason)) return;
+    if (!lesson?.runner.attempts.some(isCounted)) return;
     const { runner, record } = lesson;
     const frame = runner.frame();
     this.#ctx.saveLesson?.({

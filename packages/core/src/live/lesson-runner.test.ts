@@ -115,3 +115,46 @@ describe('LessonRunner in a corner', () => {
     expect(driver(runner)(450, pass(end))[0]?.verdict).toBe(grade);
   });
 });
+
+describe('LessonRunner drills of the learning trail', () => {
+  const corner = { id: 'T1', name: null, entryM: 500, apexM: 560, exitM: 620 };
+  const where = { equipment: 'wheel', startedAt: 0, corner, lengthM: 3000 } as const;
+  /** 1 m per tick; the pedal climbs over `ramp` ticks from `from` m to 470 m. */
+  const pass =
+    (from: number, ramp = 6, turnAt = 490) =>
+    (i: number) => {
+      const distanceM = 200 + i;
+      const brake =
+        distanceM < from || distanceM >= 470 ? 0 : 0.8 * Math.min(1, (distanceM - from + 1) / ramp);
+      return { distanceM, brake, steering: distanceM >= turnAt ? 1 : 0, speedKmh: 120 };
+    };
+  /** Drives laps, leaving the corner behind between them. */
+  const laps = (runner: LessonRunner, ...passes: ReturnType<typeof pass>[]) => {
+    const feed = driver(runner);
+    return passes.flatMap((p) => [...feed(450, p), ...feed(200, { distanceM: 1500 })]);
+  };
+
+  it('marks the first braking point and measures the next ones against it', () => {
+    const runner = new LessonRunner({ ...where, exercise: 'brakeSpot', reps: 2 });
+    const [mark, same, late] = laps(runner, pass(420), pass(422), pass(440));
+    expect(mark).toMatchObject({ verdict: 'mark' });
+    expect(same).toMatchObject({ verdict: 'hit', value: 2, strict: true });
+    expect(late).toMatchObject({ verdict: 'later', value: 20, strict: false });
+    // the mark does not count towards the end
+    expect(runner.phase).toBe('done');
+  });
+
+  it('times the way up to the peak', () => {
+    const runner = new LessonRunner({ ...where, exercise: 'brakeQuick', usual: 80 });
+    const [quick, slow] = laps(runner, pass(400, 6), pass(400, 45));
+    expect(quick).toMatchObject({ verdict: 'hit', strict: true });
+    expect(slow).toMatchObject({ verdict: 'slow', strict: false });
+  });
+
+  it('looks at the wheel when the pedal peaks', () => {
+    const runner = new LessonRunner({ ...where, exercise: 'brakeStraight' });
+    const [straight, turned] = laps(runner, pass(420), pass(420, 6, 410));
+    expect(straight).toMatchObject({ verdict: 'hit', value: 0 });
+    expect(turned).toMatchObject({ verdict: 'turning', value: 1 });
+  });
+});

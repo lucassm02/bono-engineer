@@ -3,7 +3,13 @@
  * Pure: no clock, no randomness of its own. Pedal values are percentages (0..100).
  */
 
-export type LessonExercise = 'brakeStep' | 'brakePeak' | 'brakeRelease';
+export type LessonExercise =
+  | 'brakeStep'
+  | 'brakePeak'
+  | 'brakeRelease'
+  | 'brakeSpot'
+  | 'brakeQuick'
+  | 'brakeStraight';
 export type LessonEquipment = 'wheel' | 'pad';
 /** How much the engineer says: every attempt, only what changed or missed, or only the end. */
 export type LessonVoice = 'all' | 'less' | 'end';
@@ -12,6 +18,11 @@ export type LessonLevel = 1 | 2 | 3;
 /** `near-*` missed the target but inside the second band; `low`/`high` are outside it. */
 export type BrakeVerdict = 'hit' | 'near-low' | 'near-high' | 'low' | 'high';
 export type ReleaseGrade = 'good' | 'early' | 'long' | 'abrupt';
+/**
+ * Verdicts of the other braking drills (spec 24). `mark` is the pass that sets the point to repeat:
+ * it is shown but never counted.
+ */
+export type TechniqueVerdict = 'mark' | 'earlier' | 'later' | 'slow' | 'turning';
 export type LessonVoidReason = 'packets' | 'interrupted' | 'short' | 'noBraking';
 
 export interface LessonAttempt {
@@ -20,7 +31,12 @@ export interface LessonAttempt {
   target: number | null;
   /** Measured pedal %, null when the attempt is void. */
   measured: number | null;
-  verdict: BrakeVerdict | ReleaseGrade | null;
+  verdict: BrakeVerdict | ReleaseGrade | TechniqueVerdict | null;
+  /**
+   * What the drill measures besides the pedal: metres after (+) or before the mark, seconds up to
+   * the peak, or the wheel at the peak as a fraction of the most turned in the pass.
+   */
+  value?: number;
   voidReason: LessonVoidReason | null;
   /** The release was graded abrupt because the driver pressed again. */
   reapply?: boolean;
@@ -108,6 +124,35 @@ export function releaseGrade(f: ReleaseFacts, level: LessonLevel): ReleaseGrade 
 
 export const isHit = (a: LessonAttempt): boolean => a.verdict === 'hit' || a.verdict === 'good';
 
+/** Whether the attempt counts for the score, the level and the end of the lesson. */
+export const isCounted = (a: LessonAttempt): boolean => !a.voidReason && a.verdict !== 'mark';
+
+/** Accepted on each level, the last being what the learning trail asks for. */
+export const DRILL_LIMITS = {
+  /** Metres either side of the mark (a 10 m spread, then 5 m). */
+  brakeSpot: { 1: 5, 2: 4, 3: 2.5 },
+  /** Seconds from the first touch to 95% of the peak. */
+  brakeQuick: { 1: 0.4, 2: 0.35, 3: 0.3 },
+  /** Wheel at the peak, as a fraction of the most turned in the pass. */
+  brakeStraight: { 1: 0.2, 2: 0.15, 3: 0.1 },
+} as const;
+
+/** A quick peak this many points under the usual one is not the braking of that corner. */
+const QUICK_LOW_POINTS = 15;
+
+export function spotVerdict(offsetM: number, level: LessonLevel) {
+  if (Math.abs(offsetM) <= DRILL_LIMITS.brakeSpot[level]) return 'hit';
+  return offsetM < 0 ? 'earlier' : 'later';
+}
+
+export function quickVerdict(seconds: number, peak: number, usual: number, level: LessonLevel) {
+  if (peak < usual - QUICK_LOW_POINTS) return 'low';
+  return seconds <= DRILL_LIMITS.brakeQuick[level] ? 'hit' : 'slow';
+}
+
+export const straightVerdict = (wheel: number, level: LessonLevel) =>
+  wheel <= DRILL_LIMITS.brakeStraight[level] ? 'hit' : 'turning';
+
 const STREAK = 3;
 
 /** Three hits in a row tighten the level, three misses loosen it. Void attempts do not count. */
@@ -116,7 +161,7 @@ export function lessonLevel(attempts: readonly LessonAttempt[], start: LessonLev
   let hits = 0;
   let misses = 0;
   for (const a of attempts) {
-    if (a.voidReason) continue;
+    if (!isCounted(a)) continue;
     hits = isHit(a) ? hits + 1 : 0;
     misses = isHit(a) ? 0 : misses + 1;
     if (hits === STREAK) {
@@ -149,7 +194,7 @@ const deviationOf = (a: LessonAttempt): number | null =>
 const mean = (v: readonly number[]) => v.reduce((s, x) => s + x, 0) / v.length;
 
 export function lessonScore(attempts: readonly LessonAttempt[]): LessonScore {
-  const counted = attempts.filter((a) => !a.voidReason);
+  const counted = attempts.filter(isCounted);
   const withTarget = counted.filter((a) => deviationOf(a) !== null);
   const deviations = withTarget.map((a) => deviationOf(a) as number);
   const errors = deviations.map(Math.abs);
@@ -229,5 +274,11 @@ export interface LessonStart {
   reps?: number;
 }
 
-export type LessonRefusal = 'notDriving' | 'race' | 'noCorner' | 'noReference' | 'noBraking';
+export type LessonRefusal =
+  | 'notDriving'
+  | 'race'
+  | 'noCorner'
+  | 'noReference'
+  | 'noBraking'
+  | 'noSteering';
 export type LessonStartResult = { lesson: LiveLesson } | { refused: LessonRefusal };

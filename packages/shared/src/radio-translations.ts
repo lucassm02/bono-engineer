@@ -342,6 +342,16 @@ const lessons: Record<keyof typeof LESSON_LINES, Translation> = {
   endGood: ['Lesson over. Nicely done.', 'Fin de la clase. Bien hecho.'],
   endBetter: ['Lesson over. You improved.', 'Fin de la clase. Ya mejoraste.'],
   endRepeat: ['Lesson over. Worth repeating.', 'Fin de la clase. Vale repetirla.'],
+  mark: ["That's your mark.", 'Esa es tu marca.'],
+  spotLate: ['You braked past your mark.', 'Frenaste después de la marca.'],
+  quickSlow: [
+    'Slow to the peak. Hit it in one go.',
+    'Tardaste en llegar al pico. Pisa de una vez.',
+  ],
+  turning: [
+    'You braked with the wheel turned. Brake with the car straight.',
+    'Frenaste con el volante girado. Frena con el coche recto.',
+  ],
 };
 for (const key of Object.keys(LESSON_LINES) as (keyof typeof LESSON_LINES)[]) {
   translations[LESSON_LINES[key]] = lessons[key];

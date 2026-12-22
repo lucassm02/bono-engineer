@@ -59,11 +59,14 @@ describe('academy', () => {
   });
 
   it('continues on the first ready module not yet mastered', () => {
-    expect(nextModule([])?.n).toBe(2);
+    expect(nextModule([])?.n).toBe(1);
     const done = braking.exercises.flatMap((e) =>
       [lesson(e.train, 1), lesson(e.proof, 2)].map((l) => ({ ...l, exercise: e.id })),
     );
     expect(moduleState(braking, done)).toBe('mastered');
-    expect(nextModule(done)?.n).toBe(3);
+    const marked = ACADEMY[0]!.exercises.flatMap((e) =>
+      [lesson(e.train, 1), lesson(e.proof, 2)].map((l) => ({ ...l, exercise: e.id })),
+    );
+    expect(nextModule([...marked, ...done])?.n).toBe(3);
   });
 });

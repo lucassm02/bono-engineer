@@ -23,7 +23,14 @@ import {
 } from '../http.ts';
 import type { RouteContext } from './context.ts';
 
-const EXERCISES: readonly LessonExercise[] = ['brakeStep', 'brakePeak', 'brakeRelease'];
+const EXERCISES: readonly LessonExercise[] = [
+  'brakeStep',
+  'brakePeak',
+  'brakeRelease',
+  'brakeSpot',
+  'brakeQuick',
+  'brakeStraight',
+];
 
 const REFUSALS: Record<LessonRefusal, string> = {
   notDriving: 'Para começar a aula, esteja dirigindo na pista.',
@@ -31,6 +38,7 @@ const REFUSALS: Record<LessonRefusal, string> = {
   noCorner: 'Para este exercício a pista precisa estar identificada e ter curvas detectadas.',
   noReference: 'Para este exercício é preciso uma volta de referência sua nesta pista.',
   noBraking: 'Essa curva não tem uma freada que dê para treinar.',
+  noSteering: 'Este exercício precisa do ângulo do volante, que o jogo não está enviando.',
 };
 
 type StoredLesson = LessonRecord & { trackName: string | null; venue: string | null };

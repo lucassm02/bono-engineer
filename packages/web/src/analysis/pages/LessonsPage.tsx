@@ -9,12 +9,15 @@ import {
   type AcademyExercise,
   type AcademyModule,
   type AcademyState,
+  DRILL_LIMITS,
   exerciseState,
   findTrackLayout,
+  isCounted,
   isHit,
   type LessonAttempt,
   type LessonEquipment,
   type LessonExercise,
+  type LessonLevel,
   type LessonRecord,
   type LessonStart,
   type LessonVoice,
@@ -82,6 +85,36 @@ const EXERCISES: { id: LessonExercise; corner: boolean; title: string; text: str
       return uiText('Trail braking: solte aos poucos enquanto vira.');
     },
   },
+  {
+    id: 'brakeSpot',
+    corner: true,
+    get title() {
+      return uiText('Mesmo ponto');
+    },
+    get text() {
+      return uiText('A primeira passagem marca o ponto; repita nas cinco seguintes.');
+    },
+  },
+  {
+    id: 'brakeQuick',
+    corner: true,
+    get title() {
+      return uiText('Pico rápido');
+    },
+    get text() {
+      return uiText('Chegue ao pico de freio logo que encostar no pedal.');
+    },
+  },
+  {
+    id: 'brakeStraight',
+    corner: true,
+    get title() {
+      return uiText('Frear reto');
+    },
+    get text() {
+      return uiText('Faça o pico de freio antes de virar o volante.');
+    },
+  },
 ];
 
 function verdictText(a: LessonAttempt): string {
@@ -107,12 +140,38 @@ function verdictText(a: LessonAttempt): string {
       return uiText('Ficou no freio até tarde');
     case 'abrupt':
       return uiText('Soltou de uma vez');
+    case 'mark':
+      return uiText('Essa é a sua marca');
+    case 'earlier':
+      return uiText('Freou antes da marca');
+    case 'later':
+      return uiText('Freou depois da marca');
+    case 'slow':
+      return uiText('Demorou a chegar no pico');
+    case 'turning':
+      return uiText('Freou com o volante virado');
     default:
       return '';
   }
 }
 
-const tone = (a: LessonAttempt) => (a.voidReason ? undefined : isHit(a) ? 'gain' : 'loss');
+const tone = (a: LessonAttempt) => (!isCounted(a) ? undefined : isHit(a) ? 'gain' : 'loss');
+
+/** Drills that ask for a pedal pressure or a release; the others measure something else. */
+const PEDAL_DRILLS: readonly LessonExercise[] = ['brakeStep', 'brakePeak', 'brakeRelease'];
+
+/** A value of a drill that does not measure the pedal, with its unit. */
+function drillValue(exercise: LessonExercise, value: number | undefined): string {
+  if (value === undefined) return '–';
+  if (exercise === 'brakeSpot') return `${value > 0 ? '+' : ''}${Math.round(value)} m`;
+  if (exercise === 'brakeQuick') return uiText('{0} s', value.toFixed(2));
+  return `${Math.round(value * 100)}%`;
+}
+
+function drillLimit(exercise: LessonExercise, level: LessonLevel): string {
+  const limit = DRILL_LIMITS[exercise as keyof typeof DRILL_LIMITS][level];
+  return exercise === 'brakeSpot' ? `±${limit} m` : drillValue(exercise, limit);
+}
 
 function phaseText(l: LiveLesson): string {
   if (l.phase === 'done') return uiText('Fim da aula');
@@ -327,7 +386,7 @@ function Lesson({
   onStop: () => void;
 }) {
   const last = lesson.attempts.at(-1);
-  const counted = lesson.attempts.filter((a) => !a.voidReason).length;
+  const counted = lesson.attempts.filter(isCounted).length;
   const { score } = lesson;
   // once the next target is given, the numbers are about it; the last result moves to a caption
   const asking = lesson.phase === 'armed' || lesson.phase === 'measuring';
@@ -343,7 +402,19 @@ function Lesson({
         <span className="ui-badge">{phaseText(lesson)}</span>
       </div>
 
-      {lesson.exercise !== 'brakeRelease' && (
+      {!PEDAL_DRILLS.includes(lesson.exercise) && (
+        <div className="les-big">
+          <div>
+            <span className="ui-stat-label">{uiText('Limite')}</span>
+            <strong className="num">{drillLimit(lesson.exercise, lesson.level)}</strong>
+          </div>
+          <div data-tone={shown ? tone(shown) : undefined}>
+            <span className="ui-stat-label">{uiText('Você')}</span>
+            <strong className="num">{drillValue(lesson.exercise, shown?.value)}</strong>
+          </div>
+        </div>
+      )}
+      {(lesson.exercise === 'brakeStep' || lesson.exercise === 'brakePeak') && (
         <div className="les-big">
           <div>
             <span className="ui-stat-label">{uiText('Alvo')}</span>
@@ -365,7 +436,8 @@ function Lesson({
 
       <p className="ui-help">
         {uiText('Tentativa {0} de {1}', Math.min(counted + 1, lesson.planned), lesson.planned)}
-        {lesson.exercise !== 'brakeRelease' && ` · ${uiText('margem ±{0}', lesson.tolerance.hit)}`}
+        {(lesson.exercise === 'brakeStep' || lesson.exercise === 'brakePeak') &&
+          ` · ${uiText('margem ±{0}', lesson.tolerance.hit)}`}
         {score.meanError !== null && ` · ${uiText('erro médio {0}', Math.round(score.meanError))}`}
       </p>
 
@@ -375,9 +447,15 @@ function Lesson({
             <li key={a.n} data-tone={tone(a)}>
               <span className="num">#{a.n}</span>
               <span className="num">
-                {a.target === null ? '' : `${a.target}% → `}
-                {a.measured === null ? '–' : `${a.measured}%`}
-                {a.target === null && a.measured !== null ? ` ${uiText('de pico')}` : ''}
+                {!PEDAL_DRILLS.includes(lesson.exercise) ? (
+                  drillValue(lesson.exercise, a.value)
+                ) : (
+                  <>
+                    {a.target === null ? '' : `${a.target}% → `}
+                    {a.measured === null ? '–' : `${a.measured}%`}
+                    {a.target === null && a.measured !== null ? ` ${uiText('de pico')}` : ''}
+                  </>
+                )}
               </span>
               <span>{verdictText(a)}</span>
             </li>

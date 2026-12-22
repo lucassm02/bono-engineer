@@ -5,6 +5,7 @@
 
 import {
   brakeVerdict,
+  isCounted,
   type LessonAttempt,
   type LessonExercise,
   type LessonRecord,
@@ -41,7 +42,25 @@ const soon = (n: number, title: string, idea: string): AcademyModule => ({
 });
 
 export const ACADEMY: readonly AcademyModule[] = [
-  soon(1, 'Olhar e marcar', 'Referência fixa: repetir o mesmo ponto.'),
+  {
+    n: 1,
+    title: 'Olhar e marcar',
+    idea: 'Referência fixa: repetir o mesmo ponto.',
+    why: [
+      'Escolha uma referência que não se mexe: uma placa, o começo de uma zebra, uma sombra.',
+      'Olhe para a referência, freie nela e leve o olhar para a curva.',
+      'A primeira passagem vira a sua marca; as próximas tentam repetir.',
+    ],
+    guide: 'Ponto de frenagem',
+    exercises: [
+      {
+        id: 'brakeSpot',
+        train: 'Fuji International Speedway',
+        proof: 'Red Bull Ring',
+        pick: 'Escolha uma freada forte, com uma placa ou zebra por perto.',
+      },
+    ],
+  },
   {
     n: 2,
     title: 'Frear',
@@ -59,6 +78,18 @@ export const ACADEMY: readonly AcademyModule[] = [
         train: 'Fuji International Speedway',
         proof: 'Autodromo Nazionale Monza',
         pick: 'Escolha a freada mais forte da volta.',
+      },
+      {
+        id: 'brakeQuick',
+        train: 'Fuji International Speedway',
+        proof: 'Autodromo Nazionale Monza',
+        pick: 'Escolha a freada mais forte da volta.',
+      },
+      {
+        id: 'brakeStraight',
+        train: 'Fuji International Speedway',
+        proof: 'Autodromo Nazionale Monza',
+        pick: 'Escolha uma freada em reta antes de uma curva fechada.',
       },
     ],
   },
@@ -103,7 +134,7 @@ function strictHit(a: LessonAttempt, lesson: Pick<LessonRecord, 'equipment'>): b
 }
 
 export function lessonPassed(lesson: Pick<LessonRecord, 'equipment' | 'attempts'>): boolean {
-  const counted = lesson.attempts.filter((a) => !a.voidReason);
+  const counted = lesson.attempts.filter(isCounted);
   if (counted.length < PASS_ATTEMPTS) return false;
   return counted.filter((a) => strictHit(a, lesson)).length >= PASS_HITS;
 }

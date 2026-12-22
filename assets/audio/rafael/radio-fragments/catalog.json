@@ -1440,5 +1440,33 @@
     "file": "423-fim-da-aula-vale-repetir-essa.wav",
     "source": "cartesia_2026-12-22T01_14_18Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
     "emotion": "calm"
+  },
+  {
+    "key": "Essa é a sua marca.",
+    "say": "Essa é a sua marca.",
+    "file": "424-essa-e-a-sua-marca.wav",
+    "source": "cartesia_2026-12-22T02_51_44Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Freou depois da marca.",
+    "say": "Freou depois da marca.",
+    "file": "425-freou-depois-da-marca.wav",
+    "source": "cartesia_2026-12-22T02_51_45Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Demorou a chegar no pico. Pisa de uma vez.",
+    "say": "Demorou a chegar no pico. Pisa de uma vez.",
+    "file": "426-demorou-a-chegar-no-pico-pisa-de-uma-vez.wav",
+    "source": "cartesia_2026-12-22T02_51_46Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Freou com o volante virado. Freie com o carro reto.",
+    "say": "Freou com o volante virado. Freie com o carro reto.",
+    "file": "427-freou-com-o-volante-virado-freie-com-o-carro-reto.wav",
+    "source": "cartesia_2026-12-22T02_51_47Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
   }
 ]

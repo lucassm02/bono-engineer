@@ -7,10 +7,16 @@
  * attempt.
  */
 
-import { type BrakeSample, measureBrakeApplications, measureRelease } from '@gt7/analysis';
+import {
+  type BrakeApplication,
+  type BrakeSample,
+  measureBrakeApplications,
+  measureRelease,
+} from '@gt7/analysis';
 import {
   BRAKE_ON_THRESHOLD,
   brakeVerdict,
+  isCounted,
   LESSON_CURVE_POINTS,
   type LessonAttempt,
   type LessonEquipment,
@@ -23,8 +29,11 @@ import {
   lessonScore,
   lessonTolerance,
   nextStepTarget,
+  quickVerdict,
   RELEASE_LIMITS,
   releaseGrade,
+  spotVerdict,
+  straightVerdict,
 } from '@gt7/shared';
 import { CornerDrillTracker, type DrillCornerInput } from './corner-drill.ts';
 
@@ -41,6 +50,8 @@ const MAX_GAP_TICKS = 6;
 /** A step held for less than this is not judged. */
 const MIN_HELD_S = 0.4;
 const DEFAULT_REPS = 5;
+/** Under this the wheel was never really turned. */
+const MIN_TURN_RAD = 0.1;
 
 export interface LessonSample {
   /** Packet id (1/60 s). */
@@ -74,7 +85,13 @@ export type LessonOptions = LessonBase &
   (
     | { exercise: 'brakeStep' }
     | { exercise: 'brakePeak'; corner: LessonCorner; lengthM: number; target: number }
-    | { exercise: 'brakeRelease'; corner: LessonCorner; lengthM: number }
+    | {
+        exercise: 'brakeRelease' | 'brakeSpot' | 'brakeStraight';
+        corner: LessonCorner;
+        lengthM: number;
+      }
+    /** `usual`: the peak % of the reference lap in that corner. */
+    | { exercise: 'brakeQuick'; corner: LessonCorner; lengthM: number; usual: number }
   );
 
 export class LessonRunner {
@@ -91,6 +108,8 @@ export class LessonRunner {
   #armedTick = 0;
   #released = 0;
   #quietUntil = 0;
+  /** Where the first braking of a `brakeSpot` lesson started (m). */
+  #markM: number | null = null;
   /** Curve of the braking being judged. */
   #last: { curve: number[]; durationS: number } | null = null;
 
@@ -229,6 +248,18 @@ export class LessonRunner {
     this.#last = application ? curveOf(buffer, application) : null;
     if (!application) return this.#record(null, null, 'noBraking');
     if (this.#opts.exercise === 'brakePeak') return this.#judge(application.peak);
+    if (this.#opts.exercise === 'brakeSpot') return this.#spot(buffer, application);
+    if (this.#opts.exercise === 'brakeQuick') {
+      const { timeToPeakS, peak } = application;
+      const { usual } = this.#opts;
+      const at = (level: 1 | 2 | 3) =>
+        quickVerdict(timeToPeakS, Math.round(peak * 100), usual, level);
+      return this.#record(peak, at(this.level), null, {
+        value: Math.round(timeToPeakS * 100) / 100,
+        strict: at(3) === 'hit',
+      });
+    }
+    if (this.#opts.exercise === 'brakeStraight') return this.#straight(buffer, application);
     if (this.#opts.exercise !== 'brakeRelease') return null;
     const facts = measureRelease(buffer, application, {
       apexM: this.#opts.corner.apexM,
@@ -244,6 +275,39 @@ export class LessonRunner {
     return this.#record(application.peak, grade, null, { strict, reapply });
   }
 
+  /** How far from the first braking point this one started. */
+  #spot(buffer: readonly BrakeSample[], a: BrakeApplication): LessonAttempt {
+    const at = buffer.find((x) => x.tick === a.startTick)?.distanceM;
+    if (typeof at !== 'number' || this.#opts.exercise !== 'brakeSpot') {
+      return this.#record(null, null, 'noBraking');
+    }
+    if (this.#markM === null) {
+      this.#markM = at;
+      return this.#record(a.peak, 'mark', null);
+    }
+    // shortest signed distance on the loop: negative = braked before the mark
+    const { lengthM } = this.#opts;
+    const half = lengthM / 2;
+    const offset = ((((at - this.#markM + half) % lengthM) + lengthM) % lengthM) - half;
+    return this.#record(a.peak, spotVerdict(offset, this.level), null, {
+      value: Math.round(offset * 10) / 10,
+      strict: spotVerdict(offset, 3) === 'hit',
+    });
+  }
+
+  /** How much the wheel was turned when the pedal got to its peak. */
+  #straight(buffer: readonly BrakeSample[], a: BrakeApplication): LessonAttempt {
+    const at = buffer.find((x) => x.tick >= a.startTick && x.brake >= a.peak * 0.95);
+    if (typeof at?.steering !== 'number') return this.#record(null, null, 'noBraking');
+    const most = buffer.reduce((m, x) => Math.max(m, Math.abs(x.steering ?? 0)), 0);
+    // a pass that never turned the wheel braked straight
+    const wheel = most < MIN_TURN_RAD ? 0 : Math.abs(at.steering) / most;
+    return this.#record(a.peak, straightVerdict(wheel, this.level), null, {
+      value: Math.round(wheel * 100) / 100,
+      strict: straightVerdict(wheel, 3) === 'hit',
+    });
+  }
+
   #judge(pedal: number): LessonAttempt {
     const measured = Math.round(pedal * 100);
     const tolerance = lessonTolerance(this.#opts.equipment, this.level);
@@ -257,7 +321,7 @@ export class LessonRunner {
     pedal: number | null,
     verdict: LessonAttempt['verdict'],
     voidReason: LessonVoidReason | null,
-    extra: { strict?: boolean; reapply?: boolean } = {},
+    extra: { strict?: boolean; reapply?: boolean; value?: number } = {},
   ): LessonAttempt {
     const attempt: LessonAttempt = {
       n: this.attempts.length + 1,
@@ -267,13 +331,14 @@ export class LessonRunner {
       voidReason,
       ...(extra.strict === undefined ? {} : { strict: extra.strict }),
       ...(extra.reapply ? { reapply: true } : {}),
+      ...(extra.value === undefined ? {} : { value: extra.value }),
       ...(this.#last ?? {}),
     };
     this.#last = null;
     this.attempts.push(attempt);
     // the next step gets a new target; a void one is asked again
     if (this.exercise === 'brakeStep' && !voidReason) this.#target = null;
-    if (this.attempts.filter((a) => !a.voidReason).length >= this.reps) this.#phase = 'done';
+    if (this.attempts.filter(isCounted).length >= this.reps) this.#phase = 'done';
     return attempt;
   }
 

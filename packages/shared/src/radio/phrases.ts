@@ -247,6 +247,10 @@ export const LESSON_LINES = {
   endGood: 'Fim da aula. Mandou bem.',
   endBetter: 'Fim da aula. Já melhorou.',
   endRepeat: 'Fim da aula. Vale repetir essa.',
+  mark: 'Essa é a sua marca.',
+  spotLate: 'Freou depois da marca.',
+  quickSlow: 'Demorou a chegar no pico. Pisa de uma vez.',
+  turning: 'Freou com o volante virado. Freie com o carro reto.',
 } as const;
 
 /** Largest value the engineer says as a bare number ("Chegou em" + "quarenta e quatro."). */

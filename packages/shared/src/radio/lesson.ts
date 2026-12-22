@@ -5,7 +5,7 @@
 
 import { BRAKE_ON_THRESHOLD } from '../analysis.ts';
 import type { LessonAttempt, LiveLesson } from '../lesson.ts';
-import { isHit } from '../lesson.ts';
+import { isCounted, isHit } from '../lesson.ts';
 import type { LiveFrame } from '../live.ts';
 import { CORNERING_G } from './context.ts';
 import {
@@ -36,6 +36,11 @@ const VERDICT_LINES: Record<NonNullable<LessonAttempt['verdict']>, string> = {
   early: LESSON_LINES.releaseEarly,
   long: LESSON_LINES.releaseLong,
   abrupt: LESSON_LINES.releaseAbrupt,
+  mark: LESSON_LINES.mark,
+  earlier: CAUSE_ACTIONS.brakeEarly,
+  later: LESSON_LINES.spotLate,
+  slow: LESSON_LINES.quickSlow,
+  turning: LESSON_LINES.turning,
 };
 
 /** Takes, longest first: the full sentence, then shorter ways to say the essential. */
@@ -79,7 +84,8 @@ export function lessonRequestTakes(lesson: LiveLesson, opening: boolean): Takes 
     const ask = CAUSE_ACTIONS.heldBrake;
     return takes([...open, ...at, ask], [...at, ask], [ask]);
   }
-  if (lesson.target === null) return takes([]);
+  // the drills without a pedal target only announce the corner, once
+  if (lesson.target === null) return opening ? takes([...open, ...at], at) : takes([]);
   const percent = brakePercentSegment(lesson.target);
   if (lesson.exercise === 'brakeStep') {
     const where = [percent, LESSON_LINES.onStraight];
@@ -122,7 +128,7 @@ function resultCandidate(lesson: LiveLesson, s: LessonState): RadioCandidate | n
   const attempt = lesson.attempts.at(-1)!;
   const voice = lesson.voice ?? 'all';
   const done = lesson.phase === 'done';
-  const counted = lesson.attempts.filter((a) => !a.voidReason).length;
+  const counted = lesson.attempts.filter(isCounted).length;
   const { utterance, alternatives } = lessonResultTakes(attempt);
   const after: string[] = [];
   if (done) after.push(endLine(lesson));
