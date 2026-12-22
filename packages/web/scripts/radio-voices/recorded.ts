@@ -5,11 +5,12 @@ import {
   attentionCornerSegment,
   cornerSegment,
   LEARN_REFERENCE,
+  LESSON_LINES,
   MAX_CORNER,
+  RACE_BEST_LAP_PREFIX,
   RADIO_CATALOG,
   RADIO_CLOSE,
   RADIO_HELLO,
-  RACE_BEST_LAP_PREFIX,
   RADIO_OPEN,
   RADIO_SEQUENCE_GAP_MS,
 } from '../../../shared/src/radio/phrases.ts';
@@ -56,7 +57,7 @@ function pcm(wav: Buffer): Buffer {
 }
 
 /** Lead-ins always followed by another clip: their recorded tail pause is cut to `TIGHT_TAIL_MS`. */
-const TIGHT_LEAD_INS = [RACE_BEST_LAP_PREFIX];
+const TIGHT_LEAD_INS: string[] = [RACE_BEST_LAP_PREFIX, LESSON_LINES.youHit];
 const TIGHT_TAIL_MS = 40;
 const FADE_MS = 15;
 

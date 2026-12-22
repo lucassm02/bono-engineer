@@ -8,8 +8,11 @@ import {
   detailedBrakeUtterance,
   fromCornerSegment,
   gearSegment,
+  LESSON_LINES,
   lapNumberSegment,
   MAX_RECORDED_LAP_NUMBER,
+  MAX_SPOKEN_NUMBER,
+  numberSegment,
   positionSegment,
   RACE_BEST_FINAL_LAP,
   RACE_BEST_LAP_NOW,
@@ -303,6 +306,62 @@ for (let tenths = 1; tenths <= 9; tenths++) {
   const [en, es] = numberWords[tenths]!;
   translations[tenthsAmount(tenths)] =
     tenths === 1 ? ['one tenth.', 'una décima.'] : [`${en} tenths.`, `${es} décimas.`];
+}
+
+const lessons: Record<keyof typeof LESSON_LINES, Translation> = {
+  open: ["Let's work on the brake.", 'Vamos a trabajar el freno.'],
+  onStraight: ['when you can, on the straight.', 'cuando puedas, en la recta.'],
+  youHit: ['You hit', 'Llegaste a'],
+  hit: ['Spot on.', 'Clavado.'],
+  nearLow: ['Close. A touch more pedal.', 'Casi. Un poco más de pedal.'],
+  nearHigh: ['Close. A touch less pedal.', 'Casi. Un poco menos de pedal.'],
+  low: ['Not enough pedal, press harder.', 'Faltó pedal, puedes apretar más.'],
+  high: ['Too much. Press less.', 'Te pasaste. Aprieta menos.'],
+  short: ['Too short. Hold it a moment.', 'Muy corta. Mantenlo un instante.'],
+  releaseGood: ['Good release. Do that again.', 'Buena suelta. Repite esa.'],
+  releaseEarly: [
+    'Off the brake before turning. Carry a little into the corner.',
+    'Soltaste antes de girar. Lleva algo de freno a la curva.',
+  ],
+  releaseAbrupt: [
+    'You dumped the brake. Ease off gradually.',
+    'Soltaste de golpe. Ve aflojando poco a poco.',
+  ],
+  releaseReapply: [
+    'You came back on the brake. Release in one motion.',
+    'Volviste a frenar. Suelta en un solo movimiento.',
+  ],
+  releaseLong: [
+    'On the brake too long. Finish before mid-corner.',
+    'Frenaste hasta tarde. Termina antes de media curva.',
+  ],
+  void: ["That one doesn't count. Again.", 'Esa no cuenta. Otra vez.'],
+  levelUp: ["You're getting it. Tightening the margin.", 'Lo estás logrando. Ajusto el margen.'],
+  levelDown: ["Let's step back a little.", 'Volvamos un paso atrás.'],
+  lastAttempt: ['Last attempt.', 'Último intento.'],
+  endGood: ['Lesson over. Nicely done.', 'Fin de la clase. Bien hecho.'],
+  endBetter: ['Lesson over. You improved.', 'Fin de la clase. Ya mejoraste.'],
+  endRepeat: ['Lesson over. Worth repeating.', 'Fin de la clase. Vale repetirla.'],
+};
+for (const key of Object.keys(LESSON_LINES) as (keyof typeof LESSON_LINES)[]) {
+  translations[LESSON_LINES[key]] = lessons[key];
+}
+const spanishTwenties: Record<number, string> = {
+  2: 'veintidós',
+  3: 'veintitrés',
+  6: 'veintiséis',
+};
+for (let value = MAX_RECORDED_LAP_NUMBER + 1; value <= MAX_SPOKEN_NUMBER; value++) {
+  const unit = value % 10;
+  const tens = value - unit;
+  let words = numberWords[value];
+  if (!words) {
+    const [tensEn, tensEs] = numberWords[tens]!;
+    const [unitEn, unitEs] = numberWords[unit]!;
+    const es = tens === 20 ? (spanishTwenties[unit] ?? `veinti${unitEs}`) : `${tensEs} y ${unitEs}`;
+    words = [`${tensEn}-${unitEn}`, es];
+  }
+  translations[numberSegment(value)] = [`${words[0]}.`, `${words[1]}.`];
 }
 
 export function radioCatalog(language: Language): readonly RadioEntry[] {

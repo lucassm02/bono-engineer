@@ -222,6 +222,38 @@ export const ALERT_PHRASES: readonly string[] = [
   FUEL_LAPS[0],
 ];
 
+// ---- Braking lessons (spec 22) ---------------------------------------------------------------
+
+/** "Chegou em" + the number; the targets reuse the brake-percentage segments. */
+export const LESSON_LINES = {
+  open: 'Vamos treinar o freio.',
+  onStraight: 'quando puder, na reta.',
+  youHit: 'Chegou em',
+  hit: 'Na mosca.',
+  nearLow: 'Quase. Um pouco mais de pedal.',
+  nearHigh: 'Quase. Um pouco menos de pedal.',
+  low: 'Faltou pedal, pode apertar mais.',
+  high: 'Passou do ponto. Aperta menos.',
+  short: 'Soltou rápido demais. Segura um instante.',
+  releaseGood: 'Boa soltura. Repete essa.',
+  releaseEarly: 'Soltou antes de virar. Leva um resto de freio pra dentro da curva.',
+  releaseAbrupt: 'Soltou de uma vez. Vai aliviando aos poucos.',
+  releaseReapply: 'Você soltou e apertou de novo. Solta num movimento só.',
+  releaseLong: 'Ficou no freio até tarde. Termina de soltar antes do meio da curva.',
+  void: 'Essa não valeu. Vamos de novo.',
+  levelUp: 'Tá pegando. Vou apertar a margem.',
+  levelDown: 'Vamos voltar um passo.',
+  lastAttempt: 'Última tentativa.',
+  endGood: 'Fim da aula. Mandou bem.',
+  endBetter: 'Fim da aula. Já melhorou.',
+  endRepeat: 'Fim da aula. Vale repetir essa.',
+} as const;
+
+/** Largest value the engineer says as a bare number ("Chegou em" + "quarenta e quatro."). */
+export const MAX_SPOKEN_NUMBER = 100;
+/** A bare number. 1–MAX_RECORDED_LAP_NUMBER reuse the lap-number takes. */
+export const numberSegment = (value: number) => `@lap-number/${value}`;
+
 // ---- Segments ---------------------------------------------------------------------------------
 
 export const MAX_CORNER = 20;
@@ -347,6 +379,10 @@ export const SEGMENTS: readonly RadioEntry[] = [
     text: lapNumberSegment(i + 1),
     say: `${ptNumber(i + 1)}.`,
   })),
+  ...Array.from({ length: MAX_SPOKEN_NUMBER - MAX_RECORDED_LAP_NUMBER }, (_, i) => ({
+    text: numberSegment(MAX_RECORDED_LAP_NUMBER + i + 1),
+    say: `${ptNumber(MAX_RECORDED_LAP_NUMBER + i + 1)}.`,
+  })),
   ...BRAKE_PERCENTAGES.map((percent) => ({ text: brakePercentSegment(percent) })),
   ...BRAKE_MARKS.map((meters) => ({ text: brakeDistanceSegment(meters) })),
   ...Array.from({ length: MAX_CORNER }, (_, i) => ({
@@ -416,6 +452,7 @@ export const RADIO_PHRASES: readonly string[] = [
   ...LIVE_CALL_PHRASES,
   ...ALERT_PHRASES,
   ...COACHING_PHRASES,
+  ...Object.values(LESSON_LINES),
 ];
 
 /** Everything every voice must ship, deduplicated, in a stable order. */

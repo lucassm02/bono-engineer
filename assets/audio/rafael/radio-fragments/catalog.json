@@ -768,5 +768,677 @@
     "file": "327-lap-number-25.wav",
     "source": "cartesia_2026-12-11T02_04_23Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
     "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/26",
+    "say": "Vinte e seis.",
+    "file": "328-vinte-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_12_36Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/27",
+    "say": "Vinte e sete.",
+    "file": "329-vinte-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_12_38Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/28",
+    "say": "Vinte e oito.",
+    "file": "330-vinte-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_12_39Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/29",
+    "say": "Vinte e nove.",
+    "file": "331-vinte-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_12_39Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/30",
+    "say": "Trinta.",
+    "file": "332-trinta.wav",
+    "source": "cartesia_2026-12-22T01_12_40Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/31",
+    "say": "Trinta e um.",
+    "file": "333-trinta-e-um.wav",
+    "source": "cartesia_2026-12-22T01_12_41Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/32",
+    "say": "Trinta e dois.",
+    "file": "334-trinta-e-dois.wav",
+    "source": "cartesia_2026-12-22T01_12_42Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/33",
+    "say": "Trinta e três.",
+    "file": "335-trinta-e-tres.wav",
+    "source": "cartesia_2026-12-22T01_12_43Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/34",
+    "say": "Trinta e quatro.",
+    "file": "336-trinta-e-quatro.wav",
+    "source": "cartesia_2026-12-22T01_12_45Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/35",
+    "say": "Trinta e cinco.",
+    "file": "337-trinta-e-cinco.wav",
+    "source": "cartesia_2026-12-22T01_12_47Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/36",
+    "say": "Trinta e seis.",
+    "file": "338-trinta-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_12_50Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/37",
+    "say": "Trinta e sete.",
+    "file": "339-trinta-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_12_52Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/38",
+    "say": "Trinta e oito.",
+    "file": "340-trinta-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_12_53Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/39",
+    "say": "Trinta e nove.",
+    "file": "341-trinta-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_12_54Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/40",
+    "say": "Quarenta.",
+    "file": "342-quarenta.wav",
+    "source": "cartesia_2026-12-22T01_12_57Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/41",
+    "say": "Quarenta e um.",
+    "file": "343-quarenta-e-um.wav",
+    "source": "cartesia_2026-12-22T01_12_58Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/42",
+    "say": "Quarenta e dois.",
+    "file": "344-quarenta-e-dois.wav",
+    "source": "cartesia_2026-12-22T01_12_58Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/43",
+    "say": "Quarenta e três.",
+    "file": "345-quarenta-e-tres.wav",
+    "source": "cartesia_2026-12-22T01_13_00Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/44",
+    "say": "Quarenta e quatro.",
+    "file": "346-quarenta-e-quatro.wav",
+    "source": "cartesia_2026-12-22T01_13_02Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/45",
+    "say": "Quarenta e cinco.",
+    "file": "347-quarenta-e-cinco.wav",
+    "source": "cartesia_2026-12-22T01_13_03Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/46",
+    "say": "Quarenta e seis.",
+    "file": "348-quarenta-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_13_05Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/47",
+    "say": "Quarenta e sete.",
+    "file": "349-quarenta-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_13_06Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/48",
+    "say": "Quarenta e oito.",
+    "file": "350-quarenta-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_13_07Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/49",
+    "say": "Quarenta e nove.",
+    "file": "351-quarenta-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_13_08Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/50",
+    "say": "Cinquenta.",
+    "file": "352-cinquenta.wav",
+    "source": "cartesia_2026-12-22T01_13_10Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/51",
+    "say": "Cinquenta e um.",
+    "file": "353-cinquenta-e-um.wav",
+    "source": "cartesia_2026-12-22T01_13_12Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/52",
+    "say": "Cinquenta e dois.",
+    "file": "354-cinquenta-e-dois.wav",
+    "source": "cartesia_2026-12-22T01_13_13Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/53",
+    "say": "Cinquenta e três.",
+    "file": "355-cinquenta-e-tres.wav",
+    "source": "cartesia_2026-12-22T01_13_14Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/54",
+    "say": "Cinquenta e quatro.",
+    "file": "356-cinquenta-e-quatro.wav",
+    "source": "cartesia_2026-12-22T01_13_15Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/55",
+    "say": "Cinquenta e cinco.",
+    "file": "357-cinquenta-e-cinco.wav",
+    "source": "cartesia_2026-12-22T01_13_16Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/56",
+    "say": "Cinquenta e seis.",
+    "file": "358-cinquenta-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_13_18Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/57",
+    "say": "Cinquenta e sete.",
+    "file": "359-cinquenta-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_13_20Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/58",
+    "say": "Cinquenta e oito.",
+    "file": "360-cinquenta-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_13_21Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/59",
+    "say": "Cinquenta e nove.",
+    "file": "361-cinquenta-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_13_21Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/60",
+    "say": "Sessenta.",
+    "file": "362-sessenta.wav",
+    "source": "cartesia_2026-12-22T01_13_22Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/61",
+    "say": "Sessenta e um.",
+    "file": "363-sessenta-e-um.wav",
+    "source": "cartesia_2026-12-22T01_13_23Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/62",
+    "say": "Sessenta e dois.",
+    "file": "364-sessenta-e-dois.wav",
+    "source": "cartesia_2026-12-22T01_13_24Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/63",
+    "say": "Sessenta e três.",
+    "file": "365-sessenta-e-tres.wav",
+    "source": "cartesia_2026-12-22T01_13_25Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/64",
+    "say": "Sessenta e quatro.",
+    "file": "366-sessenta-e-quatro.wav",
+    "source": "cartesia_2026-12-22T01_13_26Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/65",
+    "say": "Sessenta e cinco.",
+    "file": "367-sessenta-e-cinco.wav",
+    "source": "cartesia_2026-12-22T01_13_26Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/66",
+    "say": "Sessenta e seis.",
+    "file": "368-sessenta-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_13_27Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/67",
+    "say": "Sessenta e sete.",
+    "file": "369-sessenta-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_13_29Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/68",
+    "say": "Sessenta e oito.",
+    "file": "370-sessenta-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_13_30Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/69",
+    "say": "Sessenta e nove.",
+    "file": "371-sessenta-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_13_31Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/70",
+    "say": "Setenta.",
+    "file": "372-setenta.wav",
+    "source": "cartesia_2026-12-22T01_13_32Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/71",
+    "say": "Setenta e um.",
+    "file": "373-setenta-e-um.wav",
+    "source": "cartesia_2026-12-22T01_13_33Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/72",
+    "say": "Setenta e dois.",
+    "file": "374-setenta-e-dois.wav",
+    "source": "cartesia_2026-12-22T01_13_34Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/73",
+    "say": "Setenta e três.",
+    "file": "375-setenta-e-tres.wav",
+    "source": "cartesia_2026-12-22T01_13_35Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/74",
+    "say": "Setenta e quatro.",
+    "file": "376-setenta-e-quatro.wav",
+    "source": "cartesia_2026-12-22T01_13_36Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/75",
+    "say": "Setenta e cinco.",
+    "file": "377-setenta-e-cinco.wav",
+    "source": "cartesia_2026-12-22T01_13_37Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/76",
+    "say": "Setenta e seis.",
+    "file": "378-setenta-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_13_37Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/77",
+    "say": "Setenta e sete.",
+    "file": "379-setenta-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_13_38Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/78",
+    "say": "Setenta e oito.",
+    "file": "380-setenta-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_13_39Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/79",
+    "say": "Setenta e nove.",
+    "file": "381-setenta-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_13_40Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/80",
+    "say": "Oitenta.",
+    "file": "382-oitenta.wav",
+    "source": "cartesia_2026-12-22T01_13_41Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/81",
+    "say": "Oitenta e um.",
+    "file": "383-oitenta-e-um.wav",
+    "source": "cartesia_2026-12-22T01_13_42Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/82",
+    "say": "Oitenta e dois.",
+    "file": "384-oitenta-e-dois.wav",
+    "source": "cartesia_2026-12-22T01_13_43Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/83",
+    "say": "Oitenta e três.",
+    "file": "385-oitenta-e-tres.wav",
+    "source": "cartesia_2026-12-22T01_13_44Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/84",
+    "say": "Oitenta e quatro.",
+    "file": "386-oitenta-e-quatro.wav",
+    "source": "cartesia_2026-12-22T01_13_45Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/85",
+    "say": "Oitenta e cinco.",
+    "file": "387-oitenta-e-cinco.wav",
+    "source": "cartesia_2026-12-22T01_13_46Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/86",
+    "say": "Oitenta e seis.",
+    "file": "388-oitenta-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_13_47Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/87",
+    "say": "Oitenta e sete.",
+    "file": "389-oitenta-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_13_48Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/88",
+    "say": "Oitenta e oito.",
+    "file": "390-oitenta-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_13_48Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/89",
+    "say": "Oitenta e nove.",
+    "file": "391-oitenta-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_13_49Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/90",
+    "say": "Noventa.",
+    "file": "392-noventa.wav",
+    "source": "cartesia_2026-12-22T01_13_50Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/91",
+    "say": "Noventa e um.",
+    "file": "393-noventa-e-um.wav",
+    "source": "cartesia_2026-12-22T01_13_51Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/92",
+    "say": "Noventa e dois.",
+    "file": "394-noventa-e-dois.wav",
+    "source": "cartesia_2026-12-22T01_13_52Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/93",
+    "say": "Noventa e três.",
+    "file": "395-noventa-e-tres.wav",
+    "source": "cartesia_2026-12-22T01_13_53Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/94",
+    "say": "Noventa e quatro.",
+    "file": "396-noventa-e-quatro.wav",
+    "source": "cartesia_2026-12-22T01_13_53Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/95",
+    "say": "Noventa e cinco.",
+    "file": "397-noventa-e-cinco.wav",
+    "source": "cartesia_2026-12-22T01_13_54Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/96",
+    "say": "Noventa e seis.",
+    "file": "398-noventa-e-seis.wav",
+    "source": "cartesia_2026-12-22T01_13_55Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/97",
+    "say": "Noventa e sete.",
+    "file": "399-noventa-e-sete.wav",
+    "source": "cartesia_2026-12-22T01_13_56Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/98",
+    "say": "Noventa e oito.",
+    "file": "400-noventa-e-oito.wav",
+    "source": "cartesia_2026-12-22T01_13_56Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/99",
+    "say": "Noventa e nove.",
+    "file": "401-noventa-e-nove.wav",
+    "source": "cartesia_2026-12-22T01_13_58Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "@lap-number/100",
+    "say": "Cem.",
+    "file": "402-cem.wav",
+    "source": "cartesia_2026-12-22T01_13_59Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Vamos treinar o freio.",
+    "say": "Vamos treinar o freio.",
+    "file": "403-vamos-treinar-o-freio.wav",
+    "source": "cartesia_2026-12-22T01_14_00Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "quando puder, na reta.",
+    "say": "quando puder, na reta.",
+    "file": "404-quando-puder-na-reta.wav",
+    "source": "cartesia_2026-12-22T01_14_00Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Chegou em",
+    "say": "Chegou em",
+    "file": "405-chegou-em.wav",
+    "source": "cartesia_2026-12-22T01_14_01Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Na mosca.",
+    "say": "Na mosca.",
+    "file": "406-na-mosca.wav",
+    "source": "cartesia_2026-12-22T01_14_02Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "content"
+  },
+  {
+    "key": "Quase. Um pouco mais de pedal.",
+    "say": "Quase. Um pouco mais de pedal.",
+    "file": "407-quase-um-pouco-mais-de-pedal.wav",
+    "source": "cartesia_2026-12-22T01_14_03Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Quase. Um pouco menos de pedal.",
+    "say": "Quase. Um pouco menos de pedal.",
+    "file": "408-quase-um-pouco-menos-de-pedal.wav",
+    "source": "cartesia_2026-12-22T01_14_04Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Faltou pedal, pode apertar mais.",
+    "say": "Faltou pedal, pode apertar mais.",
+    "file": "409-faltou-pedal-pode-apertar-mais.wav",
+    "source": "cartesia_2026-12-22T01_14_05Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Passou do ponto. Aperta menos.",
+    "say": "Passou do ponto. Aperta menos.",
+    "file": "410-passou-do-ponto-aperta-menos.wav",
+    "source": "cartesia_2026-12-22T01_14_06Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Soltou rápido demais. Segura um instante.",
+    "say": "Soltou rápido demais. Segura um instante.",
+    "file": "411-soltou-rapido-demais-segura-um-instante.wav",
+    "source": "cartesia_2026-12-22T01_14_07Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Boa soltura. Repete essa.",
+    "say": "Boa soltura. Repete essa.",
+    "file": "412-boa-soltura-repete-essa.wav",
+    "source": "cartesia_2026-12-22T01_14_08Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "content"
+  },
+  {
+    "key": "Soltou antes de virar. Leva um resto de freio pra dentro da curva.",
+    "say": "Soltou antes de virar. Leva um resto de freio pra dentro da curva.",
+    "file": "413-soltou-antes-de-virar-leva-um-resto-de-freio-pra-dentro-da-curva.wav",
+    "source": "cartesia_2026-12-22T01_14_09Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Soltou de uma vez. Vai aliviando aos poucos.",
+    "say": "Soltou de uma vez. Vai aliviando aos poucos.",
+    "file": "414-soltou-de-uma-vez-vai-aliviando-aos-poucos.wav",
+    "source": "cartesia_2026-12-22T01_14_10Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Você soltou e apertou de novo. Solta num movimento só.",
+    "say": "Você soltou e apertou de novo. Solta num movimento só.",
+    "file": "415-voce-soltou-e-apertou-de-novo-solta-num-movimento-so.wav",
+    "source": "cartesia_2026-12-22T01_14_11Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Ficou no freio até tarde. Termina de soltar antes do meio da curva.",
+    "say": "Ficou no freio até tarde. Termina de soltar antes do meio da curva.",
+    "file": "416-ficou-no-freio-ate-tarde-termina-de-soltar-antes-do-meio-da-curva.wav",
+    "source": "cartesia_2026-12-22T01_14_12Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Essa não valeu. Vamos de novo.",
+    "say": "Essa não valeu. Vamos de novo.",
+    "file": "417-essa-nao-valeu-vamos-de-novo.wav",
+    "source": "cartesia_2026-12-22T01_14_13Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Tá pegando. Vou apertar a margem.",
+    "say": "Tá pegando. Vou apertar a margem.",
+    "file": "418-ta-pegando-vou-apertar-a-margem.wav",
+    "source": "cartesia_2026-12-22T01_14_14Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Vamos voltar um passo.",
+    "say": "Vamos voltar um passo.",
+    "file": "419-vamos-voltar-um-passo.wav",
+    "source": "cartesia_2026-12-22T01_14_15Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Última tentativa.",
+    "say": "Última tentativa.",
+    "file": "420-ultima-tentativa.wav",
+    "source": "cartesia_2026-12-22T01_14_16Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Fim da aula. Mandou bem.",
+    "say": "Fim da aula. Mandou bem.",
+    "file": "421-fim-da-aula-mandou-bem.wav",
+    "source": "cartesia_2026-12-22T01_14_16Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "content"
+  },
+  {
+    "key": "Fim da aula. Já melhorou.",
+    "say": "Fim da aula. Já melhorou.",
+    "file": "422-fim-da-aula-ja-melhorou.wav",
+    "source": "cartesia_2026-12-22T01_14_17Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Fim da aula. Vale repetir essa.",
+    "say": "Fim da aula. Vale repetir essa.",
+    "file": "423-fim-da-aula-vale-repetir-essa.wav",
+    "source": "cartesia_2026-12-22T01_14_18Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
   }
 ]
