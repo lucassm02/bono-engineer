@@ -168,3 +168,35 @@ export function peakTarget(suggested: number, usual: number): number | null {
   const rounded = Math.round(suggested / 10) * 10;
   return Math.min(100, Math.max(30, floor, rounded));
 }
+
+export type LessonPhase = 'waiting' | 'armed' | 'measuring' | 'done';
+
+/** The lesson in progress, as the frame carries it. */
+export interface LiveLesson {
+  exercise: LessonExercise;
+  /** Null on the straight. */
+  cornerId: string | null;
+  phase: LessonPhase;
+  /** Target pedal %, null for the release exercise or before a step is armed. */
+  target: number | null;
+  level: LessonLevel;
+  tolerance: Tolerance;
+  attempts: LessonAttempt[];
+  /** Counted attempts that finish the lesson. */
+  planned: number;
+  startedAt: number;
+  score: LessonScore;
+}
+
+export interface LessonStart {
+  exercise: LessonExercise;
+  /** Required for the corner exercises. */
+  cornerId?: string;
+  equipment?: LessonEquipment;
+  /** Desired peak %, still kept close to the usual one. */
+  target?: number;
+  reps?: number;
+}
+
+export type LessonRefusal = 'notDriving' | 'race' | 'noCorner' | 'noReference' | 'noBraking';
+export type LessonStartResult = { lesson: LiveLesson } | { refused: LessonRefusal };

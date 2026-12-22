@@ -14,6 +14,7 @@ import { dataRoutes } from './data.ts';
 import { deviceRoutes } from './devices.ts';
 import { drillRoutes } from './drill.ts';
 import { eventsRoutes } from './events.ts';
+import { lessonRoutes } from './lesson.ts';
 import { mcpInfoRoutes } from './mcp-info.ts';
 import { radioLogRoutes } from './radio-log.ts';
 import { sessionRoutes } from './sessions.ts';
@@ -32,6 +33,7 @@ export const ROUTE_MODULES: RouteModule[] = [
   trackRoutes,
   deviceRoutes,
   drillRoutes,
+  lessonRoutes,
   taskRoutes,
   captureRoutes,
   analysisRoutes,

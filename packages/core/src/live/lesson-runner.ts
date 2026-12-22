@@ -14,8 +14,11 @@ import {
   type LessonAttempt,
   type LessonEquipment,
   type LessonExercise,
+  type LessonPhase,
   type LessonVoidReason,
+  type LiveLesson,
   lessonLevel,
+  lessonScore,
   lessonTolerance,
   nextStepTarget,
   releaseGrade,
@@ -70,8 +73,6 @@ export type LessonOptions = LessonBase &
     | { exercise: 'brakeRelease'; corner: LessonCorner; lengthM: number }
   );
 
-export type LessonPhase = 'waiting' | 'armed' | 'measuring' | 'done';
-
 export class LessonRunner {
   readonly exercise: LessonExercise;
   readonly reps: number;
@@ -115,10 +116,28 @@ export class LessonRunner {
     return lessonLevel(this.attempts);
   }
 
+  /** The lesson as the frame carries it. */
+  frame(): LiveLesson {
+    const level = this.level;
+    return {
+      exercise: this.exercise,
+      cornerId: this.#opts.exercise === 'brakeStep' ? null : this.#opts.corner.id,
+      phase: this.#phase,
+      target: this.#target,
+      level,
+      tolerance: lessonTolerance(this.#opts.equipment, level),
+      attempts: [...this.attempts],
+      planned: this.reps,
+      startedAt: this.#opts.startedAt,
+      score: lessonScore(this.attempts),
+    };
+  }
+
   /** Voids the attempt in progress (off track, contact). */
   cancel(reason: LessonVoidReason = 'interrupted'): LessonAttempt | null {
     const braking = this.#buffer.some((s) => s.brake >= BRAKE_ON_THRESHOLD);
     this.#clear();
+    this.#tracker?.reset();
     return braking ? this.#record(null, null, reason) : null;
   }
 

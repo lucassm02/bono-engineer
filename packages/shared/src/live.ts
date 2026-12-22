@@ -8,6 +8,7 @@
 
 import type { CornerDirection } from './analysis.ts';
 import type { DeltaReferenceKind, Id } from './domain.ts';
+import type { LiveLesson } from './lesson.ts';
 import type { LiveRace } from './race.ts';
 import type { LiveTask } from './tasks.ts';
 import type {
@@ -422,6 +423,8 @@ export interface LiveFrame {
   goal?: LiveGoal;
   /** The corner drill in progress; omitted otherwise. (core, additive) */
   drill?: LiveDrill;
+  /** The training lesson in progress (spec 22); omitted otherwise. (core, additive) */
+  lesson?: LiveLesson;
   /**
    * The stint of the session (spec 09), once the car has been in the pits (or is there now);
    * omitted before. (core, additive)

@@ -39,8 +39,11 @@ import {
   isPacketFormat,
   isTyreCompound,
   type LapCompletedEvent,
+  type LessonStart,
+  type LessonStartResult,
   type LiveDrill,
   type LiveFrame,
+  type LiveLesson,
   type NoticeMessage,
   type PacketFormat,
   type ReferenceCaptureStatus,
@@ -814,6 +817,23 @@ export class Gt7Runtime extends EventEmitter<Gt7RuntimeEvents> {
   /** The goal of a track was set, changed or removed: the live frames read it again. */
   refreshGoal(): void {
     this.engine.refreshGoal();
+  }
+
+  /** The training lesson in progress (spec 22), null when none. */
+  get lesson(): LiveLesson | null {
+    return this.engine.lesson;
+  }
+
+  startLesson(start: LessonStart): LessonStartResult {
+    const result = this.engine.startLesson(start);
+    if ('lesson' in result) this.#emitStatus();
+    return result;
+  }
+
+  stopLesson(): LiveLesson | null {
+    const lesson = this.engine.stopLesson();
+    this.#emitStatus();
+    return lesson;
   }
 
   /** The corner drill in progress (spec 18), null when none. */

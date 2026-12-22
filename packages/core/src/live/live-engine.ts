@@ -47,12 +47,15 @@ import {
   type Id,
   type IngestorState,
   type IngestorStats,
+  isDriving,
   type KnownTrackMatch,
   type Lap,
   type LapCompletedEvent,
   type LapFlag,
   type LapTrace,
   type LearningInvalidReason,
+  type LessonStart,
+  type LessonStartResult,
   type LiveCornerPass,
   type LiveDrill,
   type LiveEngineerFrame,
@@ -60,6 +63,7 @@ import {
   type LiveGForce,
   type LiveGoal,
   type LiveLearning,
+  type LiveLesson,
   type LiveRace,
   type LiveTask,
   type LiveTrackContext,
@@ -68,6 +72,7 @@ import {
   type NextCornerHint,
   normalizePlannedStops,
   normalizeWearMultiplier,
+  peakTarget,
   pedalToUnit,
   type SectorSplit,
   type SectorStatus,
@@ -110,6 +115,7 @@ import {
 } from './corner-hints.ts';
 import { DeltaReference, type StoredLap } from './delta-reference.ts';
 import { GForceEstimator, headingOf } from './gforce.ts';
+import { LessonRunner, type LessonSample } from './lesson-runner.ts';
 import { PitTracker } from './pit-tracker.ts';
 import { type RaceSignal, RaceTracker } from './race-tracker.ts';
 
@@ -477,6 +483,8 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
   #sessionBestSectors: (number | null)[] = [];
   #lastLapMs: number | null = null;
   #fuelHistory: number[] = [];
+  /** Training lesson in progress (spec 22); a corner one is tied to its track. */
+  #lesson: { runner: LessonRunner; trackId: Id | null } | null = null;
   /** Corner drill in progress (spec 18). */
   #drill: {
     tracker: CornerDrillTracker;
@@ -1087,6 +1095,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     const corner = track?.corners.find((c) => c.id === cornerId);
     if (!track || !corner) return null;
     this.stopCornerDrill();
+    this.stopLesson();
     const ref = this.#deltaRef;
     const targets = this.#cornerTargets(
       track,
@@ -1119,6 +1128,105 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
       sessionId: this.#session?.id ?? null,
     };
     return tracker.frame();
+  }
+
+  /** The training lesson in progress, as the frames carry it (spec 22). */
+  get lesson(): LiveLesson | null {
+    return this.#lesson?.runner.frame() ?? null;
+  }
+
+  /** Starts a braking lesson, replacing a lesson or corner drill already running. */
+  startLesson(start: LessonStart): LessonStartResult {
+    const p = this.#lastPacket;
+    if (!p || !isDriving(p.flags) || this.#replayMode) return { refused: 'notDriving' };
+    if (this.#race.state === 'racing') return { refused: 'race' };
+    const base = {
+      equipment: start.equipment ?? 'wheel',
+      startedAt: this.#lastReceivedAt ?? Date.now(),
+      ...(start.reps ? { reps: start.reps } : {}),
+    } as const;
+    let runner: LessonRunner;
+    let trackId: Id | null = null;
+    if (start.exercise === 'brakeStep') {
+      runner = new LessonRunner({ ...base, exercise: 'brakeStep' });
+    } else {
+      const track = this.#track;
+      const corner = track?.corners.find((c) => c.id === start.cornerId);
+      if (!track || !corner) return { refused: 'noCorner' };
+      trackId = track.id;
+      const where = {
+        corner: {
+          id: corner.id,
+          name: corner.name ?? null,
+          entryM: corner.entryM,
+          apexM: corner.apexM,
+          exitM: corner.exitM,
+        },
+        lengthM: track.lengthM,
+      };
+      const usual = this.#referencePeak(corner, track.lengthM);
+      if (start.exercise === 'brakeRelease') {
+        if (usual !== null && usual < 30) return { refused: 'noBraking' };
+        runner = new LessonRunner({ ...base, ...where, exercise: 'brakeRelease' });
+      } else {
+        if (usual === null) return { refused: 'noReference' };
+        const target = peakTarget(start.target ?? usual, usual);
+        if (target === null) return { refused: 'noBraking' };
+        runner = new LessonRunner({ ...base, ...where, exercise: 'brakePeak', target });
+      }
+    }
+    this.stopCornerDrill();
+    this.#lesson = { runner, trackId };
+    return { lesson: runner.frame() };
+  }
+
+  /** Ends the lesson and returns how it went (null without one). */
+  stopLesson(): LiveLesson | null {
+    const lesson = this.lesson;
+    this.#lesson = null;
+    return lesson;
+  }
+
+  /** Peak pedal % of the reference lap before and through a corner; replays are smoothed. */
+  #referencePeak(corner: { entryM: number; exitM: number }, lengthM: number): number | null {
+    const ref = this.#deltaRef;
+    if (!ref || ref.lap.flags.includes('replay')) return null;
+    const { distanceM, brake } = ref.trace.channels;
+    const from = corner.entryM - DRILL_APPROACH_M;
+    const span = (((corner.exitM - from) % lengthM) + lengthM) % lengthM;
+    let peak = 0;
+    for (let i = 0; i < ref.trace.length; i++) {
+      const ahead = (((Number(distanceM[i]) - from) % lengthM) + lengthM) % lengthM;
+      if (ahead <= span) peak = Math.max(peak, Number(brake[i]));
+    }
+    return Math.round(peak * 100);
+  }
+
+  /** One packet of the lesson. */
+  #lessonStep(p: TelemetryPacket, live: boolean): void {
+    const lesson = this.#lesson;
+    if (!lesson) return;
+    if (this.#race.state === 'racing') {
+      this.stopLesson();
+      return;
+    }
+    const lap = this.#lap;
+    if (live && lap && lap.offTrackRun >= 30) {
+      lesson.runner.cancel();
+      return;
+    }
+    const onItsTrack = lesson.trackId !== null && this.#track?.id === lesson.trackId;
+    const sample: LessonSample = {
+      tick: p.packetId,
+      brake: pedalToUnit(p.brake),
+      steering: p.steeringAngle ?? null,
+      distanceM: onItsTrack && lap ? lap.dist : null,
+      speedKmh: p.speedMps * 3.6,
+      lateralG: this.#g.lateral,
+      driving: live,
+      at: this.#lastReceivedAt ?? Date.now(),
+    };
+    lesson.runner.step(sample);
   }
 
   /** Stops the drill, stores it when it had passes and returns it (null without a drill). */
@@ -1241,6 +1349,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     const s = this.#session;
     if (!s) return;
     this.stopCornerDrill();
+    this.stopLesson();
     s.endedAt = Math.max(s.startedAt, endedAt ?? this.#lastReceivedAt ?? Date.now());
     s.trackTimeMs = Math.round(this.#trackTimeMs);
     const persisted = !this.#ephemeral;
@@ -1528,6 +1637,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
       }
     }
     this.#trafficStep(p, dPk, onTrack && !paused && replay.kind === 'none');
+    this.#lessonStep(p, onTrack && !paused && replay.kind === 'none' && !this.#replayMode);
 
     if (this.listenerCount('packet') > 0) {
       this.emit('packet', {
@@ -3034,6 +3144,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
         ? { stint: { number: this.#stint, inPits: this.#pit.inPits } }
         : {}),
       ...(this.#drill ? { drill: this.#drill.tracker.frame() } : {}),
+      ...(this.#lesson ? { lesson: this.#lesson.runner.frame() } : {}),
       ...(this.plannedStops.length ? { plannedStops: [...this.plannedStops] } : {}),
       tyreWear: {
         ...this.#tyreWear.snapshot(
