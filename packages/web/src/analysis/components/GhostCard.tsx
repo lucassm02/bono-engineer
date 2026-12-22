@@ -21,7 +21,7 @@ export function GhostCard() {
       <button
         type="button"
         className="ui-btn"
-        data-variant={on ? 'secondary' : 'primary'}
+        data-variant="secondary"
         aria-pressed={on}
         onClick={() => setGhost(!on)}
       >

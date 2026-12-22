@@ -26,37 +26,42 @@
 }
 .cks-choice {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-content: start;
-  gap: var(--sp-2);
+  gap: var(--sp-1) var(--sp-4);
   padding: var(--sp-4);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--surface-1);
+  background: transparent;
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .cks-choice:hover {
-  border-color: var(--purple);
-  background: var(--purple-soft);
+  border-color: var(--accent-line);
+  background: var(--surface-3);
 }
 .cks-choice:focus-visible {
   outline: 2px solid var(--focus, var(--purple));
   outline-offset: 2px;
+}
+.cks-choice > :not(.cks-choice-icon) {
+  grid-column: 2;
 }
 .cks-choice > span {
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
 .cks-choice > .cks-choice-icon {
+  grid-row: span 3;
   display: inline-grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: var(--r-sm);
-  background: var(--purple-soft);
-  color: var(--purple);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .cks-choice > .cks-choice-go {
   margin-top: var(--sp-2);
@@ -294,7 +299,7 @@
   padding: var(--sp-3);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--surface-1);
+  background: transparent;
   color: var(--text);
   font: inherit;
   text-align: left;

@@ -42,40 +42,40 @@
 }
 @container (min-width: 720px) {
   .a-home-cols:has(> .a-home-side:not(:empty)) {
-    grid-template-columns: minmax(0, 1fr) clamp(260px, 30cqi, 320px);
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 26cqi, 360px);
   }
+}
+/* "Continuar" and "Onde está o tempo" share the first row, with the same height. */
+.a-continue,
+.a-time {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.a-home > .a-note {
+  margin: 0;
 }
 /* Coluna lateral estreita: a diária ocupa duas linhas. */
 .a-home-side .dl-strip li {
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 2px var(--sp-3);
+  gap: 0 var(--sp-3);
+}
+.a-home-side .dl-strip li .ui-badge {
+  grid-row: span 2;
 }
 .a-home-side .dl-strip li .dl-muted {
   grid-column: 2;
+}
+.a-home-side .dl-home > .ui-btn {
+  margin-top: var(--sp-4);
 }
 
 /* ---------------------------------------------------------------- Continuar */
 .a-continue {
   container-type: inline-size;
 }
-.a-continue-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "time" "actions";
-  gap: var(--sp-4) var(--sp-6);
-}
-@container (min-width: 640px) {
-  .a-continue-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    grid-template-areas: "head time" "actions time";
-  }
-  .a-continue-time {
-    padding-left: var(--sp-5);
-    border-left: 1px solid var(--line-soft);
-  }
-}
 .a-continue-head {
-  grid-area: head;
   display: grid;
   grid-template-columns: clamp(56px, 12cqi, 116px) minmax(0, 1fr);
   align-items: start;
@@ -107,8 +107,7 @@
   gap: var(--sp-2) var(--sp-4);
   margin: var(--sp-2) 0 0;
 }
-.a-continue-stats dt,
-.a-continue-time h3 {
+.a-continue-stats dt {
   margin: 0;
   color: var(--text-3);
   font-size: var(--fs-2xs);
@@ -128,17 +127,10 @@
 .a-continue [data-tone="gain"] {
   color: var(--gain);
 }
-.a-continue-time {
-  grid-area: time;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  min-width: 0;
-}
 .a-continue-corners {
   display: grid;
-  gap: var(--sp-2);
-  margin: 0;
+  flex: 1;
+  margin: 0 0 calc(-1 * var(--sp-2));
   padding: 0;
   list-style: none;
 }
@@ -147,17 +139,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
+  height: 100%;
   min-height: 44px;
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  background: var(--surface-1);
   color: var(--text);
   text-decoration: none;
 }
-.a-continue-corners a:hover {
-  border-color: var(--accent-line);
-  background: var(--surface-3);
+.a-continue-corners li + li {
+  border-top: 1px solid var(--line-soft);
+}
+.a-continue-corners a:hover span {
+  color: var(--accent);
+}
+.a-continue-corners [data-tone="loss"] {
+  color: var(--loss);
 }
 .a-continue-corners a:focus-visible {
   outline: none;
@@ -178,11 +172,9 @@
   margin: 0;
 }
 .a-continue-actions {
-  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  align-self: end;
+  margin-top: auto;
   gap: var(--sp-2);
 }
 
@@ -223,9 +215,6 @@
   background: var(--accent-soft);
   font-size: var(--fs-sm);
 }
-.a-continue > .a-recent {
-  margin-bottom: var(--sp-4);
-}
 .a-recent p {
   display: flex;
   flex-wrap: wrap;
@@ -248,7 +237,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--sp-1) var(--sp-3);
-  padding: var(--sp-3) var(--sp-4) 0;
+  padding: var(--sp-4) var(--sp-5) 0;
 }
 .a-tracks-head h2 {
   margin: 0;
@@ -263,6 +252,7 @@
 }
 .a-tracks-head .ui-btn {
   align-self: center;
+  margin-right: calc(-1 * var(--sp-3)); /* the text, not the padding, meets the edge */
 }
 @container (max-width: 480px) {
   .a-tracks-totals {
@@ -278,7 +268,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
 }
 .a-tracks-tools .a-search-field {
   flex: 1 1 200px;
@@ -317,7 +307,7 @@
   align-items: center;
   gap: 2px var(--sp-3);
   min-height: 64px;
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-5);
   color: var(--text);
   text-decoration: none;
 }
@@ -398,7 +388,7 @@
   align-items: center;
   gap: var(--sp-2);
   min-height: 44px;
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-5);
   border-top: 1px solid var(--line-soft);
   color: var(--text-2);
   font-size: var(--fs-xs);

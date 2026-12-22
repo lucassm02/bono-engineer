@@ -15,6 +15,10 @@ html[data-area="analysis"] #root {
   overflow: visible;
   overscroll-behavior: auto;
 }
+/* The scrollbar never moves the right edge of the page. */
+html[data-area="analysis"] {
+  scrollbar-gutter: stable;
+}
 html[data-area="analysis"] body {
   user-select: text;
   -webkit-user-select: text;
@@ -346,6 +350,11 @@ textarea.a-input {
 .a-pagehead-text {
   min-width: 0;
 }
+/* A search box in the head sits with the buttons, on the right edge of the page. */
+.a-pagehead .cfg-search {
+  flex: 1 1 320px;
+  width: 320px;
+}
 .a-pagehead h1 {
   margin: 2px 0 0;
   font-size: var(--fs-2xl);
@@ -392,7 +401,7 @@ textarea.a-input {
 }
 .a-sub {
   margin: var(--sp-2) 0 0;
-  max-width: 72ch;
+  max-width: 100ch;
   color: var(--text-2);
 }
 .a-sub .carname {

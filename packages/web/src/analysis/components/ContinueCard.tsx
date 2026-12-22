@@ -1,11 +1,11 @@
 /**
- * Início: "Continuar": the most recently driven track with the car of the latest session, its best
+ * Início: two cards of one row, "Continuar" and "Onde está o tempo": the most recently driven track with the car of the latest session, its best
  * lap, the gap to the best top reference of that car and the corners where the time is. The
  * comparison loads on its own, after the card is already on screen.
  */
 
 import { cornerLossRanking } from '@gt7/shared';
-import { type ReactNode, useMemo } from 'react';
+import { useMemo } from 'react';
 import { formatDelta, formatLapTime } from '../../lib/format.ts';
 import { t as uiText } from '../../lib/i18n.ts';
 import { routes } from '../../lib/route.ts';
@@ -21,13 +21,10 @@ export function ContinueCard({
   track,
   car,
   demo,
-  notice,
 }: {
   track: TrackOverview;
   car: OverviewCar;
   demo: boolean;
-  /** Compact strip on top of the card (the session that just ended). */
-  notice?: ReactNode;
 }) {
   const refs = useFetch(`continue-refs:${track.id}:${track.referenceCount}`, () =>
     api.references(track.id),
@@ -39,9 +36,12 @@ export function ContinueCard({
   const gapMs = ref && car.bestMs !== null ? car.bestMs - ref.timeMs : null;
 
   return (
-    <section className="ui-card a-continue" aria-labelledby="a-continue-title" data-tour="continue">
-      {notice}
-      <div className="a-continue-grid">
+    <>
+      <section
+        className="ui-card a-continue"
+        aria-labelledby="a-continue-title"
+        data-tour="continue"
+      >
         <div className="a-continue-head">
           <TrackThumb
             line={track.thumb}
@@ -75,15 +75,6 @@ export function ContinueCard({
             </dl>
           </div>
         </div>
-        <div className="a-continue-time">
-          <h3>{uiText('Onde está o tempo')}</h3>
-          <CornerTime
-            lapId={car.bestLapId}
-            refId={ref?.id ?? null}
-            refsPending={!refs.data && !refs.error}
-            refsError={!refs.data && refs.error ? refs.reload : null}
-          />
-        </div>
         <div className="a-continue-actions">
           <a className="ui-btn" href={routes.live()}>
             {uiText('Ir para o ao vivo')}
@@ -92,8 +83,19 @@ export function ContinueCard({
             {uiText('Abrir pista')}
           </a>
         </div>
-      </div>
-    </section>
+      </section>
+      <section className="ui-card a-time" aria-labelledby="a-time-title">
+        <h2 id="a-time-title" className="ui-card-title">
+          {uiText('Onde está o tempo')}
+        </h2>
+        <CornerTime
+          lapId={car.bestLapId}
+          refId={ref?.id ?? null}
+          refsPending={!refs.data && !refs.error}
+          refsError={!refs.data && refs.error ? refs.reload : null}
+        />
+      </section>
+    </>
   );
 }
 

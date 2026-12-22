@@ -17,11 +17,6 @@ export function DailiesStrip() {
       className="dl-home"
       title={uiText('Corridas diárias · Semana {0}', data.week?.week ?? '')}
       description={uiText('As corridas desta semana no GT7.')}
-      actions={
-        <a className="ui-btn" data-variant="secondary" data-size="sm" href={routes.dailies()}>
-          {uiText('Ver tempos e medalhas')}
-        </a>
-      }
     >
       <ul className="dl-strip">
         {data.races.map((r) => (
@@ -34,6 +29,9 @@ export function DailiesStrip() {
           </li>
         ))}
       </ul>
+      <a className="ui-btn" data-variant="secondary" data-size="sm" href={routes.dailies()}>
+        {uiText('Ver tempos e medalhas')}
+      </a>
     </Panel>
   );
 }

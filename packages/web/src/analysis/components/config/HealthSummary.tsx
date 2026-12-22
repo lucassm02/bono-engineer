@@ -175,7 +175,7 @@ export function HealthSummary({
               <button
                 type="button"
                 className="ui-btn"
-                data-variant={item.tone === 'ok' ? 'ghost' : 'secondary'}
+                data-variant="secondary"
                 data-size="sm"
                 disabled={busy}
                 onClick={() => void act(item)}

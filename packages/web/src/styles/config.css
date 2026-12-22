@@ -6,8 +6,7 @@
 .cfg-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-4);
-  max-width: 1120px;
+  gap: var(--sp-5);
   min-width: 0;
 }
 .cfg-page > * {
@@ -83,7 +82,6 @@
 /* Busca */
 .cfg-search {
   position: relative;
-  max-width: 520px;
 }
 .cfg-search .ui-input {
   padding-left: 40px;
@@ -645,6 +643,7 @@
 }
 .cfg-health-row .ui-btn {
   flex: none;
+  min-width: 136px;
 }
 .cfg-health-row[data-state="off"] .cfg-health-text strong {
   color: var(--text-2);
@@ -692,10 +691,14 @@
 
 /* ---------------------------------------------------------------- linhas com controles largos */
 .cfg-row[data-wide="1"] .cfg-row-control {
+  /* Fields fill the column and buttons stay on its right edge: one line for the whole list. */
+  display: flex;
   flex: 0 1 340px;
+  justify-content: flex-end;
   min-width: 0;
 }
-.cfg-select {
+.cfg-row-control > :is(.cfg-select, .cfg-range, .cfg-pair, .cfg-voice) {
+  flex: 1 1 100%;
   width: 100%;
 }
 .cfg-voice,
@@ -717,10 +720,12 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
+  min-width: 0;
   width: min(100%, 240px);
 }
 .cfg-range output {
-  min-width: 3.4ch;
+  flex: none;
+  min-width: 4ch;
   text-align: right;
   color: var(--text-2);
 }
@@ -858,4 +863,11 @@
 .cfg-search input[type="search"]::-webkit-search-decoration {
   display: none;
   appearance: none;
+}
+/* On the phone the search shares one line with the two buttons. */
+@media (max-width: 640px) {
+  .a-pagehead .cfg-search {
+    flex: 1 1 160px;
+    width: auto;
+  }
 }

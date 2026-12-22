@@ -32,7 +32,6 @@ export function CoachSetup({
   if (mode) {
     return (
       <Panel
-        tone="accent"
         title={
           mode === 'mcp'
             ? uiText('Conectar pelo seu agente de IA (MCP)')
@@ -66,7 +65,6 @@ export function CoachSetup({
 
   return (
     <Panel
-      tone="accent"
       title={uiText('Como você quer usar o coach de IA?')}
       description={uiText(
         'O coach lê as suas voltas, sessões e curvas e responde em linguagem natural. Escolha um caminho:',

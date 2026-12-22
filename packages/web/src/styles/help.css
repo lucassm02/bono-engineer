@@ -6,14 +6,10 @@
 
 .hp-page {
   display: grid;
-  gap: var(--sp-4);
-  max-width: 980px;
+  gap: var(--sp-5);
 }
 .hp-page .a-pagehead {
   margin-bottom: 0;
-}
-.hp-search {
-  max-width: 560px;
 }
 .hp-body {
   display: grid;
@@ -47,7 +43,7 @@
 }
 .hp-start-sub {
   margin: var(--sp-1) 0 0;
-  max-width: 44ch;
+  max-width: 72ch;
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
@@ -60,11 +56,25 @@
 /* ---------------------------------------------------------------- cartões de tópicos */
 .hp-topics {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* Eight topics: 4 or 2 per row, so that no row is left with a gap. */
+.hp-body {
+  container-type: inline-size;
+}
+@container (min-width: 560px) {
+  .hp-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 1000px) {
+  .hp-topics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .hp-topic {
   display: grid;

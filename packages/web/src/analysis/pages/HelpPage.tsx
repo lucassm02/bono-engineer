@@ -154,7 +154,7 @@ function TopicCard({ topic, count }: { topic: HelpTopic; count: number }) {
 function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <search className="cfg-search hp-search">
+    <search className="cfg-search">
       <Icon name="search" size={18} className="cfg-search-icon" />
       <input
         ref={ref}
@@ -240,7 +240,7 @@ function Home({ content }: { content: HelpContent }) {
   const count = (id: string) => content.articles.filter((a) => a.topic === id).length;
   return (
     <>
-      <section className="ui-card hp-start" data-tone="accent" aria-labelledby="hp-start-title">
+      <section className="ui-card hp-start" aria-labelledby="hp-start-title">
         <div>
           <h2 id="hp-start-title" className="ui-card-title">
             {uiText('Comece por aqui')}
@@ -376,8 +376,8 @@ export function HelpPage({ route }: { route: Route }) {
         title={uiText('Central de ajuda')}
         sub={uiText('Tire dúvidas e aprenda a configurar o Bono, passo a passo.')}
         back={searching ? undefined : back}
+        actions={<SearchBox value={query} onChange={setQuery} />}
       />
-      <SearchBox value={query} onChange={setQuery} />
       <div className="hp-body">{body}</div>
     </div>
   );

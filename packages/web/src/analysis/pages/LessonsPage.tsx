@@ -994,25 +994,29 @@ export function LessonsPage({ route }: { route: Route }) {
             </>
           ) : (
             <>
-              <FocusCard />
-              {trackId && carCode !== null && (
-                <WarmupCard
-                  trackId={trackId}
-                  carCode={carCode}
-                  done={warmDone}
-                  titleOf={(id) => EXERCISES.find((e) => e.id === id)?.title}
-                  disabled={busy}
-                  onStart={warm}
-                  onRestart={() => setWarmDone(0)}
-                />
-              )}
+              <div className="les-pair">
+                <FocusCard />
+                {trackId && carCode !== null && (
+                  <WarmupCard
+                    trackId={trackId}
+                    carCode={carCode}
+                    done={warmDone}
+                    titleOf={(id) => EXERCISES.find((e) => e.id === id)?.title}
+                    disabled={busy}
+                    onStart={warm}
+                    onRestart={() => setWarmDone(0)}
+                  />
+                )}
+              </div>
               <Trail
                 modules={ACADEMY.map((m) => withTracks(m, ownTracks))}
                 lessons={history}
                 carCode={carCode}
               />
-              <QualiCard onTrack={trackId !== null} />
-              <GhostCard />
+              <div className="les-pair">
+                <QualiCard onTrack={trackId !== null} />
+                <GhostCard />
+              </div>
               <ProfileCard />
               <History lessons={history} />
             </>

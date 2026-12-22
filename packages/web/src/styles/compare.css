@@ -50,6 +50,9 @@ fieldset.ui-segmented {
   align-items: flex-start;
   margin-bottom: var(--sp-4);
 }
+.pn-head:last-child {
+  margin-bottom: 0;
+}
 .pn-titles {
   display: grid;
   gap: 2px;
@@ -58,7 +61,7 @@ fieldset.ui-segmented {
 }
 .pn-desc {
   margin: 0;
-  max-width: 68ch;
+  max-width: 100ch;
   font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--text-3);

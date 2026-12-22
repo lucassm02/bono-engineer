@@ -6,7 +6,6 @@
 .g-page {
   display: grid;
   gap: var(--sp-4);
-  max-width: 920px;
   min-width: 0;
 }
 .g-page > * {
@@ -181,7 +180,7 @@
   font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--text-2);
-  max-width: 72ch;
+  max-width: 110ch;
 }
 .g-topic[open] > summary,
 .g-brief[open] > summary {

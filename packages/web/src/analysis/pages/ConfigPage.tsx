@@ -264,6 +264,38 @@ export function ConfigPage({ route }: { route: Route }) {
         sub={uiText('Tudo se ajusta aqui: nada de arquivo de configuração.')}
         actions={
           <>
+            {showSearch && (
+              <search className="cfg-search">
+                <Icon name="search" size={18} className="cfg-search-icon" />
+                <input
+                  ref={searchRef}
+                  className="ui-input"
+                  type="search"
+                  value={query}
+                  placeholder={uiText('Buscar: voz, delta, firewall…')}
+                  aria-label={uiText('Buscar nas configurações')}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(e) => setQuery(e.currentTarget.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setQuery('');
+                  }}
+                />
+                {searching && (
+                  <button
+                    type="button"
+                    className="ui-icon-btn cfg-search-clear"
+                    aria-label={uiText('Limpar a busca')}
+                    onClick={() => {
+                      setQuery('');
+                      searchRef.current?.focus();
+                    }}
+                  >
+                    <Icon name="close" size={16} />
+                  </button>
+                )}
+              </search>
+            )}
             <a
               className="ui-icon-btn cfg-help"
               href={routes.help(CONFIG_GROUP_HELP[group])}
@@ -276,39 +308,6 @@ export function ConfigPage({ route }: { route: Route }) {
           </>
         }
       />
-
-      {showSearch && (
-        <search className="cfg-search">
-          <Icon name="search" size={18} className="cfg-search-icon" />
-          <input
-            ref={searchRef}
-            className="ui-input"
-            type="search"
-            value={query}
-            placeholder={uiText('Buscar: voz, delta, firewall…')}
-            aria-label={uiText('Buscar nas configurações')}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(e) => setQuery(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setQuery('');
-            }}
-          />
-          {searching && (
-            <button
-              type="button"
-              className="ui-icon-btn cfg-search-clear"
-              aria-label={uiText('Limpar a busca')}
-              onClick={() => {
-                setQuery('');
-                searchRef.current?.focus();
-              }}
-            >
-              <Icon name="close" size={16} />
-            </button>
-          )}
-        </search>
-      )}
 
       {searching ? (
         <SearchResults

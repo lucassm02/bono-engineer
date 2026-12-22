@@ -7,7 +7,6 @@
 .cap-page {
   display: grid;
   gap: var(--sp-4);
-  max-width: 960px;
   min-width: 0;
 }
 .cap-page > * {

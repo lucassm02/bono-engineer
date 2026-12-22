@@ -45,7 +45,13 @@ export function QualiCard({ onTrack }: { onTrack: boolean }) {
       )}
       <div className="focus-row">
         {(!sim || sim.phase === 'done') && (
-          <button type="button" className="ui-btn" disabled={!onTrack} onClick={beginQuali}>
+          <button
+            type="button"
+            className="ui-btn"
+            data-variant="secondary"
+            disabled={!onTrack}
+            onClick={beginQuali}
+          >
             {uiText('Começar o simulado')}
           </button>
         )}

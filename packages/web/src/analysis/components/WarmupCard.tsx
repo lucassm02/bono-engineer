@@ -47,6 +47,7 @@ export function WarmupCard({
         <button
           type="button"
           className="ui-btn"
+          data-variant="secondary"
           disabled={disabled}
           onClick={() => onStart(next.lesson.exercise, next.row.cornerId)}
         >

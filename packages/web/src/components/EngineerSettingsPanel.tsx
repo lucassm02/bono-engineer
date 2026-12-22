@@ -286,6 +286,7 @@ export function EngineerSettingsPanel({ openMore }: { openMore?: boolean }) {
 
           <CfgRow
             id="volume"
+            wide
             title={uiText('Volume')}
             description={uiText('Volume da voz do engenheiro neste aparelho.')}
           >

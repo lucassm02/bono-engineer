@@ -314,19 +314,11 @@ export function HomePage() {
     <div className="a-home">
       <h1 className="a-home-h1">{uiText('Pistas')}</h1>
 
-      {last ? (
-        <ContinueCard
-          key={last.id}
-          track={last}
-          car={last.cars[0]!}
-          demo={isDemo}
-          notice={<RecentSessionCard />}
-        />
-      ) : (
-        data && <RecentSessionCard />
-      )}
+      {data && <RecentSessionCard />}
+      {demoNote}
 
       <div className="a-home-cols">
+        {last && <ContinueCard key={last.id} track={last} car={last.cars[0]!} demo={isDemo} />}
         <div className="a-home-main">
           {overview.error && !data ? (
             <ErrorBox error={overview.error} onRetry={overview.reload} />
@@ -335,7 +327,6 @@ export function HomePage() {
           ) : (
             <>
               {prompt}
-              {demoNote}
 
               {tracks.length === 0 || (isDemo && hideDemo) ? (
                 <EmptyHome
