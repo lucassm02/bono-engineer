@@ -19,6 +19,7 @@
  *   #/help?t=<topic>&q=               help center (topics, search)
  *   #/help/<article-id>               one help article
  *   #/dailies                         Daily Races of the week
+ *   #/lessons                         training lessons (spec 22)
  *
  * Links written before the routes were renamed to English (`#/inicio`, `#/analise/pista/…?tab=sessoes`…)
  * still open: `canonicalHash` rewrites them.
@@ -40,6 +41,7 @@ export type RouteName =
   | 'guide'
   | 'help'
   | 'dailies'
+  | 'lessons'
   | 'notFound';
 
 export interface Route {
@@ -274,6 +276,7 @@ export function parseRoute(hash: string): Route {
   if (a === 'config' && segs.length === 1) return r('config');
   if (a === 'guide' && segs.length === 1) return r('guide');
   if (a === 'dailies' && segs.length === 1) return r('dailies');
+  if (a === 'lessons' && segs.length === 1) return r('lessons');
   if (a === 'help') {
     if (segs.length === 1) return r('help');
     if (b && segs.length === 2) return r('help', { id: b });
@@ -337,6 +340,7 @@ export const routes = {
   capture: (q: { daily?: number | string } = {}) => href('/capture', { daily: q.daily }),
   /** Daily Races of the week (DG EDGE). */
   dailies: () => href('/dailies'),
+  lessons: () => href('/lessons'),
   guide: (q: { q?: string; class?: string; topic?: string } = {}) =>
     href('/guide', { q: q.q, class: q.class, topic: q.topic }),
   /** Help center: `help()` home, `help('discord')` a topic, `help(undefined, 'no-signal')` one article. */

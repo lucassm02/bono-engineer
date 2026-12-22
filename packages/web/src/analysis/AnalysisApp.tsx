@@ -21,6 +21,7 @@ import { GuidePage } from './pages/GuidePage.tsx';
 import { HelpPage } from './pages/HelpPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LapReplayPage } from './pages/LapReplayPage.tsx';
+import { LessonsPage } from './pages/LessonsPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
 import { SessionSummaryPage } from './pages/SessionSummaryPage.tsx';
 import { SessionsPage } from './pages/SessionsPage.tsx';
@@ -37,6 +38,7 @@ import '../styles/capture-page.css';
 import '../styles/config.css';
 import '../styles/coach.css';
 import '../styles/help.css';
+import '../styles/lessons.css';
 import '../styles/session-summary.css';
 import '../styles/race.css';
 import '../styles/replay.css';
@@ -87,6 +89,17 @@ const MAIN_NAV: NavItem[] = [
     },
     get short() {
       return uiText('Pistas');
+    },
+  },
+  {
+    icon: 'star',
+    names: ['lessons'],
+    href: routes.lessons(),
+    get label() {
+      return uiText('Aulas');
+    },
+    get short() {
+      return uiText('Aulas');
     },
   },
   {
@@ -248,6 +261,8 @@ function page(route: Route): ReactNode {
       return <HelpPage route={route} />;
     case 'dailies':
       return <DailiesPage />;
+    case 'lessons':
+      return <LessonsPage />;
     default:
       return <NotFound />;
   }

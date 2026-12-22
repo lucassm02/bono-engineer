@@ -1,0 +1,90 @@
+/* Training lessons (spec 22). Tokens only. */
+
+.les-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-4);
+}
+
+.les-setup {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+.les-setup > * {
+  flex: 1 1 220px;
+}
+
+.les-card,
+.les-live {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.les-card .ui-btn {
+  margin-top: auto;
+}
+
+.les-card p,
+.les-live p {
+  margin: 0;
+}
+
+.les-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: var(--sp-3);
+}
+
+.les-big {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-6);
+}
+
+.les-big > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.les-big strong {
+  font-size: clamp(48px, 12vw, 96px);
+  line-height: 1;
+}
+
+.les-verdict {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.les-attempts {
+  align-self: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.les-attempts li {
+  display: grid;
+  grid-template-columns: 3ch 12ch 1fr;
+  gap: var(--sp-3);
+}
+
+.les-live [data-tone="gain"] {
+  color: var(--gain);
+}
+
+.les-live [data-tone="loss"] {
+  color: var(--loss);
+}

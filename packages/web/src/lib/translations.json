@@ -5370,5 +5370,79 @@
   "Ela já está em Pistas, na pista certa.": [
     "It is already in Tracks, under the right track.",
     "Ya está en Circuitos, en el circuito correcto."
-  ]
+  ],
+  "Aulas": ["Lessons", "Clases"],
+  "Treinos curtos de freio: o alvo, a sua medida e o que ajustar.": [
+    "Short braking drills: the target, what you did and what to change.",
+    "Ejercicios cortos de freno: el objetivo, tu medida y qué ajustar."
+  ],
+  "Degraus na reta": ["Steps on the straight", "Escalones en la recta"],
+  "Freie 20, 50, 80 e 100% na reta para decorar o pedal. Use uma pista vazia.": [
+    "Brake 20, 50, 80 and 100% on the straight to learn the pedal. Use an empty track.",
+    "Frena 20, 50, 80 y 100% en la recta para memorizar el pedal. Usa una pista vacía."
+  ],
+  "Pressão de pico": ["Peak pressure", "Presión máxima"],
+  "Acerte o pico de freio numa curva. Precisa de uma volta de referência sua.": [
+    "Hit the brake peak in one corner. Needs a reference lap of your own.",
+    "Clava el pico de freno en una curva. Necesita una vuelta de referencia tuya."
+  ],
+  "Soltura do freio": ["Brake release", "Suelta del freno"],
+  "Trail braking: solte aos poucos enquanto vira.": [
+    "Trail braking: ease off as you turn in.",
+    "Trail braking: suelta poco a poco mientras giras."
+  ],
+  "Soltou rápido demais": ["Released too soon", "Soltaste demasiado rápido"],
+  "Sem frenagem": ["No braking", "Sin frenada"],
+  "Não valeu": ["Does not count", "No cuenta"],
+  "Na mosca": ["Spot on", "Clavado"],
+  "Quase: um pouco mais de pedal": ["Close: a touch more pedal", "Casi: un poco más de pedal"],
+  "Quase: um pouco menos de pedal": ["Close: a touch less pedal", "Casi: un poco menos de pedal"],
+  "Faltou pedal": ["Not enough pedal", "Faltó pedal"],
+  "Passou do ponto": ["Too much pedal", "Te pasaste"],
+  "Boa soltura": ["Good release", "Buena suelta"],
+  "Soltou antes de virar": ["Off the brake before turning", "Soltaste antes de girar"],
+  "Ficou no freio até tarde": ["On the brake too long", "Frenaste hasta tarde"],
+  "Soltou de uma vez": ["You dumped the brake", "Soltaste de golpe"],
+  "Fim da aula": ["Lesson over", "Fin de la clase"],
+  "Medindo": ["Measuring", "Midiendo"],
+  "Freie agora": ["Brake now", "Frena ahora"],
+  "Aguarde uma reta": ["Wait for a straight", "Espera una recta"],
+  "Nenhuma tentativa ainda": ["No attempt yet", "Ningún intento todavía"],
+  "Tentativa {0} de {1}": ["Attempt {0} of {1}", "Intento {0} de {1}"],
+  "margem ±{0}": ["margin ±{0}", "margen ±{0}"],
+  "erro médio {0}": ["average error {0}", "error medio {0}"],
+  "Encerrar aula": ["End lesson", "Terminar clase"],
+  "Equipamento": ["Equipment", "Equipo"],
+  "Volante com pedais": ["Wheel and pedals", "Volante con pedales"],
+  "Controle": ["Gamepad", "Mando"],
+  "Dirija numa pista reconhecida": [
+    "Drive on a recognised track",
+    "Conduce en una pista reconocida"
+  ],
+  "Não foi possível iniciar a aula.": [
+    "Could not start the lesson.",
+    "No se pudo iniciar la clase."
+  ],
+  "Para começar a aula, esteja dirigindo na pista.": [
+    "Be driving on track to start the lesson.",
+    "Para empezar la clase, debes estar conduciendo en la pista."
+  ],
+  "A aula não começa durante uma corrida.": [
+    "A lesson does not start during a race.",
+    "La clase no empieza durante una carrera."
+  ],
+  "Para este exercício a pista precisa estar identificada e ter curvas detectadas.": [
+    "This exercise needs a recognised track with detected corners.",
+    "Este ejercicio necesita una pista reconocida con curvas detectadas."
+  ],
+  "Para este exercício é preciso uma volta de referência sua nesta pista.": [
+    "This exercise needs a reference lap of your own on this track.",
+    "Este ejercicio necesita una vuelta de referencia tuya en esta pista."
+  ],
+  "Essa curva não tem uma freada que dê para treinar.": [
+    "That corner has no braking worth practising.",
+    "Esa curva no tiene una frenada que se pueda entrenar."
+  ],
+  "Anterior: {0}": ["Previous: {0}", "Anterior: {0}"],
+  "de pico": ["peak", "de pico"]
 }

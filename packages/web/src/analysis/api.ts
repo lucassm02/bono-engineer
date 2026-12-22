@@ -50,6 +50,8 @@ import type {
   Goal,
   LanInfo,
   Lap,
+  LessonStart,
+  LiveLesson,
   ReferenceCaptureStatus,
   Session,
   SessionDetail,
@@ -165,6 +167,10 @@ function qs(q: Record<string, string | number | boolean | null | undefined>): st
 // ---------------------------------------------------------------------------------------------
 
 export const api = {
+  lesson: () => get<{ lesson: LiveLesson | null }>('/api/lesson'),
+  startLesson: (start: LessonStart) =>
+    request<{ lesson: LiveLesson }>('POST', '/api/lesson', start),
+  stopLesson: () => request<{ lesson: LiveLesson | null }>('DELETE', '/api/lesson'),
   status: () => get<ApiStatus>('/api/status'),
   settings: () => get<ApiSettings>('/api/settings'),
   patchSettings: (p: ApiSettingsPatch) => request<ApiSettings>('PATCH', '/api/settings', p),

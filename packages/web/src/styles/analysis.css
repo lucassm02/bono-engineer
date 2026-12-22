@@ -1253,7 +1253,7 @@ textarea.a-input {
     text-align: left;
     line-height: 1.2;
   }
-  /* Barra inferior: 5 destinos, alvo >= 44 px, rótulo curto, respeita a área do gesto. */
+  /* Barra inferior: 6 destinos, alvo >= 44 px, rótulo curto, respeita a área do gesto. */
   .a-app .a-side .a-nav {
     position: fixed;
     right: 0;
@@ -1261,7 +1261,7 @@ textarea.a-input {
     left: 0;
     z-index: var(--z-chrome);
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     padding: var(--sp-1) var(--safe-r) var(--safe-b) var(--safe-l);
     overflow: visible;
