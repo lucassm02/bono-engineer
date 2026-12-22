@@ -76,7 +76,7 @@ export function engineerCall(
   const speed = car.speedKmh / 3.6;
   if (speed < 8 || cue.aheadM < 0) return null;
   const eta = (cue.aheadM / speed) * 1000;
-  const brake = car.brakeRaw ?? car.brake;
+  const brake = car.brake;
   const throttle = car.throttleRaw ?? car.throttle;
   const words = WORDS[cue.kind];
   const call = (
@@ -148,7 +148,7 @@ export function engineerDisplay(
   useBrakePercent = false,
 ) {
   const speed = car.speedKmh / 3.6;
-  const brake = car.brakeRaw ?? car.brake;
+  const brake = car.brake;
   const throttle = car.throttleRaw ?? car.throttle;
   const approaching = cues
     .filter((c) => isBrakeCue(c.kind) && c.aheadM >= -8 && c.aheadM <= Math.max(50, speed * 4.5))

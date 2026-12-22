@@ -388,11 +388,7 @@ export const liftThrottleRule: RadioRule<{ issues: Map<string, boolean[]>; said:
     if (frame.engineer?.status !== 'ready' || !ctx.audio) return [];
     const car = frame.car;
     const speed = car.speedKmh / 3.6;
-    if (
-      speed < 15 ||
-      (car.throttleRaw ?? car.throttle) < 0.9 ||
-      (car.brakeRaw ?? car.brake) >= BRAKE_ON_THRESHOLD
-    )
+    if (speed < 15 || (car.throttleRaw ?? car.throttle) < 0.9 || car.brake >= BRAKE_ON_THRESHOLD)
       return [];
     const out: RadioCandidate[] = [];
     for (const cue of ctx.cues) {

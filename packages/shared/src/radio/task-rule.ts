@@ -90,9 +90,7 @@ export const taskRule: RadioRule<TaskState> = {
     const speed = Math.max(ctx.approachSpeedKmh, car.speedKmh) / 3.6;
     if (speed < MIN_SPEED_MS) return [];
     // Never start while braking or cornering: only on a straight.
-    const busy =
-      (car.brakeRaw ?? car.brake) >= BRAKE_ON_THRESHOLD ||
-      Math.abs(frame.g?.lateral ?? 0) >= CORNERING_G;
+    const busy = car.brake >= BRAKE_ON_THRESHOLD || Math.abs(frame.g?.lateral ?? 0) >= CORNERING_G;
 
     const out: RadioCandidate[] = [];
     for (const item of s.plan) {

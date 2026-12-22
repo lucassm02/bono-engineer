@@ -118,6 +118,12 @@ export {
   summarizeComparisonForAI,
   summarizeLapForAI,
 } from './summary.ts';
+export {
+  type BrakeApplication,
+  type BrakeSample,
+  measureBrakeApplications,
+  PACKET_HZ,
+} from './technique/brake.ts';
 export { checkLapValidity, type ValidityOptions } from './validity.ts';
 export {
   buildWeeklySummary,

@@ -33,7 +33,7 @@ export function freeWindowMarginMs(frame: LiveFrame): number {
     frame.g &&
     Math.abs(frame.g.lateral) < 0.25 &&
     frame.car.throttle > 0.2 &&
-    (frame.car.brakeRaw ?? frame.car.brake) < BRAKE_ON_THRESHOLD
+    frame.car.brake < BRAKE_ON_THRESHOLD
     ? STRAIGHT_WINDOW_MARGIN_MS
     : WINDOW_MARGIN_MS;
 }
@@ -120,7 +120,7 @@ export function availableChannels(frame: LiveFrame, previous: LiveFrame | null):
 export function freeWindowMs(frame: LiveFrame, cues: readonly EngineerCue[]): number {
   const car = frame.car;
   const speed = car.speedKmh / 3.6;
-  if ((car.brakeRaw ?? car.brake) >= BRAKE_ON_THRESHOLD) return 0;
+  if (car.brake >= BRAKE_ON_THRESHOLD) return 0;
   if (Math.abs(frame.g?.lateral ?? 0) >= CORNERING_G) return 0;
   if (speed < 3) return Number.POSITIVE_INFINITY;
   let ahead = Number.POSITIVE_INFINITY;
