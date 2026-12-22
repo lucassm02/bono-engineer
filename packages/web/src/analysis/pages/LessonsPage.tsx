@@ -35,6 +35,7 @@ import {
 } from '@gt7/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { LiveEngineer } from '../../components/LiveEngineer.tsx';
+import { formatDelta } from '../../lib/format.ts';
 import { getLanguage, t as uiText } from '../../lib/i18n.ts';
 import { type Route, routes } from '../../lib/route.ts';
 import { loadString, saveString } from '../../lib/storage.ts';
@@ -42,7 +43,9 @@ import { live } from '../../live/liveStore.ts';
 import { setEngineerEnabled, useEngineer } from '../../state/engineer.ts';
 import { cornerLabel } from '../../views/MapView.tsx';
 import { ApiError, api } from '../api.ts';
+import { FocusCard } from '../components/FocusCard.tsx';
 import { PageHead } from '../components/ui.tsx';
+import { useFetch } from '../useFetch.ts';
 
 const POLL_MS = 500;
 const EQUIPMENT_KEY = 'bono.lesson.equipment';
@@ -522,6 +525,44 @@ function ModuleHead({ module }: { module: AcademyModule }) {
   );
 }
 
+/** Before and after the lesson in normal laps; read only when asked. */
+function Effect({ id }: { id: string }) {
+  const [asked, setAsked] = useState(false);
+  const found = useFetch(asked ? `effect:${id}` : null, () => api.lessonEffect(id));
+  if (!asked)
+    return (
+      <button
+        type="button"
+        className="ui-btn"
+        data-variant="secondary"
+        onClick={() => setAsked(true)}
+      >
+        {uiText('Ver nas voltas normais')}
+      </button>
+    );
+  if (found.error) return <p className="ui-error">{uiText(found.error.message)}</p>;
+  if (!found.data) return <p className="ui-help">{uiText('Comparando as voltas…')}</p>;
+  const e = found.data.effect;
+  if (!e)
+    return (
+      <p className="ui-help">
+        {uiText('São precisas duas voltas válidas antes e depois da aula, fora dela.')}
+      </p>
+    );
+  return (
+    <p className="num">
+      {uiText(
+        'Perda na curva: {0} antes, {1} depois.',
+        formatDelta(e.beforeMs),
+        formatDelta(e.afterMs),
+      )}{' '}
+      <span className="ui-help">
+        {uiText('Medianas de {0} e {1} voltas.', e.beforeLaps, e.afterLaps)}
+      </span>
+    </p>
+  );
+}
+
 function History({ lessons }: { lessons: Stored[] }) {
   const [only, setOnly] = useState('');
   if (lessons.length === 0) return null;
@@ -564,6 +605,7 @@ function History({ lessons }: { lessons: Stored[] }) {
               </span>
             </summary>
             <Charts attempts={l.attempts} equipment={l.equipment} />
+            {l.cornerId && <Effect id={l.id} />}
           </details>
         );
       })}
@@ -939,6 +981,7 @@ export function LessonsPage({ route }: { route: Route }) {
             </>
           ) : (
             <>
+              <FocusCard />
               <Trail
                 modules={ACADEMY.map((m) => withTracks(m, ownTracks))}
                 lessons={history}

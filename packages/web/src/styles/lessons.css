@@ -180,3 +180,35 @@
 .les-note {
   margin: 0;
 }
+
+/* Suggested lesson (spec 25), on the trail and on the session page. */
+.focus {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.focus p,
+.focus h2 {
+  margin: 0;
+}
+
+.focus-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.focus-list li {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.focus-list [data-tone="loss"] {
+  color: var(--loss);
+}

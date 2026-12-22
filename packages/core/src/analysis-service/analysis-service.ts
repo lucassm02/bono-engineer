@@ -45,7 +45,11 @@ import {
   type ComparisonReferenceKind,
   type ConsistencyReport,
   type Corner,
+  cornerLossRanking,
   type DistanceDelta,
+  type DrivingFocus,
+  EFFECT_LAPS,
+  EFFECT_MIN_LAPS,
   type EvolutionCornerPoint,
   type EvolutionDay,
   type EvolutionReport,
@@ -56,13 +60,18 @@ import {
   type LapComparison,
   type LapComparisonResult,
   type LapDrivingEvents,
+  type LessonEffect,
+  type LessonRecord,
+  lessonEffect,
   type MicrosectorAnalysis,
+  pickFocusLaps,
   type ResampledTrace,
   type SectorTable,
   type SessionSummary,
   type SummaryBaseline,
   type SummaryCornerChange,
   suggestGoal,
+  suggestLesson,
   type TraceChannel,
   type Track,
   type TrackAnalysis,
@@ -794,6 +803,73 @@ export class AnalysisService {
    * and rule-made suggestions. Works for any stored session, open or closed; the corner and
    * consistency parts are left out (not an error) when they cannot be computed.
    */
+  async getFocus(sessionId?: Id): Promise<DrivingFocus | null> {
+    const wanted = sessionId ? this.store.getSession(sessionId) : null;
+    if (sessionId && !wanted) {
+      throw new AnalysisError('notFound', `Sessão ${sessionId} não encontrada.`);
+    }
+    const sessions = wanted ? [wanted] : this.store.listSessions({ mode: 'live', limit: 20 });
+    for (const session of sessions) {
+      const { trackId, carCode } = session;
+      if (!trackId) continue;
+      const own = this.store
+        .listLapsForTrack(trackId, { carCode, validOnly: true, includeReferences: false })
+        .filter(isPersonalLap);
+      const pool = own.filter((l) => l.sessionId === session.id);
+      const references = this.store.listReferenceLaps(trackId).filter((l) => l.carCode === carCode);
+      const picked = pickFocusLaps(own, references, pool);
+      if (!picked) continue;
+      const res = await this.compareLaps(picked.typical.id, picked.reference.id, { topN: 20 });
+      const report = cornerLossRanking(res.comparison, { topN: 3 });
+      return {
+        trackId,
+        carCode,
+        trackName: this.store.getTrack(trackId)?.name ?? null,
+        lapTimeMs: picked.typical.timeMs,
+        referenceTimeMs: picked.reference.timeMs,
+        againstReference: picked.isReference,
+        report,
+        suggestion: suggestLesson(report),
+      };
+    }
+    return null;
+  }
+
+  /** Did the lesson show up afterwards? Time lost in its corner in the laps around it. */
+  async getLessonEffect(lesson: LessonRecord): Promise<LessonEffect | null> {
+    const { trackId, cornerId, carCode } = lesson;
+    if (!trackId || !cornerId || carCode === null) return null;
+    const own = this.store
+      .listLapsForTrack(trackId, {
+        carCode,
+        validOnly: true,
+        includeReferences: false,
+        orderBy: 'startedAt',
+      })
+      .filter(isPersonalLap);
+    const before = own.filter((l) => l.startedAt < lesson.startedAt).slice(-EFFECT_LAPS);
+    const after = own.filter((l) => l.startedAt > lesson.endedAt).slice(0, EFFECT_LAPS);
+    if (before.length < EFFECT_MIN_LAPS || after.length < EFFECT_MIN_LAPS) return null;
+    // one fixed lap to measure both sides against
+    const reference =
+      this.store.listReferenceLaps(trackId).find((l) => l.carCode === carCode) ??
+      [...own].sort((a, b) => a.timeMs - b.timeMs)[0]!;
+    const losses = async (laps: readonly Lap[]) => {
+      const found: number[] = [];
+      for (const lap of laps) {
+        if (lap.id === reference.id) {
+          found.push(0);
+          continue;
+        }
+        const res = await this.compareLaps(lap.id, reference.id, { topN: 20 });
+        const row = res.comparison.rows.find((x) => x.corner.id === cornerId);
+        if (row) found.push(row.timeLostMs);
+      }
+      return found;
+    };
+    return lessonEffect(await losses(before), await losses(after));
+  }
+
   async getSessionSummary(sessionId: Id): Promise<SessionSummary> {
     const session = this.store.getSession(sessionId);
     if (!session) throw new AnalysisError('notFound', `Sessão ${sessionId} não encontrada.`);

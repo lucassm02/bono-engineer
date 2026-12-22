@@ -39,6 +39,7 @@ import {
   type ComparisonReferenceKind,
   type CornerLossReport,
   cornerLossRanking,
+  type DrivingFocus,
   type Id,
   type LapSampleChannel,
   type LapTrace,
@@ -308,6 +309,12 @@ export function analysisRoutes(app: FastifyInstance, ctx: RouteContext): void {
     const topN = queryInt(q, 'topN', 'topN', { min: 1, max: 20 }) ?? 3;
     const res = await analysis.compareLaps(reqId(q, 'lap', 'lap'), refParam(q), { topN: 20 });
     return cornerLossRanking(res.comparison, { topN });
+  });
+
+  /** Where the driver loses time, from a session or the latest one, and what to train. */
+  app.get('/analysis/focus', async (req): Promise<{ focus: DrivingFocus | null }> => {
+    const session = queryString(req.query as Obj, 'session');
+    return { focus: await analysis.getFocus(session) };
   });
 
   app.get('/analysis/delta', async (req): Promise<ApiDistanceDelta> => {

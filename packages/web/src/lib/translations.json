@@ -5774,5 +5774,57 @@
   "Tentativas": ["Attempts", "Intentos"],
   "Alvo do pico": ["Peak target", "Objetivo de pico"],
   "Sugerido pela sua volta": ["Suggested from your lap", "Sugerido por tu vuelta"],
-  "Aula desta curva": ["Lesson on this corner", "Clase de esta curva"]
+  "Aula desta curva": ["Lesson on this corner", "Clase de esta curva"],
+  "Aula sugerida": ["Suggested lesson", "Clase sugerida"],
+  "Módulo {0} · {1}": ["Module {0} · {1}", "Módulo {0} · {1}"],
+  "Uma volta típica sua ({0}) contra a referência ({1}).": [
+    "A typical lap of yours ({0}) against the reference ({1}).",
+    "Una vuelta típica tuya ({0}) contra la referencia ({1})."
+  ],
+  "Uma volta típica sua ({0}) contra a sua melhor ({1}).": [
+    "A typical lap of yours ({0}) against your best ({1}).",
+    "Una vuelta típica tuya ({0}) contra tu mejor vuelta ({1})."
+  ],
+  "Abrir a aula": ["Open the lesson", "Abrir la clase"],
+  "Debriefing da corrida": ["Race debrief", "Informe de la carrera"],
+  "Voltas que mais custaram:": ["Laps that cost the most:", "Vueltas que más costaron:"],
+  "toque": ["contact", "toque"],
+  "Nenhuma volta fugiu do seu ritmo.": [
+    "No lap strayed from your pace.",
+    "Ninguna vuelta se salió de tu ritmo."
+  ],
+  "Ritmo {0} · melhor depois da largada {1}": [
+    "Pace {0} · best after the start {1}",
+    "Ritmo {0} · mejor tras la salida {1}"
+  ],
+  "O ritmo se manteve até o fim.": [
+    "The pace held to the end.",
+    "El ritmo se mantuvo hasta el final."
+  ],
+  "A segunda metade foi {0} mais lenta.": [
+    "The second half was {0} slower.",
+    "La segunda mitad fue {0} más lenta."
+  ],
+  "A segunda metade foi {0} mais rápida.": [
+    "The second half was {0} faster.",
+    "La segunda mitad fue {0} más rápida."
+  ],
+  "Voltas inválidas: {0} · impactos: {1}": [
+    "Invalid laps: {0} · impacts: {1}",
+    "Vueltas no válidas: {0} · impactos: {1}"
+  ],
+  "voltas {0}": ["laps {0}", "vueltas {0}"],
+  "Ver nas voltas normais": ["See it in normal laps", "Ver en las vueltas normales"],
+  "São precisas duas voltas válidas antes e depois da aula, fora dela.": [
+    "It takes two valid laps before and after the lesson, outside it.",
+    "Hacen falta dos vueltas válidas antes y después de la clase, fuera de ella."
+  ],
+  "Perda na curva: {0} antes, {1} depois.": [
+    "Loss in the corner: {0} before, {1} after.",
+    "Pérdida en la curva: {0} antes, {1} después."
+  ],
+  "Medianas de {0} e {1} voltas.": [
+    "Medians of {0} and {1} laps.",
+    "Medianas de {0} y {1} vueltas."
+  ]
 }

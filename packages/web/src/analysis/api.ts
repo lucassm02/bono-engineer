@@ -43,6 +43,7 @@ import type {
   CoachReportSummary,
   CoachVerifyResult,
   DeviceInfo,
+  DrivingFocus,
   EngineerRadioLog,
   EngineerTask,
   EngineerTaskStatus,
@@ -50,6 +51,7 @@ import type {
   Goal,
   LanInfo,
   Lap,
+  LessonEffect,
   LessonRecord,
   LessonStart,
   LiveLesson,
@@ -172,6 +174,8 @@ export const api = {
     get<(LessonRecord & { trackName: string | null; venue: string | null })[]>(
       '/api/lessons?limit=300',
     ),
+  lessonEffect: (id: string) =>
+    get<{ effect: LessonEffect | null }>(`/api/lessons/${enc(id)}/effect`),
   lesson: () => get<{ lesson: LiveLesson | null }>('/api/lesson'),
   startLesson: (start: LessonStart) =>
     request<{ lesson: LiveLesson }>('POST', '/api/lesson', start),
@@ -201,6 +205,10 @@ export const api = {
   setSessionsKind: (ids: string[], kind: SessionKind | null) =>
     request<{ ok: true; changed: number }>('PATCH', '/api/sessions', { ids, kind }),
   /** Result and events of a race. */
+  focus: (session?: string) =>
+    get<{ focus: DrivingFocus | null }>(
+      `/api/analysis/focus${session ? `?session=${enc(session)}` : ''}`,
+    ),
   sessionRace: (id: string) => get<ApiSessionRace>(`/api/sessions/${enc(id)}/race`),
   weekly: (weeksAgo = 0) => get<WeeklySummary>(`/api/analysis/weekly${qs({ weeksAgo })}`),
   sessionSummary: (id: string) => get<SessionSummary>(`/api/sessions/${enc(id)}/summary`),

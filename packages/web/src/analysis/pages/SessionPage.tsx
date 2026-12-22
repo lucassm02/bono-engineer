@@ -13,11 +13,13 @@ import { navigate, routes } from '../../lib/route.ts';
 import { addNotice } from '../../state/uiStore.ts';
 import { api, urls } from '../api.ts';
 import { CarName } from '../components/CarName.tsx';
+import { FocusCard } from '../components/FocusCard.tsx';
 import { ActionMenu } from '../components/LapActions.tsx';
 import { RaceResult } from '../components/RaceResult.tsx';
 import { KindTag, SessionKindSelect } from '../components/SessionKind.tsx';
 import { Delta } from '../components/session/Delta.tsx';
 import { LapTable } from '../components/session/LapTable.tsx';
+import { RaceDebriefCard } from '../components/session/RaceDebriefCard.tsx';
 import { NextTime, SummarySections } from '../components/session/SummarySections.tsx';
 import {
   ConfirmButton,
@@ -233,6 +235,8 @@ function SessionView({ id, focusSummary }: { id: string; focusSummary: boolean }
       {isRace && (
         <RaceResult session={race.data?.session ?? session} events={race.data?.events ?? []} />
       )}
+      {isRace && !active && <RaceDebriefCard laps={laps} events={race.data?.events ?? []} />}
+      {!active && laps.length > 0 && <FocusCard session={session.id} />}
 
       {laps.length === 0 ? (
         <Empty action={{ label: uiText('Abrir a tela ao vivo'), href: routes.live() }}>

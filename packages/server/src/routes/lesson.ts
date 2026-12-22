@@ -5,6 +5,7 @@
 
 import {
   findTrackLayout,
+  type LessonEffect,
   type LessonExercise,
   type LessonRecord,
   type LessonRefusal,
@@ -16,6 +17,7 @@ import {
   badRequest,
   bodyObject,
   conflict,
+  notFound,
   type Obj,
   optNumber,
   queryString,
@@ -78,6 +80,13 @@ export function lessonRoutes(app: FastifyInstance, ctx: RouteContext): void {
         const layout = track && findTrackLayout(track.name, track.layout, track.lengthM);
         return { ...lesson, trackName: track?.name ?? null, venue: layout?.venue ?? null };
       });
+  });
+
+  app.get('/lessons/:id/effect', async (req): Promise<{ effect: LessonEffect | null }> => {
+    const id = reqString(req.params as Obj, 'id', 'aula', 160);
+    const lesson = store.listLessons({ limit: 500 }).find((l) => l.id === id);
+    if (!lesson) throw notFound('Aula não encontrada.');
+    return { effect: await runtime.analysis.getLessonEffect(lesson) };
   });
 
   app.get(
