@@ -212,3 +212,29 @@
 .focus-list [data-tone="loss"] {
   color: var(--loss);
 }
+
+.focus-steps {
+  margin: 0;
+  padding-left: var(--sp-5);
+}
+
+.focus-steps [data-done] {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.focus-scroll {
+  align-self: stretch;
+  overflow-x: auto;
+}
+
+.focus-table {
+  border-collapse: collapse;
+}
+
+.focus-table th,
+.focus-table td {
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) 0;
+  text-align: left;
+  white-space: nowrap;
+}

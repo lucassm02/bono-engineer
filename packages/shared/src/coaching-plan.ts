@@ -4,9 +4,9 @@
  * are the ones that repeat and not the mistakes of one lap.
  */
 
-import type { CornerLossReport } from './analysis.ts';
+import type { CornerLossReport, CornerLossRow } from './analysis.ts';
 import type { Id, SessionEvent } from './domain.ts';
-import type { LessonExercise } from './lesson.ts';
+import { isCounted, isHit, type LessonExercise, type LessonRecord } from './lesson.ts';
 
 /** Recent valid laps the typical lap is picked from. */
 export const FOCUS_RECENT_LAPS = 10;
@@ -69,10 +69,8 @@ export interface LessonSuggestion {
   cause: string | null;
 }
 
-/** The lesson for the corner that loses the most; null when no corner stands out. */
-export function suggestLesson(report: CornerLossReport): LessonSuggestion | null {
-  const row = report.rows[0];
-  if (!row) return null;
+/** The lesson that works on the cause of one corner's loss. */
+export function lessonForCorner(row: CornerLossRow): LessonSuggestion {
   const reason = row.reasons.find((r) => LESSON_OF_CAUSE[r.kind]) ?? row.reasons[0];
   const lesson = (reason && LESSON_OF_CAUSE[reason.kind]) || WHOLE_CORNER;
   return {
@@ -83,6 +81,15 @@ export function suggestLesson(report: CornerLossReport): LessonSuggestion | null
     cause: reason?.message ?? null,
   };
 }
+
+/** The lesson for the corner that loses the most; null when no corner stands out. */
+export function suggestLesson(report: CornerLossReport): LessonSuggestion | null {
+  const row = report.rows[0];
+  return row ? lessonForCorner(row) : null;
+}
+
+/** Attempts per corner of the warm-up before driving. */
+export const WARMUP_REPS = 3;
 
 /** `GET /api/analysis/focus`: where the driver loses time on a track, and what to train. */
 export interface DrivingFocus {
@@ -201,4 +208,68 @@ export function lessonEffect(
     beforeLaps: before.length,
     afterLaps: after.length,
   };
+}
+
+// ---------------------------------------------------------------------------- driver profile
+
+export const PROFILE_WEEKS = 8;
+const WEEK_MS = 7 * 24 * 3600_000;
+
+export type ProfileSkill = 'braking' | 'release' | 'exit';
+
+const SKILL_OF_EXERCISE: Partial<Record<LessonExercise, ProfileSkill>> = {
+  brakeSpot: 'braking',
+  brakeStep: 'braking',
+  brakePeak: 'braking',
+  brakeQuick: 'braking',
+  brakeStraight: 'braking',
+  trackMarks: 'braking',
+  brakeRelease: 'release',
+  turnOnce: 'release',
+  gasSteer: 'exit',
+  shortCoast: 'exit',
+  gasRamp: 'exit',
+};
+
+export interface ProfileWeek {
+  /** 0 = the last seven days. */
+  weeksAgo: number;
+  /** Hits among counted lesson attempts, per skill; null without attempts. */
+  skills: Record<ProfileSkill, { hits: number; counted: number } | null>;
+  /** Median spread of the clean laps of the week's sessions (ms); smaller is steadier. */
+  spreadMs: number | null;
+}
+
+/** `GET /api/analysis/profile`: the weeks with anything to show, oldest first. */
+export interface DriverProfile {
+  weeks: ProfileWeek[];
+}
+
+export function driverProfile(
+  lessons: readonly Pick<LessonRecord, 'exercise' | 'attempts' | 'startedAt'>[],
+  sessions: readonly { startedAt: number; spreadMs: number }[],
+  now: number,
+): DriverProfile {
+  const weekOf = (at: number) => Math.floor(Math.max(0, now - at) / WEEK_MS);
+  const weeks: ProfileWeek[] = [];
+  for (let weeksAgo = PROFILE_WEEKS - 1; weeksAgo >= 0; weeksAgo--) {
+    const skills: ProfileWeek['skills'] = { braking: null, release: null, exit: null };
+    for (const lesson of lessons) {
+      const skill = SKILL_OF_EXERCISE[lesson.exercise];
+      if (!skill || weekOf(lesson.startedAt) !== weeksAgo) continue;
+      const counted = lesson.attempts.filter(isCounted);
+      if (counted.length === 0) continue;
+      const sum = skills[skill] ?? { hits: 0, counted: 0 };
+      skills[skill] = {
+        hits: sum.hits + counted.filter(isHit).length,
+        counted: sum.counted + counted.length,
+      };
+    }
+    const spreads = sessions.filter((s) => weekOf(s.startedAt) === weeksAgo).map((s) => s.spreadMs);
+    const spreadMs = spreads.length ? Math.round(median(spreads)) : null;
+    if (spreadMs !== null || Object.values(skills).some(Boolean)) {
+      weeks.push({ weeksAgo, skills, spreadMs });
+    }
+  }
+  return { weeks };
 }

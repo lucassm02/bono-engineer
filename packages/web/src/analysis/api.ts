@@ -43,6 +43,7 @@ import type {
   CoachReportSummary,
   CoachVerifyResult,
   DeviceInfo,
+  DriverProfile,
   DrivingFocus,
   EngineerRadioLog,
   EngineerTask,
@@ -174,6 +175,9 @@ export const api = {
     get<(LessonRecord & { trackName: string | null; venue: string | null })[]>(
       '/api/lessons?limit=300',
     ),
+  profile: () => get<DriverProfile>('/api/analysis/profile'),
+  warmup: (track: string, car: number) =>
+    get<{ focus: DrivingFocus | null }>(`/api/analysis/focus?track=${enc(track)}&car=${car}`),
   lessonEffect: (id: string) =>
     get<{ effect: LessonEffect | null }>(`/api/lessons/${enc(id)}/effect`),
   lesson: () => get<{ lesson: LiveLesson | null }>('/api/lesson'),

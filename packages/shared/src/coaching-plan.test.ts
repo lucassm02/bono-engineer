@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { CornerLossReport } from './analysis.ts';
-import { lessonEffect, pickFocusLaps, raceDebrief, suggestLesson } from './coaching-plan.ts';
+import {
+  driverProfile,
+  lessonEffect,
+  pickFocusLaps,
+  raceDebrief,
+  suggestLesson,
+} from './coaching-plan.ts';
 import type { SessionEvent } from './domain.ts';
 
 const lap = (id: string, timeMs: number, startedAt = 0) => ({ id, timeMs, startedAt });
@@ -85,5 +91,24 @@ describe('lessonEffect', () => {
       afterLaps: 2,
     });
     expect(lessonEffect([300], [100, 200])).toBeNull();
+  });
+});
+
+describe('driverProfile', () => {
+  const now = 100 * 24 * 3600_000;
+  const day = 24 * 3600_000;
+  const hit = { verdict: 'hit', target: 50, measured: 50 };
+  const miss = { verdict: 'far', target: 50, measured: 90 };
+
+  it('groups attempts and spread by week, skipping empty ones', () => {
+    const lessons = [
+      { exercise: 'brakeStep', attempts: [hit, miss], startedAt: now - day },
+      { exercise: 'brakeRelease', attempts: [hit], startedAt: now - 15 * day },
+    ] as unknown as Parameters<typeof driverProfile>[0];
+    const p = driverProfile(lessons, [{ startedAt: now - day, spreadMs: 400 }], now);
+    expect(p.weeks.map((w) => w.weeksAgo)).toEqual([2, 0]);
+    expect(p.weeks[1]!.skills.braking).toEqual({ hits: 1, counted: 2 });
+    expect(p.weeks[1]!.spreadMs).toBe(400);
+    expect(p.weeks[0]!.skills.release).toEqual({ hits: 1, counted: 1 });
   });
 });

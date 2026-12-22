@@ -52,6 +52,7 @@ export {
   detectionCurvature,
 } from './corners.ts';
 export { type DiagnoseOptions, diagnoseCorner, findingText } from './findings.ts';
+export { computeStats } from './math.ts';
 export {
   type CornerWindows,
   computeCornerMetrics,
@@ -102,6 +103,7 @@ export {
   buildSessionSummary,
   CLEAN_LAP_RATIO,
   lapSlope,
+  MIN_CLEAN_LAPS,
   paceTrend,
   type SessionSummaryInput,
   type SummaryLap,

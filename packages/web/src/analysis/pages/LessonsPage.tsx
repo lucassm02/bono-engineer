@@ -32,6 +32,7 @@ import {
   nextModule,
   PASS_ATTEMPTS,
   PASS_HITS,
+  WARMUP_REPS,
 } from '@gt7/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { LiveEngineer } from '../../components/LiveEngineer.tsx';
@@ -44,7 +45,9 @@ import { setEngineerEnabled, useEngineer } from '../../state/engineer.ts';
 import { cornerLabel } from '../../views/MapView.tsx';
 import { ApiError, api } from '../api.ts';
 import { FocusCard } from '../components/FocusCard.tsx';
+import { ProfileCard } from '../components/ProfileCard.tsx';
 import { PageHead } from '../components/ui.tsx';
+import { WarmupCard } from '../components/WarmupCard.tsx';
 import { useFetch } from '../useFetch.ts';
 
 const POLL_MS = 500;
@@ -753,6 +756,7 @@ export function LessonsPage({ route }: { route: Route }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<Stored[]>([]);
+  const [warmDone, setWarmDone] = useState(0);
   const idle = lesson === null;
 
   const poll = useCallback(async () => {
@@ -830,6 +834,13 @@ export function LessonsPage({ route }: { route: Route }) {
     };
     void run(async () => (await api.startLesson(body)).lesson);
   };
+  const warm = (exercise: LessonExercise, corner: string) =>
+    void run(async () => {
+      const body = { exercise, equipment, voice, reps: WARMUP_REPS, cornerId: corner };
+      const started = (await api.startLesson(body)).lesson;
+      setWarmDone((n) => n + 1);
+      return started;
+    });
   // stopping returns the finished lesson; the screen goes back to the list
   const stop = () =>
     void run(async () => {
@@ -982,11 +993,23 @@ export function LessonsPage({ route }: { route: Route }) {
           ) : (
             <>
               <FocusCard />
+              {trackId && carCode !== null && (
+                <WarmupCard
+                  trackId={trackId}
+                  carCode={carCode}
+                  done={warmDone}
+                  titleOf={(id) => EXERCISES.find((e) => e.id === id)?.title}
+                  disabled={busy}
+                  onStart={warm}
+                  onRestart={() => setWarmDone(0)}
+                />
+              )}
               <Trail
                 modules={ACADEMY.map((m) => withTracks(m, ownTracks))}
                 lessons={history}
                 carCode={carCode}
               />
+              <ProfileCard />
               <History lessons={history} />
             </>
           )}

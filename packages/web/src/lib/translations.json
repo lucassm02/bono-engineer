@@ -5826,5 +5826,21 @@
   "Medianas de {0} e {1} voltas.": [
     "Medians of {0} and {1} laps.",
     "Medianas de {0} y {1} vueltas."
+  ],
+  "Aquecimento": ["Warm-up", "Calentamiento"],
+  "As curvas que mais custam nesta pista, {0} tentativas em cada.": [
+    "The costliest corners on this track, {0} tries on each.",
+    "Las curvas que más cuestan en esta pista, {0} intentos en cada una."
+  ],
+  "Começar o aquecimento": ["Start the warm-up", "Empezar el calentamiento"],
+  "Aquecimento feito. Repetir": ["Warm-up done. Repeat", "Calentamiento hecho. Repetir"],
+  "Soltura e volante": ["Release and steering", "Soltar el freno y volante"],
+  "Esta semana": ["This week", "Esta semana"],
+  "Há {0} sem.": ["{0} wk ago", "Hace {0} sem."],
+  "Seu perfil": ["Your profile", "Tu perfil"],
+  "Variação das voltas": ["Lap variation", "Variación de las vueltas"],
+  "Acertos nas aulas de cada semana. Na variação, quanto menor, mais constante.": [
+    "Lesson hits each week. For variation, lower is steadier.",
+    "Aciertos en las clases de cada semana. En la variación, cuanto menor, más constante."
   ]
 }

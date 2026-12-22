@@ -26,8 +26,10 @@ import {
   computeDistanceDelta,
   computeLapMetrics,
   computeMicrosectors,
+  computeStats,
   detectCorners,
   formatComparisonMarkdown,
+  MIN_CLEAN_LAPS,
   microsectorColors,
   type PreparedLap,
   pointAtDistance,
@@ -47,13 +49,16 @@ import {
   type Corner,
   cornerLossRanking,
   type DistanceDelta,
+  type DriverProfile,
   type DrivingFocus,
+  driverProfile,
   EFFECT_LAPS,
   EFFECT_MIN_LAPS,
   type EvolutionCornerPoint,
   type EvolutionDay,
   type EvolutionReport,
   type EvolutionTrend,
+  FOCUS_CLEAN_RATIO,
   type Id,
   type Lap,
   type LapAnalysis,
@@ -64,6 +69,7 @@ import {
   type LessonRecord,
   lessonEffect,
   type MicrosectorAnalysis,
+  PROFILE_WEEKS,
   pickFocusLaps,
   type ResampledTrace,
   type SectorTable,
@@ -803,19 +809,29 @@ export class AnalysisService {
    * and rule-made suggestions. Works for any stored session, open or closed; the corner and
    * consistency parts are left out (not an error) when they cannot be computed.
    */
-  async getFocus(sessionId?: Id): Promise<DrivingFocus | null> {
+  async getFocus(
+    opts: { sessionId?: Id; trackId?: Id; carCode?: number } = {},
+  ): Promise<DrivingFocus | null> {
+    const { sessionId } = opts;
     const wanted = sessionId ? this.store.getSession(sessionId) : null;
     if (sessionId && !wanted) {
       throw new AnalysisError('notFound', `Sessão ${sessionId} não encontrada.`);
     }
-    const sessions = wanted ? [wanted] : this.store.listSessions({ mode: 'live', limit: 20 });
+    // a track and car (the warm-up before driving) takes the recent laps of any session
+    const here =
+      opts.trackId && opts.carCode !== undefined
+        ? [{ id: null, trackId: opts.trackId, carCode: opts.carCode }]
+        : null;
+    const sessions = wanted
+      ? [wanted]
+      : (here ?? this.store.listSessions({ mode: 'live', limit: 20 }));
     for (const session of sessions) {
       const { trackId, carCode } = session;
       if (!trackId) continue;
       const own = this.store
         .listLapsForTrack(trackId, { carCode, validOnly: true, includeReferences: false })
         .filter(isPersonalLap);
-      const pool = own.filter((l) => l.sessionId === session.id);
+      const pool = session.id === null ? own : own.filter((l) => l.sessionId === session.id);
       const references = this.store.listReferenceLaps(trackId).filter((l) => l.carCode === carCode);
       const picked = pickFocusLaps(own, references, pool);
       if (!picked) continue;
@@ -833,6 +849,22 @@ export class AnalysisService {
       };
     }
     return null;
+  }
+
+  /** Lesson hits and lap spread, week by week. */
+  getProfile(now = Date.now()): DriverProfile {
+    const since = now - PROFILE_WEEKS * 7 * 24 * 3600_000;
+    const sessions = this.store
+      .listSessions({ mode: 'live', limit: 500 })
+      .filter((s) => s.startedAt >= since)
+      .flatMap((s) => {
+        const laps = this.store.listLaps(s.id).filter((l) => l.valid && isPersonalLap(l));
+        const best = Math.min(...laps.map((l) => l.timeMs));
+        const clean = laps.map((l) => l.timeMs).filter((t) => t <= best * FOCUS_CLEAN_RATIO);
+        const stats = clean.length >= MIN_CLEAN_LAPS ? computeStats(clean) : null;
+        return stats ? [{ startedAt: s.startedAt, spreadMs: stats.stdDev }] : [];
+      });
+    return driverProfile(this.store.listLessons({ limit: 500 }), sessions, now);
   }
 
   /** Did the lesson show up afterwards? Time lost in its corner in the laps around it. */
