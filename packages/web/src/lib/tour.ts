@@ -43,8 +43,8 @@ export const TOUR_ANCHORS = {
   lock: 'lock',
   nav: 'nav',
   trackCard: 'track-card',
-  navCompare: 'nav-compare',
-  navCapture: 'nav-capture',
+  continueCard: 'continue',
+  navCoach: 'nav-coach',
   navHelp: 'nav-help',
 } as const;
 
@@ -58,7 +58,9 @@ export function liveTourSteps(): TourStep[] {
       id: 'context',
       selector: anchor(A.contextBar),
       title: uiText('Pista e engenheiro'),
-      body: uiText('Aqui o Bono diz em que pista você está e se o engenheiro está pronto.'),
+      body: uiText(
+        'Aqui o Bono diz a pista e se o engenheiro está pronto. Ligado, ele fala na faixa do rodapé: toque nela para ver os detalhes.',
+      ),
     },
     {
       id: 'delta',
@@ -86,14 +88,14 @@ export function liveTourSteps(): TourStep[] {
       selector: anchor(A.dots),
       title: uiText('Trocar de tela'),
       body: uiText(
-        'Deslize para o lado ou use as setas para trocar de tela. Segure a tela para escolher quais mostrar.',
+        'Os pontos do rodapé mostram a tela atual. Deslize para o lado ou use as setas para trocar. Segure a tela para escolher quais mostrar.',
       ),
     },
     {
       id: 'menu',
       selector: anchor(A.menu),
       title: uiText('Menu'),
-      body: uiText('Ligue o engenheiro, troque a voz e vá para o histórico por aqui. Atalho: M.'),
+      body: uiText('Ligue o engenheiro e abra as suas pistas por aqui. Atalho: M.'),
     },
     {
       id: 'lock',
@@ -111,28 +113,34 @@ export function analysisTourSteps(): TourStep[] {
     {
       id: 'nav',
       selector: anchor(A.nav),
-      title: uiText('Barra lateral'),
-      body: uiText('Ao vivo, Início, Comparar, Gravar volta, Coach, Guia, Ajuda e Ajustes.'),
+      title: uiText('Menu'),
+      body: uiText('Ao vivo, Pistas, Coach e guia, Ajuda e Ajustes.'),
+      route: '#/home',
+    },
+    {
+      id: 'continue',
+      selector: anchor(A.continueCard),
+      title: uiText('Continuar'),
+      body: uiText(
+        'A sua última pista. Toque numa das curvas em que mais perde tempo para comparar.',
+      ),
       route: '#/home',
     },
     {
       id: 'track-card',
       selector: anchor(A.trackCard),
-      title: uiText('Cartão de pista'),
-      body: uiText('Cada pista guarda suas sessões, melhor volta e evolução.'),
+      title: uiText('Suas pistas'),
+      body: uiText(
+        'Abra uma pista para ver sessões e evolução, comparar voltas e gravar volta de replay.',
+      ),
       route: '#/home',
     },
     {
-      id: 'compare',
-      selector: anchor(A.navCompare),
-      title: uiText('Comparar voltas'),
-      body: uiText('Escolha uma volta e uma referência e veja onde está o tempo.'),
-    },
-    {
-      id: 'capture',
-      selector: anchor(A.navCapture),
-      title: uiText('Gravar volta de replay'),
-      body: uiText('Capture a volta de um piloto melhor para usar de referência.'),
+      id: 'coach',
+      selector: anchor(A.navCoach),
+      title: uiText('Coach e guia'),
+      body: uiText('Pergunte ao Coach IA sobre as suas voltas ou leia o Guia de pilotagem.'),
+      route: '#/home',
     },
     {
       id: 'help',

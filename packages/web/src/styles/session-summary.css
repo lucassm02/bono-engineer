@@ -116,3 +116,102 @@
 [data-trend="worsening"] {
   color: var(--loss);
 }
+
+/* One page per session: header, headline numbers, laps and the summary below them. */
+
+.sess {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+.sess > * {
+  margin-block: 0;
+}
+.sess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.sess-actions .a-menu > button {
+  border: 1px solid var(--line);
+  min-height: var(--ctl-h);
+}
+.sess-next {
+  display: grid;
+  gap: var(--sp-3);
+}
+.sess-next .ss-tips {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.sess-next .ss-tips li {
+  background: var(--surface-2);
+}
+.sess-laps {
+  min-width: 0;
+}
+.sess-summary {
+  gap: var(--sp-4);
+  scroll-margin-top: var(--sp-4);
+}
+.sess-summary:focus {
+  outline: none;
+}
+.sess-summary > h2 {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-lg);
+}
+.sess-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+  gap: var(--sp-4);
+}
+.sess-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.sess-col:empty {
+  display: none;
+}
+.sess-col > *,
+.ss-note-line {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .sess-summary {
+    scroll-margin-top: calc(var(--a-mtop-h) + var(--sp-2));
+  }
+}
+
+/* "Copiar resumo" is a CopyButton: line it up with the other menu items. */
+.sess-actions .a-menu-body > .a-btn {
+  justify-content: flex-start;
+}
+
+/* Phone: the kind on its own line, then the primary button next to "Mais". */
+@media (max-width: 640px) {
+  .sess-actions {
+    width: 100%;
+  }
+  .sess-actions .kind-select {
+    flex: 1 1 100%;
+  }
+  .sess-actions .kind-select select {
+    flex: 1;
+  }
+  .sess-actions > .a-btn {
+    flex: 1;
+  }
+}
+
+/* The delete confirmation wraps inside the menu instead of widening it past the screen edge. */
+.sess-actions .a-menu-body {
+  max-width: 240px;
+}
+.sess-col .a-stats {
+  margin-bottom: 0;
+}

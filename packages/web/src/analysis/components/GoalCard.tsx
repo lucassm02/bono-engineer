@@ -13,9 +13,7 @@ import { type DailyGoalSuggestion, dailyGoalSuggestion } from '../lib/dailies.ts
 import { carLabel, formatDateTime } from '../lib/labels.ts';
 import { formatLapTimeInput, parseLapTime } from '../lib/lapTime.ts';
 import { useFetch } from '../useFetch.ts';
-import { Card, ConfirmButton, ErrorBox, Loading } from './ui.tsx';
-
-const ANY_CAR = '';
+import { ConfirmButton, ErrorBox, Loading } from './ui.tsx';
 
 const MEDAL_TEXT: Record<DailyGoalSuggestion['medal'], () => string> = {
   platinum: () => uiText('Platina'),
@@ -27,14 +25,26 @@ const MEDAL_TEXT: Record<DailyGoalSuggestion['medal'], () => string> = {
 export function GoalCard({
   trackId,
   cars,
+  carCode: pageCar,
+  refreshKey = 0,
 }: {
   trackId: string;
   /** Cars driven on the track, to scope a goal to one of them. */
   cars: { carCode: number }[];
+  /** The car the page is showing, when several were driven (null otherwise). */
+  carCode: number | null;
+  /** Changes when the goal was set outside this card. */
+  refreshKey?: number;
 }) {
-  const [scope, setScope] = useState<string>(ANY_CAR);
-  const carCode = scope === ANY_CAR ? null : Number(scope);
-  const goal = useFetch(`goal:${trackId}:${scope}`, () => api.trackGoal(trackId, carCode));
+  const [open, setOpen] = useState(false);
+  const [anyCar, setAnyCar] = useState(false);
+  // The server falls back to the goal for any car when this car has none of its own.
+  const carCode = anyCar ? null : pageCar;
+  const goal = useFetch(`goal:${trackId}:${carCode ?? ''}`, () => api.trackGoal(trackId, carCode));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload only when asked from outside
+  useEffect(() => {
+    if (refreshKey > 0) goal.reload();
+  }, [refreshKey]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ message: string; slower: boolean } | null>(null);
@@ -82,76 +92,82 @@ export function GoalCard({
       ? goalProgress(data.active.targetMs, data.bestLapMs, data.baselineMs)
       : null;
 
+  const active = data?.active ?? null;
+  const percent = progress?.fraction != null ? Math.round(progress.fraction * 100) : null;
+
   return (
-    <Card
-      title={uiText('Minha meta')}
-      id="meta"
-      className="a-goal-card"
-      actions={
-        cars.length > 1 && (
-          <select
-            value={scope}
-            onChange={(e) => setScope(e.target.value)}
-            aria-label={uiText('Meta para')}
+    <section className="a-card a-goal-card" id="meta">
+      <div className="a-goal-line">
+        <h2>{uiText('Minha meta')}</h2>
+        <p className="a-goal-now">
+          {!data ? (
+            goal.error ? null : (
+              uiText('Carregando…')
+            )
+          ) : !active ? (
+            <span className="dim">{uiText('Sem meta')}</span>
+          ) : (
+            <>
+              <strong className="num">{formatLapTime(active.targetMs)}</strong>
+              <span className="num" data-tone={progress?.reached ? 'gain' : undefined}>
+                {progress === null
+                  ? '–'
+                  : progress.reached
+                    ? uiText('Batida!')
+                    : uiText('falta {0} s', formatFixed(progress.remainingMs / 1000, 3))}
+              </span>
+              {pageCar !== null && active.carCode === null && (
+                <span className="dim a-small">{uiText('Qualquer carro')}</span>
+              )}
+            </>
+          )}
+        </p>
+        {active && percent !== null && (
+          <div
+            className="a-goal-bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            aria-label={uiText('Caminho percorrido até a meta')}
           >
-            <option value={ANY_CAR}>{uiText('Qualquer carro')}</option>
-            {cars.map((c) => (
-              <option key={c.carCode} value={String(c.carCode)}>
-                {carLabel(c.carCode)}
-              </option>
-            ))}
-          </select>
-        )
-      }
-    >
+            <span style={{ width: `${percent}%` }} />
+            <em className="num">{percent}%</em>
+          </div>
+        )}
+        <button
+          type="button"
+          className="a-btn a-btn-ghost a-btn-sm a-goal-toggle"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? uiText('Fechar') : active ? uiText('Editar') : uiText('Definir')}
+        </button>
+      </div>
+
       {goal.error && !data ? (
         <ErrorBox error={goal.error} onRetry={goal.reload} compact />
-      ) : !data ? (
+      ) : !open ? null : !data ? (
         <Loading />
       ) : (
-        <>
-          {data.active ? (
-            <div className="a-goal-now">
-              <div className="a-stats">
-                <div className="a-stat" data-emph="1">
-                  <span className="a-stat-k">{uiText('Meta')}</span>
-                  <span className="a-stat-v num">{formatLapTime(data.active.targetMs)}</span>
-                </div>
-                <div className="a-stat">
-                  <span className="a-stat-k">{uiText('Sua melhor')}</span>
-                  <span className="a-stat-v num">{formatLapTime(data.bestLapMs)}</span>
-                </div>
-                <div className="a-stat">
-                  <span className="a-stat-k">{uiText('Falta')}</span>
-                  <span className="a-stat-v num" data-tone={progress?.reached ? 'gain' : undefined}>
-                    {progress === null
-                      ? '–'
-                      : progress.reached
-                        ? uiText('Batida!')
-                        : `${formatFixed(progress.remainingMs / 1000, 3)} s`}
-                  </span>
-                </div>
-              </div>
-              {progress?.fraction != null && (
-                <div
-                  className="a-goal-bar"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(progress.fraction * 100)}
-                  aria-label={uiText('Caminho percorrido até a meta')}
-                >
-                  <span style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
-                  <em className="num">{Math.round(progress.fraction * 100)}%</em>
-                </div>
-              )}
-            </div>
-          ) : (
+        <div className="a-goal-panel">
+          {!data.active && (
             <p className="dim">
               {uiText(
                 'Defina o tempo que você quer fazer nesta pista. O delta ao vivo, o engenheiro e o resumo passam a mostrar quanto falta.',
               )}
             </p>
+          )}
+          {pageCar !== null && cars.length > 1 && (
+            <select
+              className="a-goal-scope"
+              value={anyCar ? 'any' : 'car'}
+              onChange={(e) => setAnyCar(e.target.value === 'any')}
+              aria-label={uiText('Meta para')}
+            >
+              <option value="car">{carLabel(pageCar)}</option>
+              <option value="any">{uiText('Qualquer carro')}</option>
+            </select>
           )}
 
           <form
@@ -259,7 +275,7 @@ export function GoalCard({
                   label={uiText('Remover meta')}
                   question={uiText('Remover a meta?')}
                   onConfirm={async () => {
-                    await api.clearGoal(trackId, carCode);
+                    await api.clearGoal(trackId, data.active!.carCode);
                     goal.reload();
                   }}
                 />
@@ -283,8 +299,8 @@ export function GoalCard({
               </ul>
             </div>
           )}
-        </>
+        </div>
       )}
-    </Card>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 /**
- * Início: "Sessão de Suzuka terminou · ver resumo" (spec 12). A card, never a full screen: it shows
- * for the latest session that ended a short while ago and has laps, until the driver opens or
- * dismisses it.
+ * Início: "Sessão de Suzuka terminou · ver resumo" (spec 12). A compact strip in the top area of
+ * Início, never a full screen: it shows for the latest session that ended a short while ago and has
+ * laps, until the driver opens or dismisses it.
  */
 
 import { useState } from 'react';
@@ -13,7 +13,6 @@ import { api } from '../api.ts';
 import { fullTrackName } from '../lib/history.ts';
 import { shouldOfferSummary } from '../lib/sessionSummary.ts';
 import { useFetch } from '../useFetch.ts';
-import { Panel } from './Panel.tsx';
 
 const SEEN_KEY = 'bono.summary.seen';
 
@@ -37,40 +36,35 @@ export function RecentSessionCard() {
   const name = track.data ? fullTrackName(track.data) : uiText('uma pista');
 
   return (
-    <Panel
-      className="ss-home"
-      title={uiText('A sessão em {0} terminou', name)}
-      description={
-        session.bestLapMs
-          ? uiText('{0} voltas · melhor {1}', session.lapCount, formatLapTime(session.bestLapMs))
-          : uiText('{0} voltas', session.lapCount)
-      }
-      actions={
-        <>
-          <a
-            className="ui-btn"
-            data-variant="secondary"
-            data-size="sm"
-            href={routes.summary(session.id)}
-            onClick={markSeen}
-          >
-            {uiText('Ver resumo')}
-          </a>
-          <button
-            type="button"
-            className="ui-btn"
-            data-variant="ghost"
-            data-size="sm"
-            onClick={markSeen}
-          >
-            {uiText('Dispensar')}
-          </button>
-        </>
-      }
-    >
-      <p className="dim a-small">
-        {uiText('Melhor volta, ritmo, regularidade e o que fazer na próxima, numa tela só.')}
+    <div className="a-recent">
+      <p>
+        <strong>{uiText('A sessão em {0} terminou', name)}</strong>
+        <span>
+          {session.bestLapMs
+            ? uiText('{0} voltas · melhor {1}', session.lapCount, formatLapTime(session.bestLapMs))
+            : uiText('{0} voltas', session.lapCount)}
+        </span>
       </p>
-    </Panel>
+      <div className="a-actions">
+        <a
+          className="ui-btn"
+          data-variant="secondary"
+          data-size="sm"
+          href={routes.summary(session.id)}
+          onClick={markSeen}
+        >
+          {uiText('Ver resumo')}
+        </a>
+        <button
+          type="button"
+          className="ui-btn"
+          data-variant="ghost"
+          data-size="sm"
+          onClick={markSeen}
+        >
+          {uiText('Dispensar')}
+        </button>
+      </div>
+    </div>
   );
 }

@@ -86,7 +86,7 @@ export function ReadyStep({ state }: { state: SetupState }) {
         {later === 0
           ? uiText('Está tudo no lugar. Falta só a primeira volta.')
           : uiText(
-              'Pronto para pilotar. O que ficou para depois aparece na Início e em Configurações.',
+              'Pronto para pilotar. O que ficou para depois aparece em Pistas e em Configurações.',
             )}
       </p>
       <ul className="su-summary" aria-label={uiText('Resumo da configuração')}>

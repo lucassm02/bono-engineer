@@ -133,7 +133,6 @@
 .status-screen {
   position: absolute;
   inset: 0;
-  bottom: calc(var(--live-controls-bottom) + var(--live-portrait-footer-space, 48px));
   z-index: 10;
   display: flex;
   max-width: 100%;
@@ -142,26 +141,6 @@
   background: var(--surface-0);
   overflow: auto;
   touch-action: pan-y;
-}
-.app:has(> .status-screen[data-kind="menu"]) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto calc(var(--safe-b) + var(--engineer-bottom-gap));
-}
-.status-screen[data-kind="menu"] {
-  position: relative;
-  inset: auto;
-  grid-area: 1 / 1;
-}
-.status-screen[data-kind="menu"] ~ .engineer-hud {
-  position: relative;
-  inset: auto;
-  grid-area: 2 / 1;
-  justify-self: center;
-  width: 520px;
-  transform: none;
-  border: 0;
-  box-shadow: none;
 }
 .status-menu {
   display: grid;
@@ -210,9 +189,6 @@
   }
   .status-menu-icon {
     display: none;
-  }
-  .status-screen[data-kind="menu"] ~ .engineer-hud {
-    padding-block: var(--sp-2);
   }
 }
 .status-icon {

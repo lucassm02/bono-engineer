@@ -493,7 +493,7 @@ export function CapturePage() {
       <PageHead
         back={
           dailyId === null
-            ? { href: routes.home(), label: uiText('Voltar ao Início') }
+            ? { href: routes.home(), label: uiText('Voltar a Pistas') }
             : { href: routes.dailies(), label: uiText('Voltar às corridas diárias') }
         }
         title={uiText('Gravar volta de replay')}

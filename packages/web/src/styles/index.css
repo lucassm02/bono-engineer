@@ -87,11 +87,17 @@ button {
   inset: 0;
   overflow: hidden;
   background: var(--surface-0);
+  /* linha 1: as telas; linha 2: o rodapé (selos, engenheiro, pontos, controles) */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
 .carousel {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;
@@ -126,7 +132,7 @@ button {
   --pad-x: min(2.2cqw, 2.8cqh);
   position: absolute;
   inset: 0;
-  padding: var(--safe-t) var(--safe-r) calc(var(--live-controls-bottom) + 46px) var(--safe-l);
+  padding: var(--safe-t) var(--safe-r) var(--sp-1) var(--safe-l);
   display: grid;
   gap: min(2.2cqh, 1.6cqw);
   min-height: 0;
@@ -229,12 +235,36 @@ button {
   gap: var(--sp-2);
 }
 
-/* Pontos de navegação: pílula flutuante; alvo de toque de 44 px por dentro do ::after. */
+/* Rodapé único, no fluxo: selos | engenheiro | pontos | controles. */
+.live-footer {
+  position: relative;
+  grid-area: 2 / 1;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "badges engineer dots controls";
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-1) var(--safe-r) var(--safe-b) var(--safe-l);
+}
+.live-footer > .live-controls {
+  position: static;
+  grid-area: controls;
+}
+/* telas cheias terminam onde o rodapé começa (absolutas: o fim da área precisa ser explícito) */
+.app > .status-screen,
+.app > .prerace {
+  grid-area: 1 / 1 / 2 / 2;
+}
+
+/* Pontos de navegação: pílula; alvo de toque de 44 px por dentro do ::after. */
 .dots {
-  position: absolute;
-  left: 50%;
-  bottom: var(--safe-b);
-  transform: translateX(-50%);
+  position: relative;
+  grid-area: dots;
+  justify-self: end;
+  min-width: 0;
+  max-width: min(300px, 24vw);
   display: flex;
   align-items: center;
   height: 28px;
@@ -242,11 +272,11 @@ button {
   border: 1px solid var(--line-soft);
   border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--surface-2) 82%, transparent);
-  backdrop-filter: blur(6px);
-  z-index: 15;
 }
 .dot {
   position: relative;
+  min-width: 0;
+  flex: 0 1 24px;
   width: 24px;
   height: 26px;
   padding: 0;
@@ -263,7 +293,7 @@ button {
 }
 .dot::before {
   content: "";
-  width: 8px;
+  width: min(8px, 80%);
   height: 8px;
   border-radius: var(--r-pill);
   background: var(--line-strong);
@@ -377,45 +407,49 @@ button {
 }
 
 .badges {
-  position: absolute;
-  left: var(--safe-l);
-  bottom: var(--safe-b);
+  grid-area: badges;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2);
-  z-index: 15;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+  max-width: clamp(60px, 22vw, 360px);
   pointer-events: none;
 }
+/* o aviso de replay entra na fileira em vez de flutuar sobre a tela */
+.live-footer .replay-notice {
+  position: static;
+}
 
-@media (max-width: 600px) {
-  .app {
-    --live-portrait-footer-space: 88px;
-  }
-  .view {
-    padding-bottom: calc(var(--live-controls-bottom) + var(--live-portrait-footer-space));
+/* Em pé (celular e tablet): o engenheiro ganha uma linha inteira do rodapé. */
+@media (max-width: 599px), (max-width: 899px) and (min-height: 600px) {
+  .live-footer {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "engineer engineer engineer"
+      "badges dots controls";
   }
   .dots {
-    left: var(--safe-l);
-    right: calc(var(--safe-r) + 3 * (var(--live-control-size) + var(--live-control-gap)));
-    width: fit-content;
-    max-width: calc(
-      100% -
-      var(--safe-l) -
-      var(--safe-r) -
-      3 *
-      (var(--live-control-size) + var(--live-control-gap))
-    );
-    margin-inline: auto;
-    transform: none;
-  }
-  .dot {
-    min-width: 0;
-    flex: 0 1 24px;
+    justify-self: center;
+    max-width: 100%;
   }
   .badges {
-    bottom: calc(var(--live-controls-bottom) + var(--live-control-size) + var(--sp-2));
-    right: var(--safe-r);
-    align-items: center;
+    max-width: 32vw;
+  }
+}
+
+/* Celular em pé: os pontos ganham a própria linha (cabem as 11 telas); selos ao lado dos botões. */
+@media (max-width: 599px) {
+  .live-footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "engineer engineer"
+      "dots dots"
+      "badges controls";
+    row-gap: var(--sp-1);
+  }
+  .badges {
+    max-width: 100%;
   }
 }
 
@@ -821,9 +855,6 @@ button {
   .race-sectors .sector-delta {
     margin-left: 0;
   }
-  .app:has(.engineer-hud) .race-delta-value {
-    font-size: min(17cqw, 9cqh);
-  }
   @container live-slide (max-height: 650px) {
     .corrida .race-delta-value {
       font-size: min(15cqw, 8cqh);
@@ -838,6 +869,65 @@ button {
     .corrida .time-cell .num {
       font-size: clamp(12px, 4.5cqw, 18px);
     }
+  }
+}
+
+/* Celular deitado (pouca altura): menos blocos, e o número mede o próprio cartão (rótulo dentro). */
+@media (orientation: landscape) and (max-height: 480px) {
+  .corrida {
+    grid-template-columns: 1.3fr 0.62fr 0.9fr;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "lights lights lights"
+      "meta meta meta"
+      "delta gear speed"
+      "bar bar bar"
+      "times sectors sectors";
+  }
+  .race-delta,
+  .race-gear,
+  .race-speed {
+    container-type: size;
+    min-height: 0;
+    overflow: hidden;
+    gap: 0;
+    padding-block: var(--sp-1);
+  }
+  .race-delta-value {
+    font-size: min(24cqw, 68cqh);
+  }
+  .gear-value {
+    font-size: min(70cqw, 80cqh);
+  }
+  .speed-value {
+    font-size: min(42cqw, 68cqh);
+  }
+  .race-bar .delta-bar-scale {
+    display: none;
+  }
+  .race-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* sobram prevista e última */
+  .time-cell:nth-child(2),
+  .time-cell:nth-child(4) {
+    display: none;
+  }
+  .race-sectors {
+    font-size: clamp(14px, 2.6cqw, 24px);
+  }
+  .race-sectors .sector {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding-inline: var(--sp-2);
+  }
+  .race-sectors .sector-delta {
+    margin-left: 0;
+  }
+  .race-sectors .sector-name {
+    line-height: 1.1;
   }
 }
 
@@ -1537,13 +1627,6 @@ button {
 /* uPlot herda a fonte do painel */
 .inputs-chart .u-wrap {
   background: transparent;
-}
-
-/* Retrato: pontos e cadeado ganham uma faixa própria sob o conteúdo. */
-@container (orientation: portrait) {
-  .view {
-    padding-bottom: calc(var(--live-controls-bottom) + var(--live-portrait-footer-space, 46px));
-  }
 }
 
 .area-loading {

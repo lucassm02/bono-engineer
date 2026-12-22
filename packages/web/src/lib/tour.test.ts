@@ -40,7 +40,7 @@ function declaredAnchors(): Set<string> {
     for (const m of text.matchAll(/data-tour=(?:"([^"]+)"|\{[^}]*?'([^']+)')/g)) {
       found.add(m[1] ?? m[2] ?? '');
     }
-    // anchors passed through a field (`tour: 'nav-compare'` in the navigation tables)
+    // anchors passed through a field (`tour: 'nav-coach'` in the navigation tables)
     for (const m of text.matchAll(/\btour:\s*'([^']+)'/g)) found.add(m[1] ?? '');
   }
   return found;

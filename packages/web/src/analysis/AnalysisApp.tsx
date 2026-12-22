@@ -68,62 +68,40 @@ const LIVE: NavItem = {
 const MAIN_NAV: NavItem[] = [
   {
     icon: 'home',
-    names: ['home', 'sessions', 'session', 'summary', 'weekly', 'track', 'replay'],
+    // Comparing, replaying and recording are reached from a track, so they belong here.
+    names: [
+      'home',
+      'sessions',
+      'session',
+      'summary',
+      'weekly',
+      'track',
+      'replay',
+      'compare',
+      'capture',
+      'dailies',
+    ],
     href: routes.home(),
     get label() {
-      return uiText('Início');
+      return uiText('Pistas');
     },
     get short() {
-      return uiText('Início');
-    },
-  },
-  {
-    icon: 'compare',
-    tour: 'nav-compare',
-    names: ['compare'],
-    href: routes.compare({}),
-    get label() {
-      return uiText('Comparar voltas');
-    },
-    get short() {
-      return uiText('Comparar');
-    },
-  },
-  {
-    icon: 'capture',
-    tour: 'nav-capture',
-    names: ['capture'],
-    href: routes.capture(),
-    get label() {
-      return uiText('Gravar volta de replay');
-    },
-    get short() {
-      return uiText('Gravar');
+      return uiText('Pistas');
     },
   },
   {
     icon: 'coach',
-    names: ['coach'],
+    tour: 'nav-coach',
+    names: ['coach', 'guide'],
     href: routes.coach(),
     get label() {
-      return uiText('Coach IA');
+      return uiText('Coach e guia');
     },
     short: 'Coach',
   },
-  {
-    icon: 'guide',
-    names: ['guide'],
-    href: routes.guide(),
-    get label() {
-      return uiText('Guia de pilotagem');
-    },
-    get short() {
-      return uiText('Guia');
-    },
-  },
 ];
 
-/** Desktop: above Settings, at the foot of the sidebar. Phone: a button in the header (the bottom bar keeps its 7 items). */
+/** Above Settings, at the foot of the sidebar; on the phone, one of the 5 items of the bottom bar. */
 const HELP: NavItem = {
   icon: 'help',
   tour: 'nav-help',
@@ -230,7 +208,7 @@ function NotFound() {
       <p>{uiText('Esse endereço não existe na área de análise.')}</p>
       <div className="a-actions">
         <a className="a-btn" href={routes.home()}>
-          {uiText('Ir para o início')}
+          {uiText('Ir para Pistas')}
         </a>
         <a className="a-btn a-btn-ghost" href={routes.live()}>
           {uiText('Voltar à tela ao vivo')}
@@ -292,6 +270,21 @@ function NavLink({ item, route, className }: { item: NavItem; route: Route; clas
   );
 }
 
+/** "Coach e guia" is one menu item with two pages: this switch goes from one to the other. */
+function CoachGuideSwitch({ route }: { route: Route }) {
+  if (route.name !== 'coach' && route.name !== 'guide') return null;
+  return (
+    <nav className="ui-tabs a-coach-switch" aria-label={uiText('Coach e guia')}>
+      <a href={routes.coach()} aria-current={route.name === 'coach' ? 'page' : undefined}>
+        {uiText('Coach IA')}
+      </a>
+      <a href={routes.guide()} aria-current={route.name === 'guide' ? 'page' : undefined}>
+        {uiText('Guia de pilotagem')}
+      </a>
+    </nav>
+  );
+}
+
 /** `?` opens the help center, the same key as in the live dashboard (not while typing). */
 function useHelpKey(): void {
   useEffect(() => {
@@ -338,7 +331,7 @@ export default function AnalysisApp({ route }: { route: Route }) {
           {MAIN_NAV.map((n) => (
             <NavLink key={n.label} item={n} route={route} />
           ))}
-          <NavLink item={HELP} route={route} className="a-nav-end a-nav-help" />
+          <NavLink item={HELP} route={route} className="a-nav-end" />
           <a className="a-nav-phone" href={routes.config('remote-access')}>
             <Icon name="remote" size={22} />
             <span>{uiText('Abrir no celular')}</span>
@@ -354,17 +347,9 @@ export default function AnalysisApp({ route }: { route: Route }) {
           <ProductBrand />
         </a>
         <ConnectionPill />
-        <a
-          className="ui-icon-btn a-help-btn"
-          href={HELP.href}
-          data-tour={HELP.tour}
-          aria-label={uiText('Abrir a ajuda')}
-          aria-current={route.name === 'help' ? 'page' : undefined}
-        >
-          <Icon name="help" size={22} />
-        </a>
       </header>
       <main className="a-main">
+        <CoachGuideSwitch route={route} />
         <PageBoundary resetKey={`${route.name}/${route.params.id ?? ''}`}>
           {page(route)}
         </PageBoundary>

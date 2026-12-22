@@ -8,7 +8,7 @@ import {
   localizedRadioUtterance,
   type RadioStepEnv,
 } from '@gt7/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../analysis/api.ts';
 import { radioOutputLatencyMs } from '../lib/engineerClips.ts';
 import { getLanguage, t as uiText } from '../lib/i18n.ts';
@@ -88,6 +88,8 @@ function EngineerHud() {
   const [note, setNote] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [localAudioReady, setLocalAudioReady] = useState(engineerAudioReady);
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
   const visible = useEngineer((s) => s.hudVisible);
   const muted = useEngineer((s) => s.muted);
   const controls = useEngineer((s) => s.controls);
@@ -270,6 +272,26 @@ function EngineerHud() {
     };
   }, [suspend]);
 
+  // The details panel is opened by the driver; tapping elsewhere or Esc closes it.
+  useEffect(() => {
+    if (!visible) setOpen(false);
+  }, [visible]);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [open]);
+
   // Hide only the overlay. This component still receives frames and plays the radio.
   if (!visible) return null;
 
@@ -298,76 +320,101 @@ function EngineerHud() {
           ? 'Sem telemetria'
           : (display?.label ?? note ?? (racing ? audioStatus : view.text)),
       );
+  // Something the driver must know about the radio itself (muted, locked audio, elsewhere).
+  const audioAlert = audioStatus !== 'Rádio ativo' && audioStatus !== 'Rádio ativo · Discord';
+  const sub = display && note ? uiText(note) : audioAlert ? uiText(audioStatus) : null;
+  const tone = display ? 'call' : noSignal || audioAlert ? 'warn' : 'ok';
   return (
     <aside
       className="engineer-hud"
+      ref={rootRef}
       data-action={display?.kind}
+      data-open={open ? '1' : '0'}
       aria-label={uiText('Engenheiro ao vivo')}
     >
-      <div className="engineer-hud-content">
-        <span className="engineer-hud-mode">{uiText('Engenheiro · {0}', mode)}</span>
-        <div className="engineer-hud-call">
-          <strong>{callLabel}</strong>
-          {display?.meters != null && <b className="engineer-hud-distance">{display.meters} m</b>}
-        </div>
-        {(!racing || noSignal || note) && <small>{uiText(audioStatus)}</small>}
-        {display && note && <small>{uiText(note)}</small>}
-        {!racing && !display && view.detail && <small>{uiText(view.detail)}</small>}
-        {pending && !display && <small>{uiText('Nova referência na próxima volta')}</small>}
-        {training && trainingEnabled && controls.trainingProfile !== 'free' && (
-          <small>
-            {`${uiText('Treino ·')} `}
-            {training.laps.length}/{TRAINING_LAPS}
-            {` ${uiText('voltas válidas')}`}
-          </small>
-        )}
-      </div>
       <button
         type="button"
+        className="engineer-strip"
         data-no-gesture
-        className="ui-btn engineer-hud-settings"
-        data-variant="ghost"
-        data-size="sm"
-        onClick={openEngineerMenu}
+        aria-expanded={open}
+        title={uiText('Detalhes do engenheiro')}
+        onClick={() => setOpen((o) => !o)}
       >
-        <Icon name="config" size={18} />
-        {uiText('Ajustar engenheiro')}
+        <span className="engineer-strip-dot" data-tone={tone} aria-hidden="true" />
+        <span className="engineer-strip-text">
+          <strong>{callLabel}</strong>
+          {sub && sub !== callLabel && <small>{sub}</small>}
+        </span>
+        {display?.meters != null && <b className="engineer-hud-distance">{display.meters} m</b>}
+        <Icon name="chevron-down" size={18} />
       </button>
-      {!racing && !display && view.action === 'recordReplay' && (
-        <a
-          className="ui-btn engineer-hud-action"
-          data-variant="secondary"
-          data-size="sm"
-          data-no-gesture
-          href={routes.capture()}
-        >
-          {uiText('Gravar volta de replay')}
-        </a>
-      )}
-      {!racing && !display && view.action === 'pickReference' && (
-        <button
-          type="button"
-          data-no-gesture
-          className="ui-btn engineer-hud-action"
-          data-variant="secondary"
-          data-size="sm"
-          onClick={toggleMenu}
-        >
-          {uiText('Escolher outra referência')}
-        </button>
-      )}
-      {canRequestSummary && (
-        <button
-          type="button"
-          data-no-gesture
-          className="ui-btn engineer-hud-action"
-          data-variant="secondary"
-          data-size="sm"
-          disabled={view.key === 'noSignal' || view.key === 'waitingLap'}
-          onClick={() => radioEngine.requestSummary()}
-        >
-          {uiText('Pedir resumo')}
-        </button>
+      {open && (
+        <div className="engineer-panel" data-no-gesture>
+          <span className="engineer-hud-mode">{uiText('Engenheiro · {0}', mode)}</span>
+          <strong className="engineer-panel-call">{callLabel}</strong>
+          <small>{uiText(audioStatus)}</small>
+          {display && note && <small>{uiText(note)}</small>}
+          {!racing && !display && view.detail && <small>{uiText(view.detail)}</small>}
+          {pending && !display && <small>{uiText('Nova referência na próxima volta')}</small>}
+          {training && trainingEnabled && controls.trainingProfile !== 'free' && (
+            <small>
+              {`${uiText('Treino ·')} `}
+              {training.laps.length}/{TRAINING_LAPS}
+              {` ${uiText('voltas válidas')}`}
+            </small>
+          )}
+          <div className="engineer-panel-actions">
+            {canRequestSummary && (
+              <button
+                type="button"
+                className="ui-btn engineer-hud-action"
+                data-variant="secondary"
+                data-size="sm"
+                disabled={view.key === 'noSignal' || view.key === 'waitingLap'}
+                onClick={() => radioEngine.requestSummary()}
+              >
+                {uiText('Pedir resumo')}
+              </button>
+            )}
+            {!racing && !display && view.action === 'recordReplay' && (
+              <a
+                className="ui-btn engineer-hud-action"
+                data-variant="secondary"
+                data-size="sm"
+                href={routes.capture()}
+              >
+                {uiText('Gravar volta de replay')}
+              </a>
+            )}
+            {!racing && !display && view.action === 'pickReference' && (
+              <button
+                type="button"
+                className="ui-btn engineer-hud-action"
+                data-variant="secondary"
+                data-size="sm"
+                onClick={() => {
+                  setOpen(false);
+                  toggleMenu();
+                }}
+              >
+                {uiText('Escolher outra referência')}
+              </button>
+            )}
+            <button
+              type="button"
+              className="ui-btn engineer-hud-settings"
+              data-variant="ghost"
+              data-size="sm"
+              onClick={() => {
+                setOpen(false);
+                openEngineerMenu();
+              }}
+            >
+              <Icon name="config" size={18} />
+              {uiText('Ajustar engenheiro')}
+            </button>
+          </div>
+        </div>
       )}
     </aside>
   );

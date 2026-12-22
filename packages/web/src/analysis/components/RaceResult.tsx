@@ -2,7 +2,6 @@
 
 import type { Session, SessionEvent } from '@gt7/shared';
 import { t as uiText } from '../../lib/i18n.ts';
-import { api } from '../api.ts';
 import {
   gainedText,
   impactCount,
@@ -12,8 +11,8 @@ import {
   raceHeadline,
   timelineRows,
 } from '../lib/race.ts';
-import { useFetch } from '../useFetch.ts';
 import { Panel } from './Panel.tsx';
+import { lapDigest } from './session/raceDigest.ts';
 
 const W = 600;
 const H = 140;
@@ -71,12 +70,11 @@ export function PositionChart({
   );
 }
 
-export function RaceResult({ session }: { session: Session }) {
-  const race = useFetch(`race:${session.id}`, () => api.sessionRace(session.id));
-  const events = race.data?.events ?? [];
-  const s = race.data?.session ?? session;
+export function RaceResult({ session, events }: { session: Session; events: SessionEvent[] }) {
+  const s = session;
   const gained = placesGained(s);
   const rows = timelineRows(events);
+  const digest = lapDigest(events);
   const impacts = events.filter((e) => e.kind === 'impact');
   const total = impactCount(events);
   return (
@@ -104,16 +102,39 @@ export function RaceResult({ session }: { session: Session }) {
             </span>
           )}
         </p>
-        <PositionChart points={positionSeries(events)} impacts={impacts} cars={s.fieldSize ?? 0} />
+        <div className="race-body">
+          <PositionChart
+            points={positionSeries(events)}
+            impacts={impacts}
+            cars={s.fieldSize ?? 0}
+          />
+          {digest.length > 0 && (
+            <ul className="race-digest">
+              {digest.map((d) => (
+                <li key={d.lap}>
+                  <span className="race-timeline-lap">{uiText('Volta {0}', d.lap)}</span>
+                  {d.parts.map((p) => (
+                    <span key={p.key} data-tone={p.tone}>
+                      {p.text}
+                    </span>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {rows.length > 0 && (
-          <ul className="race-timeline">
-            {rows.map((r) => (
-              <li key={r.id} data-tone={r.tone} data-kind={r.kind}>
-                <span className="race-timeline-lap">{uiText('Volta {0}', r.lap)}</span>
-                <span>{r.text}</span>
-              </li>
-            ))}
-          </ul>
+          <details className="race-all">
+            <summary>{uiText('Ver todos os eventos ({0})', rows.length)}</summary>
+            <ul className="race-timeline">
+              {rows.map((r) => (
+                <li key={r.id} data-tone={r.tone} data-kind={r.kind}>
+                  <span className="race-timeline-lap">{uiText('Volta {0}', r.lap)}</span>
+                  <span>{r.text}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </div>
     </Panel>

@@ -39,52 +39,22 @@ const AREAS: readonly Entry[] = [
   {
     icon: 'home',
     get label() {
-      return uiText('Início');
+      return uiText('Pistas');
     },
     get hint() {
-      return uiText('Suas pistas, sessões e voltas');
+      return uiText('Sessões, voltas e comparação');
     },
     href: routes.home(),
   },
   {
-    icon: 'compare',
-    get label() {
-      return uiText('Comparar voltas');
-    },
-    get hint() {
-      return uiText('Curva a curva, com gráficos');
-    },
-    href: routes.compare({}),
-  },
-  {
-    icon: 'capture',
-    get label() {
-      return uiText('Gravar volta de replay');
-    },
-    get hint() {
-      return uiText('Gravar a volta de um replay');
-    },
-    href: routes.capture(),
-  },
-  {
     icon: 'coach',
     get label() {
-      return uiText('Coach de IA');
+      return uiText('Coach e guia');
     },
     get hint() {
-      return uiText('Análise e dicas da sua sessão');
+      return uiText('Coach IA e guia de pilotagem');
     },
     href: routes.coach(),
-  },
-  {
-    icon: 'guide',
-    get label() {
-      return uiText('Guia de pilotagem');
-    },
-    get hint() {
-      return uiText('Técnicas por classe de carro');
-    },
-    href: routes.guide(),
   },
 ];
 
@@ -138,7 +108,7 @@ export function MenuButton() {
       className="ui-icon-btn live-menu-btn"
       data-no-gesture
       data-tour="menu"
-      aria-label={uiText('Menu: histórico, comparação, gravar volta e ajustes')}
+      aria-label={uiText('Menu: pistas, coach e ajustes')}
       title={uiText('Menu (tecla M)')}
       aria-haspopup="dialog"
       aria-expanded={open}

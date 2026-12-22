@@ -1,4 +1,4 @@
-/* Resumo da semana: lista por pista, imagem para compartilhar e cartão da Início. */
+/* Resumo da semana: lista por pista e imagem para compartilhar. */
 
 .ws-tracks {
   display: grid;
@@ -51,9 +51,4 @@
   height: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-}
-.ws-home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
 }

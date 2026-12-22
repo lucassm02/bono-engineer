@@ -396,10 +396,6 @@
   "Alvo: volta de referência": ["Target: reference lap", "Objetivo: vuelta de referencia"],
   "Analisando…": ["Analysing…", "Analizando…"],
   "Analisar volta": ["Analyse lap", "Analizar vuelta"],
-  "Análise e dicas da sua sessão": [
-    "Session analysis and advice",
-    "Análisis y consejos de tu sesión"
-  ],
   "Análise indisponível": ["Analysis unavailable", "Análisis no disponible"],
   "Andamento da captura": ["Capture progress", "Progreso de captura"],
   "Antecipação": ["Call lead time", "Anticipación"],
@@ -575,7 +571,6 @@
   "Calculando microssetores": ["Calculating microsectors", "Calculando microsectores"],
   "Calmo": ["Slow", "Lento"],
   "Cancelar": ["Cancel", "Cancelar"],
-  "Gravar": ["Record", "Grabar"],
   "Captura automática de sessões": ["Automatic session capture", "Captura automática de sesiones"],
   "Gravação da volta de replay em andamento": [
     "Replay lap recording in progress",
@@ -665,7 +660,6 @@
     "Elige una curva para ampliar las gráficas y el mapa."
   ],
   "Clique para renomear": ["Click to rename", "Haz clic para renombrar"],
-  "Coach de IA": ["AI Coach", "Coach IA"],
   "Coach IA": ["AI Coach", "Coach IA"],
   "Coach IA (Claude)": ["AI Coach (Claude)", "Coach IA (Claude)"],
   "Codex (com o app aberto — inclui o estado ao vivo)": [
@@ -875,7 +869,6 @@
   "Corrida": ["Race", "Carrera"],
   "Curva": ["Corner", "Curva"],
   "Curva a curva": ["Corner by corner", "Curva por curva"],
-  "Curva a curva, com gráficos": ["Corner by corner with charts", "Curva por curva con gráficas"],
   "Curva e chamada": ["Corner and call", "Curva y llamada"],
   "Curva-chave": ["Key corner", "Curva clave"],
   "Curvas": ["Corners", "Curvas"],
@@ -1278,10 +1271,6 @@
   "Gravando · {0}": ["Recording · {0}", "Grabando · {0}"],
   "Gravando a volta": ["Recording lap", "Grabando vuelta"],
   "Gravando a volta…": ["Recording lap…", "Grabando vuelta…"],
-  "Gravar a volta de um replay": [
-    "Record a lap from a replay",
-    "Grabar una vuelta de una repetición"
-  ],
   "Gravar sessões automaticamente": [
     "Record sessions automatically",
     "Grabar sesiones automáticamente"
@@ -1291,7 +1280,6 @@
     "Save all packets (~20 KB/s) for reprocessing and .gt7rec downloads. This uses disk space.",
     "Guarda todos los paquetes (~20 KB/s) para reprocesarlos y descargar archivos .gt7rec. Esto ocupa espacio en disco."
   ],
-  "Guia": ["Guide", "Guía"],
   "Guia de pilotagem": ["Driving guide", "Guía de conducción"],
   "Guinada": ["Yaw", "Guiñada"],
   "há {0} {1}": ["{0} {1} ago", "hace {0} {1}"],
@@ -1366,7 +1354,6 @@
   "Interrompido.": ["Stopped.", "Interrumpido."],
   "inválida": ["invalid", "no válida"],
   "Inválida": ["Invalid", "No válida"],
-  "Ir para o início": ["Go to home", "Ir al inicio"],
   "Ir para o painel ao vivo": ["Go to live dashboard", "Ir al panel en directo"],
   "Largura": ["Width", "Ancho"],
   "Latência": ["Latency", "Latencia"],
@@ -1483,10 +1470,6 @@
   "Melhores voltas": ["Best laps", "Mejores vueltas"],
   "Melhorou {0} s": ["Improved by {0} s", "Mejoró {0} s"],
   "Menu ·": ["Menu ·", "Menú ·"],
-  "Menu: histórico, comparação, captura e ajustes": [
-    "Menu: history, comparison, capture and settings",
-    "Menú: historial, comparación, captura y ajustes"
-  ],
   "mês": ["month", "mes"],
   "meses": ["months", "meses"],
   "Meta por volta, em segundos": [
@@ -2447,10 +2430,6 @@
     "Your tracks will appear here",
     "Tus circuitos aparecerán aquí"
   ],
-  "Suas pistas, sessões e voltas": [
-    "Your tracks, sessions and laps",
-    "Tus circuitos, sesiones y vueltas"
-  ],
   "Suas sessões, voltas e gravações ficam só neste PC.": [
     "Sessions, laps and recordings stay on this PC.",
     "Las sesiones, las vueltas y las grabaciones quedan en este PC."
@@ -2462,7 +2441,6 @@
     "Tiempos de vueltas y sectores de la sesión"
   ],
   "Tanque abaixo de 10%.": ["Fuel tank below 10%.", "Depósito por debajo del 10 %."],
-  "Técnicas por classe de carro": ["Techniques by car class", "Técnicas por clase de coche"],
   "Tela": ["View", "Vista"],
   "Tela anterior": ["Previous view", "Vista anterior"],
   "Tela atual": ["Current view", "Vista actual"],
@@ -2560,10 +2538,6 @@
   "Todas as marcas": ["All makes", "Todas las marcas"],
   "Todas as marcas do jogo": ["All makes in the game", "Todas las marcas del juego"],
   "Todas as sessões": ["All sessions", "Todas las sesiones"],
-  "Todas as sessões em ordem de data. Para ver por pista, volte ao início.": [
-    "All sessions by date. Return home to browse by track.",
-    "Todas las sesiones por fecha. Vuelve al inicio para verlas por circuito."
-  ],
   "todos": ["all", "todos"],
   "Todos": ["All", "Todos"],
   "Todos os carros da {0}": ["All {0} cars", "Todos los coches de {0}"],
@@ -2800,7 +2774,6 @@
     "Vuelta sin la referencia del entrenamiento. Comprueba la referencia antes de continuar."
   ],
   "Voltar": ["Back", "Atrás"],
-  "Voltar ao Início": ["Back to Home", "Volver a Inicio"],
   "Voltar às corridas diárias": ["Back to Daily Races", "Volver a las carreras diarias"],
   "Voltar ao automático": ["Return to automatic", "Volver a automático"],
   "Voltar à tela ao vivo": ["Back to Live", "Volver a En directo"],
@@ -3591,10 +3564,6 @@
     "No se pudo cambiar el dispositivo."
   ],
   "Mais opções": ["More options", "Más opciones"],
-  "Menu: histórico, comparação, gravar volta e ajustes": [
-    "Menu: history, comparison, record a lap and settings",
-    "Menú: historial, comparación, grabar vuelta y ajustes"
-  ],
   "Menu (tecla M)": ["Menu (key M)", "Menú (tecla M)"],
   "Menu": ["Menu", "Menú"],
   "Ajuda": ["Help", "Ayuda"],
@@ -3691,10 +3660,6 @@
     "Everything is in place. Only the first lap is missing.",
     "Todo está en su sitio. Solo falta la primera vuelta."
   ],
-  "Pronto para pilotar. O que ficou para depois aparece na Início e em Configurações.": [
-    "Ready to drive. Whatever was left for later shows up on Home and in Settings.",
-    "Listo para pilotar. Lo que quedó para después aparece en Inicio y en Configuración."
-  ],
   "Resumo da configuração": ["Setup summary", "Resumen de la configuración"],
   "Depois": ["Later", "Después"],
   "Novidades no Bono": ["What’s new in Bono", "Novedades en Bono"],
@@ -3735,10 +3700,6 @@
     "Da otra vuelta o graba una vuelta de repetición para comparar."
   ],
   "Sua primeira sessão foi salva": ["Your first session was saved", "Tu primera sesión se guardó"],
-  "Ela já está no Início, na pista certa.": [
-    "It’s already on Home, under the right track.",
-    "Ya está en Inicio, en el circuito correcto."
-  ],
   "Fechar a dica": ["Close the tip", "Cerrar el consejo"],
   "Reconhecer a pista": ["Recognise the track", "Reconocer el circuito"],
   "fala neste aparelho": ["speaks on this device", "habla en este dispositivo"],
@@ -3793,10 +3754,6 @@
     "Windows impidió esta acción. Inténtalo de nuevo o reinicia Bono."
   ],
   "Pista e engenheiro": ["Track and engineer", "Circuito e ingeniero"],
-  "Aqui o Bono diz em que pista você está e se o engenheiro está pronto.": [
-    "Here Bono tells you which track you’re on and whether the engineer is ready.",
-    "Aquí Bono te dice en qué circuito estás y si el ingeniero está listo."
-  ],
   "O delta": ["The delta", "El delta"],
   "Verde: você está mais rápido que a referência. Vermelho: mais lento.": [
     "Green: you’re faster than the reference. Red: slower.",
@@ -3812,32 +3769,10 @@
     "Cada sector muestra la diferencia con tu mejor vuelta."
   ],
   "Trocar de tela": ["Change screen", "Cambiar de pantalla"],
-  "Deslize para o lado ou use as setas para trocar de tela. Segure a tela para escolher quais mostrar.": [
-    "Swipe sideways or use the arrows to change screen. Hold the screen to choose which ones to show.",
-    "Desliza hacia el lado o usa las flechas para cambiar de pantalla. Mantén pulsada la pantalla para elegir cuáles mostrar."
-  ],
-  "Ligue o engenheiro, troque a voz e vá para o histórico por aqui. Atalho: M.": [
-    "Turn on the engineer, change the voice and go to history from here. Shortcut: M.",
-    "Activa el ingeniero, cambia la voz y ve al historial desde aquí. Atajo: M."
-  ],
   "Cadeado": ["Padlock", "Candado"],
   "Trava os gestos durante a volta. Segure para destravar.": [
     "Locks gestures during the lap. Hold to unlock.",
     "Bloquea los gestos durante la vuelta. Mantén pulsado para desbloquear."
-  ],
-  "Barra lateral": ["Sidebar", "Barra lateral"],
-  "Cartão de pista": ["Track card", "Tarjeta de circuito"],
-  "Cada pista guarda suas sessões, melhor volta e evolução.": [
-    "Each track keeps its sessions, best lap and progress.",
-    "Cada circuito guarda sus sesiones, mejor vuelta y evolución."
-  ],
-  "Escolha uma volta e uma referência e veja onde está o tempo.": [
-    "Pick a lap and a reference and see where the time is.",
-    "Elige una vuelta y una referencia y mira dónde está el tiempo."
-  ],
-  "Capture a volta de um piloto melhor para usar de referência.": [
-    "Record a better driver’s lap to use as a reference.",
-    "Graba la vuelta de un piloto mejor para usarla de referencia."
   ],
   "concluído": ["done", "completado"],
   "pulado": ["skipped", "saltado"],
@@ -3891,10 +3826,6 @@
   ],
   "Ajuda sobre {0}": ["Help on {0}", "Ayuda sobre {0}"],
   "Abrir a ajuda": ["Open help", "Abrir la ayuda"],
-  "Ao vivo, Início, Comparar, Gravar volta, Coach, Guia, Ajuda e Ajustes.": [
-    "Live, Home, Compare, Record lap, Coach, Guide, Help and Settings.",
-    "En directo, Inicio, Comparar, Grabar vuelta, Coach, Guía, Ayuda y Ajustes."
-  ],
   "Dúvidas? A Ajuda explica cada tela e deixa refazer o tour ou o assistente quando quiser.": [
     "Questions? Help explains each screen and lets you redo the tour or the assistant any time.",
     "¿Dudas? La Ayuda explica cada pantalla y te deja repetir el tour o el asistente cuando quieras."
@@ -5330,5 +5261,114 @@
     "The track will be recognised automatically when you enter.",
     "La pista se reconocerá automáticamente cuando entres."
   ],
-  "Escolher a pista": ["Choose the track", "Elegir la pista"]
+  "Escolher a pista": ["Choose the track", "Elegir la pista"],
+  "Escolher outras voltas": ["Choose other laps", "Elegir otras vueltas"],
+  "Eventos ({0})": ["Events ({0})", "Eventos ({0})"],
+  "Trocar voltas": ["Change laps", "Cambiar vueltas"],
+  "Cor do seu traçado": ["Colour of your line", "Color de tu trazada"],
+  "Detalhes da comparação": ["Comparison details", "Detalles de la comparación"],
+  "Avisos ({0})": ["Warnings ({0})", "Avisos ({0})"],
+  "Causa provável": ["Probable cause", "Causa probable"],
+  "Escolha uma curva para ver a causa e o que fazer.": [
+    "Pick a corner to see the cause and what to do.",
+    "Elige una curva para ver la causa y qué hacer."
+  ],
+  "Sem causa clara para esta curva.": [
+    "No clear cause for this corner.",
+    "Sin causa clara para esta curva."
+  ],
+  "Ref.": ["Ref.", "Ref."],
+  "Dif.": ["Diff.", "Dif."],
+  "Por perda": ["By loss", "Por pérdida"],
+  "Curva anterior": ["Previous corner", "Curva anterior"],
+  "Escolher outra volta analisada": ["Choose another lap", "Elegir otra vuelta"],
+  "Ver sessão": ["View session", "Ver sesión"],
+  "Outros carros nesta pista": ["Other cars on this track", "Otros coches en esta pista"],
+  "sem volta válida": ["no valid lap", "sin vuelta válida"],
+  "Para o top ({0})": ["To the top ({0})", "Al top ({0})"],
+  "Onde está o tempo": ["Where the time is", "Dónde está el tiempo"],
+  "Abrir pista": ["Open track", "Abrir pista"],
+  "Não foi possível comparar as voltas agora.": [
+    "Could not compare the laps right now.",
+    "No se pudieron comparar las vueltas ahora."
+  ],
+  "Feche uma volta válida com este carro para ver onde está o tempo.": [
+    "Complete a valid lap with this car to see where the time is.",
+    "Completa una vuelta válida con este coche para ver dónde está el tiempo."
+  ],
+  "Ainda não há volta do top com este carro para comparar.": [
+    "There is no top lap with this car to compare against yet.",
+    "Aún no hay una vuelta del top con este coche para comparar."
+  ],
+  "Detalhes do engenheiro": ["Engineer details", "Detalles del ingeniero"],
+  "Ver todos os eventos ({0})": ["Show all events ({0})", "Ver todos los eventos ({0})"],
+  "Sem meta": ["No goal", "Sin meta"],
+  "falta {0} s": ["{0} s to go", "faltan {0} s"],
+  "Definir": ["Set", "Definir"],
+  "Tabela por dia": ["Table by day", "Tabla por día"],
+  "Mostrar todas as sessões ({0})": ["Show all sessions ({0})", "Mostrar todas las sesiones ({0})"],
+  "Ver todas as voltas": ["See all laps", "Ver todas las vueltas"],
+  "Nesta pista: {0} voltas em {1} sessões.": [
+    "On this track: {0} laps in {1} sessions.",
+    "En este circuito: {0} vueltas en {1} sesiones."
+  ],
+  "Você: {0}": ["You: {0}", "Tú: {0}"],
+  "Visão geral": ["Overview", "Resumen"],
+  "Voltas e sessões": ["Laps and sessions", "Vueltas y sesiones"],
+  "Curvas e tarefas": ["Corners and tasks", "Curvas y tareas"],
+  "Referências": ["References", "Referencias"],
+  "Comparar com o top": ["Compare with the top", "Comparar con el top"],
+  "Escolher voltas para comparar": ["Choose laps to compare", "Elegir vueltas para comparar"],
+  "Coach e guia": ["Coach and guide", "Coach y guía"],
+  "Coach IA e guia de pilotagem": ["AI Coach and driving guide", "Coach IA y guía de conducción"],
+  "Sessões, voltas e comparação": [
+    "Sessions, laps and comparison",
+    "Sesiones, vueltas y comparación"
+  ],
+  "Menu: pistas, coach e ajustes": [
+    "Menu: tracks, coach and settings",
+    "Menú: circuitos, coach y ajustes"
+  ],
+  "Aqui o Bono diz a pista e se o engenheiro está pronto. Ligado, ele fala na faixa do rodapé: toque nela para ver os detalhes.": [
+    "Bono shows the track and whether the engineer is ready. When on, he speaks in the bottom strip: tap it for details.",
+    "Bono muestra el circuito y si el ingeniero está listo. Activo, habla en la franja de abajo: tócala para ver los detalles."
+  ],
+  "Os pontos do rodapé mostram a tela atual. Deslize para o lado ou use as setas para trocar. Segure a tela para escolher quais mostrar.": [
+    "The bottom dots show the current screen. Swipe or use the arrows to switch. Press and hold to choose which screens to show.",
+    "Los puntos de abajo muestran la pantalla actual. Desliza o usa las flechas para cambiar. Mantén pulsado para elegir cuáles mostrar."
+  ],
+  "Ligue o engenheiro e abra as suas pistas por aqui. Atalho: M.": [
+    "Turn on the engineer and open your tracks from here. Shortcut: M.",
+    "Activa al ingeniero y abre tus circuitos desde aquí. Atajo: M."
+  ],
+  "Ao vivo, Pistas, Coach e guia, Ajuda e Ajustes.": [
+    "Live, Tracks, Coach and guide, Help and Settings.",
+    "En directo, Circuitos, Coach y guía, Ayuda y Ajustes."
+  ],
+  "A sua última pista. Toque numa das curvas em que mais perde tempo para comparar.": [
+    "Your last track. Tap one of the corners where you lose the most time to compare.",
+    "Tu último circuito. Toca una de las curvas donde más tiempo pierdes para comparar."
+  ],
+  "Abra uma pista para ver sessões e evolução, comparar voltas e gravar volta de replay.": [
+    "Open a track to see sessions and progress, compare laps and record a replay lap.",
+    "Abre un circuito para ver sesiones y evolución, comparar vueltas y grabar una vuelta de repetición."
+  ],
+  "Pergunte ao Coach IA sobre as suas voltas ou leia o Guia de pilotagem.": [
+    "Ask the AI Coach about your laps or read the Driving guide.",
+    "Pregunta al Coach IA sobre tus vueltas o lee la Guía de conducción."
+  ],
+  "Ir para Pistas": ["Go to Tracks", "Ir a Circuitos"],
+  "Voltar a Pistas": ["Back to Tracks", "Volver a Circuitos"],
+  "Todas as sessões em ordem de data. Para ver por pista, abra Pistas.": [
+    "All sessions by date. To see them by track, open Tracks.",
+    "Todas las sesiones por fecha. Para verlas por circuito, abre Circuitos."
+  ],
+  "Pronto para pilotar. O que ficou para depois aparece em Pistas e em Configurações.": [
+    "Ready to drive. Anything left for later appears in Tracks and in Settings.",
+    "Listo para pilotar. Lo que quedó para después aparece en Circuitos y en Configuración."
+  ],
+  "Ela já está em Pistas, na pista certa.": [
+    "It is already in Tracks, under the right track.",
+    "Ya está en Circuitos, en el circuito correcto."
+  ]
 }

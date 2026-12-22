@@ -27,7 +27,7 @@ function hintText(id: HintId): { title: string; body: string } {
     case 'sessionSaved':
       return {
         title: uiText('Sua primeira sessão foi salva'),
-        body: uiText('Ela já está no Início, na pista certa.'),
+        body: uiText('Ela já está em Pistas, na pista certa.'),
       };
   }
 }

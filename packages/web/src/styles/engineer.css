@@ -1,68 +1,153 @@
-/* Controles do engenheiro vivem em live-menu.css (aba Engenheiro). Aqui fica só a legenda ao vivo. */
-
-.app {
-  --engineer-bottom-gap: 46px;
-}
+/*
+ * Controles do engenheiro vivem em live-menu.css (aba Engenheiro). Aqui fica só a faixa ao vivo:
+ * uma linha própria no rodapé (nunca sobre os números) e o painel de detalhes aberto pelo piloto.
+ */
 
 .engineer-hud {
   --radio-color: var(--accent);
-  position: absolute;
-  z-index: 18;
-  inset: auto auto calc(var(--safe-b) + var(--engineer-bottom-gap)) 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100% - var(--safe-l) - var(--safe-r) - 2 * var(--sp-3));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--radio-color);
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--surface-2) 96%, transparent);
-  box-shadow: var(--shadow-2);
+  position: relative;
+  grid-area: engineer;
+  justify-self: center;
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
   color: var(--text);
-  pointer-events: none;
 }
-
 .engineer-hud[data-action^="brake"] {
   --radio-color: var(--loss);
 }
 .engineer-hud[data-action^="throttle"] {
   --radio-color: var(--gain);
 }
+
+/* altura fixa: a chamada de curva entra e sai sem mexer no resto da tela */
+.engineer-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--radio-color);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  text-align: left;
+  cursor: pointer;
+}
+.engineer-hud-settings svg {
+  flex: none;
+}
+.engineer-strip > svg {
+  flex: none;
+  color: var(--text-3);
+  transform: rotate(180deg); /* abre para cima */
+}
+.engineer-hud[data-open="1"] .engineer-strip > svg {
+  transform: none;
+}
+.engineer-hud[data-action] .engineer-strip {
+  border-color: var(--radio-color);
+  border-left-width: 8px;
+  background: color-mix(in srgb, var(--radio-color) 20%, var(--surface-2));
+}
+.engineer-strip-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gain);
+}
+.engineer-strip-dot[data-tone="warn"] {
+  background: var(--warn);
+}
+.engineer-strip-dot[data-tone="call"] {
+  background: var(--radio-color);
+}
+.engineer-strip-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+.engineer-strip-text strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: var(--fs-sm);
+}
+/* com uma segunda linha, a mensagem fica em uma só */
+.engineer-strip-text:has(small) strong {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.engineer-strip-text small {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.engineer-hud[data-action] .engineer-strip-text strong {
+  font-size: clamp(1.1rem, 2.6vw, 1.5rem);
+  text-transform: uppercase;
+}
+.engineer-hud-distance {
+  flex: none;
+  color: var(--radio-color);
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  white-space: nowrap;
+}
+
+.engineer-panel {
+  position: absolute;
+  bottom: calc(100% + var(--sp-2));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: var(--sp-1);
+  width: max-content;
+  min-width: min(300px, calc(100vw - 2 * var(--sp-3)));
+  max-width: min(440px, calc(100vw - 2 * var(--sp-3)));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
+  touch-action: pan-y;
+}
 .engineer-hud-mode,
-.engineer-hud small {
+.engineer-panel small {
   color: var(--text-3);
   font-size: var(--fs-xs);
   overflow-wrap: anywhere;
 }
 .engineer-hud-mode {
-  display: block;
   font-weight: 700;
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
-.engineer-hud-content {
-  display: grid;
-  gap: var(--sp-1);
+.engineer-panel-call {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-lg);
+}
+.engineer-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
 }
 .engineer-hud-settings,
 .engineer-hud-action {
-  pointer-events: auto;
   white-space: normal;
   line-height: 1.2;
 }
 .ui-btn.engineer-hud-settings {
   color: var(--text);
-}
-.engineer-hud-settings svg {
-  flex: none;
-}
-.engineer-hud-action {
-  grid-column: 1 / -1;
-  justify-self: start;
 }
 @media (pointer: coarse) {
   .engineer-hud-settings,
@@ -70,58 +155,22 @@
     min-height: var(--tap);
   }
 }
-.engineer-hud-call {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-3);
-}
-.engineer-hud-call strong {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--fs-lg);
-}
-.engineer-hud[data-action] strong {
-  text-transform: uppercase;
-  font-size: clamp(1rem, 3.2vw, 1.4rem);
-}
-.engineer-hud-distance {
-  flex: none;
-  color: var(--radio-color);
-  font-size: 1.4rem;
-  white-space: nowrap;
-}
 
-@media (max-width: 600px) {
-  .app {
-    --engineer-bottom-gap: 88px;
+/* Chamada de curva: a faixa toma o espaço dos selos e dos pontos para ser lida de relance. */
+.engineer-hud[data-action] .engineer-strip-text small {
+  display: none;
+}
+@media (min-width: 900px), (min-width: 600px) and (max-height: 599px) {
+  .live-footer:has(.engineer-hud[data-action]) > :is(.badges, .dots) {
+    display: none;
   }
-  .app:has(.engineer-hud) {
-    --live-portrait-footer-space: 220px;
+  .live-footer:has(.engineer-hud[data-action]) > .engineer-hud {
+    grid-column: 1 / span 3;
   }
 }
-
-@media (max-width: 440px) {
-  .engineer-hud {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--sp-1);
-  }
-  .ui-btn.engineer-hud-settings {
-    justify-self: start;
-    padding-inline: 0;
-    text-align: start;
-  }
-  .app:has(.engineer-hud) {
-    --live-portrait-footer-space: 248px;
-  }
-}
-
-@media (min-width: 601px) and (min-height: 480px) {
-  .app:has(.engineer-hud) .view {
-    padding-bottom: calc(var(--safe-b) + 176px);
-  }
-  @media (pointer: coarse) {
-    .app:has(.engineer-hud) .view {
-      padding-bottom: calc(var(--safe-b) + 212px);
-    }
+/* celular deitado estreito: os pontos cedem largura para a mensagem */
+@media (min-width: 600px) and (max-width: 759px) and (max-height: 599px) {
+  .live-footer .dots {
+    max-width: 16vw;
   }
 }

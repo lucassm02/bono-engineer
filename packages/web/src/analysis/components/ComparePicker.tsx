@@ -22,10 +22,10 @@ const FIRST = 5;
 const AUTO = 'auto';
 const BEST = 'best';
 
-export function ComparePicker() {
+export function ComparePicker({ initialTrack }: { initialTrack?: string } = {}) {
   const tracks = useFetch('cp:tracks', () => api.tracks());
   const recent = useFetch('cp:recent', () => api.sessions({ limit: 1 }));
-  const [pickedTrack, setPickedTrack] = useState<string | null>(null);
+  const [pickedTrack, setPickedTrack] = useState<string | null>(initialTrack ?? null);
   const [order, setOrder] = useState<Order>('time');
   const [pickedLap, setPickedLap] = useState<string | null>(null);
   const [withWhat, setWithWhat] = useState<string>(AUTO);

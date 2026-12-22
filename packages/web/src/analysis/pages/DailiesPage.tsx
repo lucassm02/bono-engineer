@@ -78,7 +78,7 @@ export function DailiesPage() {
   return (
     <>
       <PageHead
-        back={{ href: routes.home(), label: uiText('Voltar ao Início') }}
+        back={{ href: routes.home(), label: uiText('Voltar a Pistas') }}
         eyebrow={uiText('GT7 · Modo Esportivo')}
         title={uiText('Corridas diárias')}
         sub={uiText(

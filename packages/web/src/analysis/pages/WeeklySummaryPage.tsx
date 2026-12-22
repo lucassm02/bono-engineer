@@ -137,7 +137,7 @@ export function WeeklySummaryPage({ route }: { route: Route }) {
   const s = data.data;
 
   const text = useMemo(() => (s ? textOf(s) : ''), [s]);
-  const back = { href: routes.home(), label: uiText('Início') };
+  const back = { href: routes.home(), label: uiText('Pistas') };
 
   if (data.error && !s) {
     return (

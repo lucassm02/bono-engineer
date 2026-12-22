@@ -1,6 +1,6 @@
 /**
- * #/home — the home of the app: the history already organised by track, with no folders and no
- * setup. One card per track, most recent activity first.
+ * #/home — the home of the app: where to continue (last track and car, where the time is), then the
+ * history organised by track, most recent activity first, with the week and the dailies aside.
  */
 
 import { useMemo, useState } from 'react';
@@ -11,10 +11,10 @@ import { GT7_INTEGRATION } from '../../lib/integrations.ts';
 import { routes } from '../../lib/route.ts';
 import { loadJson, saveJson } from '../../lib/storage.ts';
 import { openSetupAssistant } from '../../state/setup.ts';
-import { useUi } from '../../state/uiStore.ts';
 import { api } from '../api.ts';
 import { CarName } from '../components/CarName.tsx';
 import { CarFilterChips, CarFilterField, FilterChip } from '../components/CarPicker.tsx';
+import { ContinueCard } from '../components/ContinueCard.tsx';
 import { PendingSetupCard } from '../components/config/HealthSummary.tsx';
 import { DailiesAsk } from '../components/DailiesAsk.tsx';
 import { DailiesStrip } from '../components/DailiesStrip.tsx';
@@ -34,7 +34,6 @@ import {
 import {
   carsOf,
   filterTracks,
-  formatKm,
   fullTrackName,
   plural,
   type TrackOverview,
@@ -45,20 +44,6 @@ import { formatAgo } from '../lib/labels.ts';
 import { useCarFilter } from '../lib/useCarFilter.ts';
 import { useFetch } from '../useFetch.ts';
 
-function PhoneQrCard() {
-  const lanAddress = useUi((s) => s.serverStatus?.lanUrls[0]);
-  const { data } = useFetch(lanAddress ?? null, api.lan);
-  if (!lanAddress || !data?.qrSvgDataUrl) return null;
-
-  return (
-    <aside className="a-phone-card ui-card" aria-label={uiText('Abrir no celular')}>
-      <a href={routes.config('remote-access')}>{uiText('Abrir no celular')}</a>
-      <img src={data.qrSvgDataUrl} alt={uiText('QR Code para abrir o ao vivo em outro aparelho')} />
-      <p>{uiText('Escaneie na mesma rede Wi-Fi.')}</p>
-    </aside>
-  );
-}
-
 const DISMISSED_KEY = 'gt7.nameDismissed';
 const HIDE_DEMO_KEY = 'gt7.hideDemo';
 
@@ -67,48 +52,48 @@ function loadDismissed(): string[] {
   return Array.isArray(v) ? v : [];
 }
 
-export function TrackCard({
+function TrackRow({
   t,
   demo,
-  carFilter = NO_CAR_FILTER,
+  carFilter,
   tourAnchor,
 }: {
   t: TrackOverview;
   demo: boolean;
-  carFilter?: CarFilter;
-  /** First card of the page: anchor of the guided tour. */
-  tourAnchor?: boolean;
+  carFilter: CarFilter;
+  /** First row of the list: anchor of the guided tour. */
+  tourAnchor: boolean;
 }) {
   const trend = trendLabel(t.trend);
-  const cars = t.cars.slice(0, 3);
-  // With a car/maker filter the card talks about those cars only.
+  // With a car/maker filter the row talks about those cars only.
   const carFiltering = isCarFiltering(carFilter);
   const fcars = carFiltering
     ? t.cars.filter((c) => carMatchesFilter(carFilter, c.carCode))
     : t.cars;
-  const fbest = carFiltering
+  const best = carFiltering
     ? fcars.reduce<{ ms: number; carCode: number } | null>(
         (b, c) =>
           c.bestMs !== null && (!b || c.bestMs < b.ms) ? { ms: c.bestMs, carCode: c.carCode } : b,
         null,
       )
-    : null;
+    : t.best && { ms: t.best.timeMs, carCode: t.best.carCode };
   const lapCount = carFiltering ? fcars.reduce((n, c) => n + c.laps, 0) : t.lapCount;
   const sessionCount = carFiltering ? fcars.reduce((n, c) => n + c.sessions, 0) : t.sessionCount;
+  const carCode = best?.carCode ?? fcars[0]?.carCode;
   return (
     <a
-      className="a-trackcard"
+      className="a-trackrow"
       href={routes.track(t.id)}
       data-tour={tourAnchor ? 'track-card' : undefined}
     >
       <TrackThumb
         line={t.thumb}
-        className="a-trackcard-thumb"
+        className="a-trackrow-thumb"
         label={uiText('Traçado de {0}', t.name)}
       />
-      <div className="a-trackcard-body">
-        <h3 className="a-trackcard-title">
-          <span>{fullTrackName(t)}</span>
+      <span className="a-trackrow-main">
+        <span className="a-trackrow-title">
+          {fullTrackName(t)}
           {demo && (
             <Tag
               tone="warn"
@@ -122,70 +107,11 @@ export function TrackCard({
               {uiText('sem nome')}
             </Tag>
           )}
-        </h3>
-        {carFiltering ? (
-          fbest ? (
-            <p className="a-trackcard-best">
-              <span className="a-stat-k">{uiText('Melhor volta com o filtro')}</span>
-              <span className="a-trackcard-best-row">
-                <span className="a-trackcard-time num">{formatLapTime(fbest.ms)}</span>
-                <span className="a-trackcard-sub">
-                  <CarName carCode={fbest.carCode} logoSize={16} />
-                </span>
-              </span>
-            </p>
-          ) : (
-            <p className="a-trackcard-sub">{uiText('Sem volta válida com esse filtro.')}</p>
-          )
-        ) : t.best ? (
-          <p className="a-trackcard-best">
-            <span className="a-stat-k">{uiText('Melhor volta')}</span>
-            <span className="a-trackcard-best-row">
-              <span className="a-trackcard-time num">{formatLapTime(t.best.timeMs)}</span>
-              {trend && (
-                <span
-                  className="a-trend"
-                  data-tone={trend.tone}
-                  title={uiText(
-                    'Melhor volta da última sessão contra a sessão anterior com o mesmo carro',
-                  )}
-                >
-                  <span aria-hidden="true">
-                    {trend.tone === 'gain' ? '▲' : trend.tone === 'loss' ? '▼' : '●'}
-                  </span>
-                  {trend.text}
-                </span>
-              )}
-            </span>
-            <span className="a-trackcard-sub">
-              {whenLabel(t.best.at)}
-              {t.cars.length > 1 && (
-                <>
-                  {' · '}
-                  <CarName carCode={t.best.carCode} logoSize={16} />
-                </>
-              )}
-            </span>
-          </p>
-        ) : (
-          <p className="a-trackcard-sub">{uiText('Ainda sem volta válida.')}</p>
-        )}
-        <ul className="a-trackcard-meta">
-          <li>{plural(sessionCount, uiText('sessão'), uiText('sessões'))}</li>
-          <li>
-            {plural(lapCount, uiText('volta'), uiText('voltas'))}
-            {carFiltering ? uiText(' com o filtro') : ''}
-          </li>
-          <li>{formatKm(t.lengthM)}</li>
-        </ul>
-        <div className="a-trackcard-foot">
-          {cars.length > 0 && (
-            <span className="a-trackcard-cars">
-              {cars.map((c) => (
-                <CarName key={c.carCode} carCode={c.carCode} logoSize={16} />
-              ))}
-              {t.cars.length > cars.length ? `+${t.cars.length - cars.length}` : ''}
-            </span>
+        </span>
+        <span className="a-trackrow-car">
+          {carCode !== undefined && <CarName carCode={carCode} logoSize={16} />}
+          {fcars.length > 1 && (
+            <span title={uiText('Outros carros nesta pista')}>+{fcars.length - 1}</span>
           )}
           {t.referenceCount > 0 && (
             <Tag tone="ref" title={uiText('Voltas do top do ranking guardadas para comparar')}>
@@ -193,14 +119,55 @@ export function TrackCard({
               {` ${uiText('ref. do top')}`}
             </Tag>
           )}
-          {t.lastActivityAt && (
-            <span>
-              {`${uiText('Última atividade')} `}
-              {formatAgo(t.lastActivityAt)}
+        </span>
+      </span>
+      <span className="a-trackrow-best">
+        {best ? (
+          <>
+            <span
+              className="a-trackrow-time num"
+              title={
+                carFiltering
+                  ? uiText('Melhor volta com o filtro')
+                  : `${uiText('Melhor volta')} · ${whenLabel(t.best?.at)}`
+              }
+            >
+              {formatLapTime(best.ms)}
             </span>
-          )}
-        </div>
-      </div>
+            {!carFiltering && trend && (
+              <span
+                className="a-trend"
+                data-tone={trend.tone}
+                title={uiText(
+                  'Melhor volta da última sessão contra a sessão anterior com o mesmo carro',
+                )}
+              >
+                <span aria-hidden="true">
+                  {trend.tone === 'gain' ? '▲' : trend.tone === 'loss' ? '▼' : '●'}
+                </span>
+                {trend.text}
+              </span>
+            )}
+          </>
+        ) : (
+          <span className="a-trackrow-none">
+            {carFiltering
+              ? uiText('Sem volta válida com esse filtro.')
+              : uiText('Ainda sem volta válida.')}
+          </span>
+        )}
+      </span>
+      <span className="a-trackrow-meta">
+        <span>
+          {plural(sessionCount, uiText('sessão'), uiText('sessões'))}
+          {' · '}
+          {plural(lapCount, uiText('volta'), uiText('voltas'))}
+          {carFiltering ? uiText(' com o filtro') : ''}
+        </span>
+        {t.lastActivityAt && (
+          <span title={uiText('Última atividade')}>{formatAgo(t.lastActivityAt)}</span>
+        )}
+      </span>
     </a>
   );
 }
@@ -254,6 +221,9 @@ function EmptyHome({ hiddenDemo, onShowDemo }: { hiddenDemo: boolean; onShowDemo
         <a className="a-btn a-btn-ghost" href={routes.live()}>
           {uiText('Abrir a tela ao vivo')}
         </a>
+        <a className="a-btn a-btn-ghost" href={routes.capture()}>
+          {uiText('Gravar volta de replay')}
+        </a>
       </div>
       {!hiddenDemo && (
         <p className="dim a-small">
@@ -274,7 +244,7 @@ export function HomePage() {
   const [carFilter, setCarFilter] = useCarFilter();
   const [hideDemo, setHideDemo] = useState(() => loadJson<boolean>(HIDE_DEMO_KEY) === true);
   const [dismissed, setDismissed] = useState<string[]>(loadDismissed);
-  useTitle(uiText('Início'));
+  useTitle(uiText('Pistas'));
 
   const data = overview.data;
   const isDemo = data?.simulator === true;
@@ -307,207 +277,193 @@ export function HomePage() {
 
   const totalLaps = tracks.reduce((n, t) => n + t.lapCount, 0);
   const totalSessions = tracks.reduce((n, t) => n + t.sessionCount, 0);
+  // The track driven last, with the car of its latest session.
+  const last =
+    isDemo && hideDemo
+      ? undefined
+      : [...tracks]
+          .filter((t) => t.lapCount > 0 && t.cars.length > 0)
+          .sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0))[0];
   const clearFilters = () => {
     setQuery('');
     setCarFilter(NO_CAR_FILTER);
   };
 
+  const prompt = unnamed
+    .slice(0, 1)
+    .map((t) => (
+      <NewTrackPrompt
+        key={t.id}
+        trackId={t.id}
+        lengthM={t.lengthM}
+        onSaved={overview.reload}
+        onLater={() => dismiss(t.id)}
+      />
+    ));
+  const demoNote = isDemo && !hideDemo && tracks.length > 0 && (
+    <p className="a-note">
+      <Tag tone="warn">Demo</Tag>
+      {' ' +
+        uiText(
+          'Você está no modo demonstração: estas voltas vêm de um piloto simulado, não do console.',
+        )}
+    </p>
+  );
+
   return (
-    <>
-      <section className="a-hero" aria-label={uiText('Suas pistas')}>
-        <div className="a-hero-content">
-          <p className="a-eyebrow">{uiText('Seu engenheiro de pista')}</p>
-          <h1>{uiText('Suas pistas')}</h1>
-          <p className="a-sub">
-            {data && tracks.length > 0
-              ? uiText(
-                  'Escolha uma pista para ver seus melhores tempos, a evolução e onde ainda dá para ganhar.',
-                )
-              : uiText('Seu histórico de voltas, organizado por pista automaticamente.')}
-          </p>
-          <div className="a-actions a-hero-actions">
-            <a className="a-btn a-btn-lg" href={routes.live()}>
-              <Icon name="live" size={20} />
-              {uiText('Abrir a tela ao vivo')}
-            </a>
-            <a className="a-btn a-btn-lg a-btn-ghost" href={routes.sessions()}>
-              {uiText('Todas as sessões')}
-            </a>
-          </div>
-          {data && tracks.length > 0 && (
-            <dl className="a-hero-stats">
-              <div>
-                <dt>{uiText('Pistas')}</dt>
-                <dd className="num">{tracks.length}</dd>
-              </div>
-              <div>
-                <dt>{uiText('Sessões')}</dt>
-                <dd className="num">{totalSessions}</dd>
-              </div>
-              <div>
-                <dt>{uiText('Voltas')}</dt>
-                <dd className="num">{totalLaps}</dd>
-              </div>
-            </dl>
-          )}
-          <a className="a-hero-source" href={routes.config('connection')}>
-            <span className="ui-dot" data-tone={isDemo ? 'warn' : 'accent'} />
-            <span>{isDemo ? uiText('Fonte das voltas') : uiText('Integração disponível')}</span>
-            <strong>{isDemo ? uiText('Demonstração') : GT7_INTEGRATION.name}</strong>
-          </a>
-        </div>
-        <PhoneQrCard />
-        <svg className="a-hero-signal" viewBox="0 0 440 236" aria-hidden="true">
-          <path
-            className="a-hero-grid"
-            d="M0 44h440M0 93h440M0 142h440M0 191h440M72 0v236M132 0v236M192 0v236M252 0v236M312 0v236M372 0v236"
-          />
-          <path
-            className="a-hero-echo"
-            d="M0 192h105l38-26h31l39-48h35l28 22h44l56-38h64M0 180h97l43-32h32l38-47h39l30 25h41l54-40h66"
-          />
-          <path className="a-hero-trace" d="M0 166h95l43-38h30l40-48h42l30 28h37l55-41h68" />
-          <path className="a-hero-axis" d="M208 44v148M372 44v148" />
-          <circle cx="208" cy="80" r="4" />
-          <circle cx="372" cy="67" r="4" />
-        </svg>
-      </section>
+    <div className="a-home">
+      <h1 className="a-home-h1">{uiText('Pistas')}</h1>
 
-      <PendingSetupCard onOpenAssistant={openSetupAssistant} />
-
-      <RecentSessionCard />
-
-      <ProposalsCard />
-
-      <WeekCard />
-
-      <DailiesStrip />
-      <DailiesAsk />
-
-      {overview.error && !data ? (
-        <ErrorBox error={overview.error} onRetry={overview.reload} />
-      ) : !data ? (
-        <Loading text={uiText('Carregando suas pistas…')} />
+      {last ? (
+        <ContinueCard
+          key={last.id}
+          track={last}
+          car={last.cars[0]!}
+          demo={isDemo}
+          notice={<RecentSessionCard />}
+        />
       ) : (
-        <>
-          {unnamed.slice(0, 1).map((t) => (
-            <NewTrackPrompt
-              key={t.id}
-              trackId={t.id}
-              lengthM={t.lengthM}
-              onSaved={overview.reload}
-              onLater={() => dismiss(t.id)}
-            />
-          ))}
+        data && <RecentSessionCard />
+      )}
 
-          {isDemo && !hideDemo && tracks.length > 0 && (
-            <p className="a-note">
-              <Tag tone="warn">Demo</Tag>
-              {' ' +
-                uiText(
-                  'Você está no modo demonstração: estas voltas vêm de um piloto simulado, não do console.',
-                )}
-            </p>
-          )}
-
-          {tracks.length > 0 && (
-            <search className="a-toolbar">
-              <label className="a-search a-grow">
-                {uiText('Buscar pista')}
-                <span className="a-search-field">
-                  <Icon name="search" size={18} />
-                  <input
-                    className="a-input"
-                    type="search"
-                    value={query}
-                    placeholder={uiText('Ex.: Monza, Suzuka…')}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </span>
-              </label>
-              <CarFilterField usage={usage} value={carFilter} onChange={setCarFilter} />
-              {isDemo && (
-                <label className="a-check-inline">
-                  <input
-                    type="checkbox"
-                    checked={hideDemo}
-                    onChange={(e) => setHide(e.target.checked)}
-                  />
-                  {uiText('Esconder demonstração')}
-                </label>
-              )}
-            </search>
-          )}
-
-          {tracks.length > 0 && filtering && (
-            <div className="cf-chips">
-              {query.trim() !== '' && (
-                <FilterChip
-                  label={uiText('Pista: {0}', query.trim())}
-                  title={uiText('Busca por pista')}
-                  onRemove={() => setQuery('')}
-                />
-              )}
-              <CarFilterChips value={carFilter} onChange={setCarFilter} />
-              <button
-                type="button"
-                className="a-btn a-btn-quiet a-btn-sm cf-chip-clear"
-                onClick={clearFilters}
-              >
-                {uiText('Limpar filtros')}
-              </button>
-            </div>
-          )}
-
-          {shown.length === 0 ? (
-            filtering ? (
-              <div className="ui-empty a-empty">
-                <Icon name="search" size={28} />
-                <strong>{uiText('Nenhuma pista encontrada')}</strong>
-                <p>
-                  {uiText('Nada combina com esse filtro.')}
-                  {isCarFiltering(carFilter) &&
-                    uiText(' Talvez você ainda não tenha voltas com esse carro.')}
-                </p>
-                <button type="button" className="a-btn a-btn-ghost" onClick={clearFilters}>
-                  {uiText('Limpar filtros')}
-                </button>
-              </div>
-            ) : (
-              <EmptyHome
-                hiddenDemo={isDemo && hideDemo && tracks.length > 0}
-                onShowDemo={() => setHide(false)}
-              />
-            )
+      <div className="a-home-cols">
+        <div className="a-home-main">
+          {overview.error && !data ? (
+            <ErrorBox error={overview.error} onRetry={overview.reload} />
+          ) : !data ? (
+            <Loading text={uiText('Carregando suas pistas…')} />
           ) : (
             <>
-              <div className="a-sectionhead">
-                <h2>{filtering ? uiText('Resultado') : uiText('Pistas')}</h2>
-                <span className="dim a-small">
-                  {filtering
-                    ? uiText(
-                        '{0} de {1}',
-                        shown.length,
-                        plural(tracks.length, uiText('pista'), uiText('pistas')),
-                      )
-                    : uiText('Mais recentes primeiro')}
-                </span>
-              </div>
-              <div className="a-trackgrid">
-                {shown.map((t, i) => (
-                  <TrackCard
-                    key={t.id}
-                    t={t}
-                    demo={isDemo}
-                    carFilter={carFilter}
-                    tourAnchor={i === 0}
-                  />
-                ))}
-              </div>
+              {prompt}
+              {demoNote}
+
+              {tracks.length === 0 || (isDemo && hideDemo) ? (
+                <EmptyHome
+                  hiddenDemo={isDemo && hideDemo && tracks.length > 0}
+                  onShowDemo={() => setHide(false)}
+                />
+              ) : (
+                <section className="ui-card a-tracks" aria-labelledby="a-tracks-title">
+                  <header className="a-tracks-head">
+                    <h2 id="a-tracks-title">
+                      {filtering ? uiText('Resultado') : uiText('Suas pistas')}
+                    </h2>
+                    <p className="a-tracks-totals">
+                      {filtering
+                        ? uiText(
+                            '{0} de {1}',
+                            shown.length,
+                            plural(tracks.length, uiText('pista'), uiText('pistas')),
+                          )
+                        : [
+                            plural(tracks.length, uiText('pista'), uiText('pistas')),
+                            plural(totalSessions, uiText('sessão'), uiText('sessões')),
+                            plural(totalLaps, uiText('volta'), uiText('voltas')),
+                          ].join(' · ')}
+                    </p>
+                    <a
+                      className="ui-btn"
+                      data-variant="ghost"
+                      data-size="sm"
+                      href={routes.sessions()}
+                    >
+                      {uiText('Todas as sessões')}
+                    </a>
+                  </header>
+
+                  <search className="a-tracks-tools">
+                    <span className="a-search-field">
+                      <Icon name="search" size={18} />
+                      <input
+                        className="a-input"
+                        type="search"
+                        aria-label={uiText('Buscar pista')}
+                        value={query}
+                        placeholder={uiText('Buscar pista')}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                    </span>
+                    <CarFilterField usage={usage} value={carFilter} onChange={setCarFilter} />
+                    {isDemo && (
+                      <label className="a-check-inline">
+                        <input
+                          type="checkbox"
+                          checked={hideDemo}
+                          onChange={(e) => setHide(e.target.checked)}
+                        />
+                        {uiText('Esconder demonstração')}
+                      </label>
+                    )}
+                  </search>
+
+                  {filtering && (
+                    <div className="cf-chips">
+                      {query.trim() !== '' && (
+                        <FilterChip
+                          label={uiText('Pista: {0}', query.trim())}
+                          title={uiText('Busca por pista')}
+                          onRemove={() => setQuery('')}
+                        />
+                      )}
+                      <CarFilterChips value={carFilter} onChange={setCarFilter} />
+                      <button
+                        type="button"
+                        className="a-btn a-btn-quiet a-btn-sm cf-chip-clear"
+                        onClick={clearFilters}
+                      >
+                        {uiText('Limpar filtros')}
+                      </button>
+                    </div>
+                  )}
+
+                  {shown.length === 0 ? (
+                    <div className="ui-empty a-empty">
+                      <Icon name="search" size={28} />
+                      <strong>{uiText('Nenhuma pista encontrada')}</strong>
+                      <p>
+                        {uiText('Nada combina com esse filtro.')}
+                        {isCarFiltering(carFilter) &&
+                          uiText(' Talvez você ainda não tenha voltas com esse carro.')}
+                      </p>
+                      <button type="button" className="a-btn a-btn-ghost" onClick={clearFilters}>
+                        {uiText('Limpar filtros')}
+                      </button>
+                    </div>
+                  ) : (
+                    <ul className="a-tracklist">
+                      {shown.map((t, i) => (
+                        <li key={t.id}>
+                          <TrackRow
+                            t={t}
+                            demo={isDemo}
+                            carFilter={carFilter}
+                            tourAnchor={i === 0}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <a className="a-tracks-source" href={routes.config('connection')}>
+                    <span className="ui-dot" data-tone={isDemo ? 'warn' : 'accent'} />
+                    <span>
+                      {isDemo ? uiText('Fonte das voltas') : uiText('Integração disponível')}
+                    </span>
+                    <strong>{isDemo ? uiText('Demonstração') : GT7_INTEGRATION.name}</strong>
+                  </a>
+                </section>
+              )}
             </>
           )}
-        </>
-      )}
-    </>
+        </div>
+        <aside className="a-home-side">
+          <PendingSetupCard onOpenAssistant={openSetupAssistant} />
+          <DailiesStrip />
+          <WeekCard />
+          <ProposalsCard />
+        </aside>
+      </div>
+      <DailiesAsk />
+    </div>
   );
 }

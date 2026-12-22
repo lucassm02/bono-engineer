@@ -1181,6 +1181,11 @@ textarea.a-input {
   margin-top: var(--sp-5);
 }
 
+/* Troca entre Coach IA e Guia de pilotagem, no topo das duas páginas. */
+.a-coach-switch {
+  margin-bottom: var(--sp-4);
+}
+
 /* Faixa de tablet: barra lateral mais estreita e tabelas mais compactas. */
 @media (max-width: 1100px) {
   .a-table th,
@@ -1248,7 +1253,7 @@ textarea.a-input {
     text-align: left;
     line-height: 1.2;
   }
-  /* Barra inferior: 7 destinos, alvo >= 44 px, rótulo curto, respeita a área do gesto. */
+  /* Barra inferior: 5 destinos, alvo >= 44 px, rótulo curto, respeita a área do gesto. */
   .a-app .a-side .a-nav {
     position: fixed;
     right: 0;
@@ -1256,7 +1261,7 @@ textarea.a-input {
     left: 0;
     z-index: var(--z-chrome);
     display: grid;
-    grid-template-columns: repeat(7, minmax(min-content, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     padding: var(--sp-1) var(--safe-r) var(--safe-b) var(--safe-l);
     overflow: visible;
@@ -1288,17 +1293,8 @@ textarea.a-input {
   .a-nav .a-nav-end {
     margin-top: 0;
   }
-  /* A ajuda não cabe na barra de 7 itens: no celular ela é o botão "?" do cabeçalho. */
-  .a-app .a-side .a-nav :is(.a-nav-help, .a-nav-phone) {
+  .a-app .a-side .a-nav .a-nav-phone {
     display: none;
-  }
-  .a-mtop .a-help-btn {
-    flex: none;
-  }
-  .a-mtop .a-help-btn[aria-current="page"] {
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-    color: var(--accent);
   }
   .a-nav-label {
     display: none;
@@ -1448,7 +1444,6 @@ textarea.a-input {
   }
   .a-back,
   .a-title-edit,
-  .a-hero-source,
   .a-toplap-when,
   .ui-chip {
     display: inline-flex;

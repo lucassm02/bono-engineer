@@ -1214,6 +1214,99 @@
   min-height: 0;
 }
 
+/* --- Celular deitado (pouca altura) ---------------------------------------------------------- */
+
+@media (orientation: landscape) and (max-height: 480px) {
+  /* pneus: temperatura ao lado do nome, faixa e aderência; suspensão e legenda ficam para telas altas */
+  .pneus .tyre-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "temp head"
+      "temp band"
+      "temp slip"
+      "wear wear";
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    gap: 1px var(--sp-2);
+    padding-block: var(--sp-1);
+    font-size: 12px;
+  }
+  .pneus .tyre-card-1,
+  .pneus .tyre-card-3 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head temp"
+      "band temp"
+      "slip temp"
+      "wear wear";
+    justify-items: end;
+  }
+  .pneus .tyre-card-head {
+    grid-area: head;
+  }
+  .pneus .tyre-temp {
+    grid-area: temp;
+    font-size: min(6.4cqw, 14cqh);
+  }
+  .pneus .tyre-band {
+    grid-area: band;
+  }
+  .pneus .tyre-slip {
+    grid-area: slip;
+  }
+  .pneus .tyre-wear {
+    grid-area: wear;
+    justify-self: stretch;
+  }
+  .pneus .tyre-susp,
+  .pneus .temp-legend-bar,
+  .pneus .temp-legend-ticks {
+    display: none;
+  }
+
+  /* tempos: seis resumos em duas colunas */
+  .tempos {
+    grid-template-columns: minmax(250px, 0.45fr) minmax(0, 1fr);
+  }
+  .times-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-1);
+  }
+
+  /* combustível: a coluna de avisos, parada e histórico rola */
+  .fuel-side {
+    overflow-y: auto;
+    touch-action: pan-x pan-y;
+  }
+  .fuel-side > * {
+    flex-shrink: 0;
+  }
+
+  /* treino: a passagem vem primeiro; "Treinar uma curva" fica abaixo, rolando */
+  .treino {
+    grid-template-rows: max-content max-content max-content;
+    grid-template-areas:
+      "next result"
+      "controls controls"
+      "drill drill";
+    align-content: start;
+    overflow-y: auto;
+    touch-action: pan-x pan-y;
+  }
+  .treino .drill-next {
+    gap: var(--sp-1);
+  }
+  .treino .drill-dist-value {
+    font-size: min(9cqw, 15cqh);
+  }
+  .treino .drill-drill {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 /* Planejador de parada e ritmo do pneu (spec 16) */
 .pit-plan {
   display: grid;

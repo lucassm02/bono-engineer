@@ -50,9 +50,13 @@ interface Props {
   panelKeys?: readonly PanelDef['key'][];
   /** A click (not a drag) on a chart reports the distance under it (the replay seeks there). */
   onSeek?: (distanceM: number) => void;
+  /** Shrinks the panels to the height of the container (which must have a fixed one). */
+  fit?: boolean;
 }
 
 const Y_AXIS = 54;
+/** Smallest scale of `fit`: below this the traces stop being readable, so the column scrolls. */
+const MIN_FIT = 0.45;
 const GRID = THEME.line;
 const AXIS = THEME.text3;
 const FONT = `12px ${THEME.font}`;
@@ -76,6 +80,7 @@ export function SyncCharts({
   toolbar,
   panelKeys,
   onSeek,
+  fit = false,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const plotsRef = useRef<uPlot[]>([]);
@@ -94,6 +99,9 @@ export function SyncCharts({
   highlightRef.current = highlight ?? null;
   const onSeekRef = useRef(onSeek);
   onSeekRef.current = onSeek;
+  const fitRef = useRef(fit);
+  fitRef.current = fit;
+  const layoutRef = useRef<() => void>(() => {});
 
   const syncKey = useMemo(() => `cmp-${Math.random().toString(36).slice(2)}`, []);
   const full: [number, number] = useMemo(
@@ -127,7 +135,12 @@ export function SyncCharts({
     const host = hostRef.current;
     if (!host) return;
     const visible = panels.filter((p) => !p.empty);
-    const width = host.clientWidth || 240;
+    const innerWidth = () => {
+      const cs = getComputedStyle(host);
+      const pad = Number.parseFloat(cs.paddingLeft) + Number.parseFloat(cs.paddingRight);
+      return host.clientWidth - (pad || 0);
+    };
+    const width = innerWidth() || 240;
     const plots: uPlot[] = [];
     const xs = traces.distanceM;
 
@@ -327,6 +340,29 @@ export function SyncCharts({
       plots.push(new uPlot(opts, p.data as uPlot.AlignedData, el));
     });
     plotsRef.current = plots;
+    // Sizes follow the container: width always, height only with `fit`.
+    const layout = () => {
+      const w = innerWidth();
+      if (!(w > 0)) return;
+      let scale = 1;
+      if (fitRef.current) {
+        const cs = getComputedStyle(host);
+        let chrome = Number.parseFloat(cs.paddingTop) + Number.parseFloat(cs.paddingBottom);
+        for (const child of host.children) chrome += (child as HTMLElement).offsetHeight;
+        for (const o of plots) chrome -= o.root.offsetHeight;
+        const base = visible.reduce((sum, p) => sum + p.def.height, 0);
+        // 28 = the distance axis of the last panel.
+        const room = host.clientHeight - chrome - 30;
+        if (base > 0) scale = Math.min(1, Math.max(MIN_FIT, room / base));
+      }
+      for (const [k, o] of plots.entries()) {
+        const p = visible[k]!;
+        const height = Math.floor(p.def.height * scale) + (k === visible.length - 1 ? 28 : 0);
+        if (Math.abs(o.width - w) > 1 || o.height !== height) o.setSize({ width: w, height });
+      }
+    };
+    layoutRef.current = layout;
+    layout();
     // Initial range (e.g. ?corner=).
     const r = lastRangeRef.current;
     if (r && plots[0]) {
@@ -335,15 +371,7 @@ export function SyncCharts({
       syncingRef.current = false;
     }
 
-    const ro = new ResizeObserver(() => {
-      const w = host.clientWidth;
-      if (!w) return;
-      for (const [k, o] of plots.entries()) {
-        const p = visible[k]!;
-        if (Math.abs(o.width - w) > 1)
-          o.setSize({ width: w, height: p.def.height + (k === visible.length - 1 ? 28 : 0) });
-      }
-    });
+    const ro = new ResizeObserver(layout);
     ro.observe(host);
 
     const unsub = bus.subscribe((d, source) => {
@@ -437,6 +465,12 @@ export function SyncCharts({
     for (const o of plotsRef.current) o.setScale('x', { min: r[0], max: r[1] });
     syncingRef.current = false;
   }, [range, full]);
+
+  // The legend grows and shrinks with the zoom toolbar, which changes the room left for the panels.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: relayout trigger
+  useEffect(() => {
+    layoutRef.current();
+  }, [fit, range, laps]);
 
   // Focus highlight changes need a redraw.
   // biome-ignore lint/correctness/useExhaustiveDependencies: redraw trigger

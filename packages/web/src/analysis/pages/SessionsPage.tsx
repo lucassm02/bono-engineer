@@ -78,7 +78,7 @@ export function SessionsPage({ route }: { route: Route }) {
       <PageHead
         back={{ href: routes.home(), label: uiText('Suas pistas') }}
         title={uiText('Todas as sessões')}
-        sub={uiText('Todas as sessões em ordem de data. Para ver por pista, volte ao início.')}
+        sub={uiText('Todas as sessões em ordem de data. Para ver por pista, abra Pistas.')}
         actions={
           <>
             <a className="a-btn a-btn-ghost" href={routes.capture()}>

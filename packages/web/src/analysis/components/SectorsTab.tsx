@@ -16,8 +16,20 @@ import { Card, Empty, ErrorBox, Loading } from './ui.tsx';
 
 const ANY_CAR = '';
 
-export function SectorsTab({ trackId, cars }: { trackId: string; cars: { carCode: number }[] }) {
-  const [scope, setScope] = useState<string>(ANY_CAR);
+export function SectorsTab({
+  trackId,
+  cars,
+  carCode: pageCar,
+  onGoalSet,
+}: {
+  trackId: string;
+  cars: { carCode: number }[];
+  /** Given by the page that already has a car selector (null = all cars); hides the one here. */
+  carCode?: number | null;
+  onGoalSet?: () => void;
+}) {
+  const [picked, setScope] = useState<string>(ANY_CAR);
+  const scope = pageCar === undefined ? picked : String(pageCar ?? ANY_CAR);
   const carCode = scope === ANY_CAR ? undefined : Number(scope);
   const sectors = useFetch(`sec:${trackId}:${scope}`, () => api.trackSectors(trackId, carCode));
   const [busy, setBusy] = useState(false);
@@ -29,6 +41,7 @@ export function SectorsTab({ trackId, cars }: { trackId: string; cars: { carCode
     try {
       await api.setGoal(trackId, { targetMs: data.table.idealLapMs, carCode: carCode ?? null });
       addNotice('info', uiText('Meta definida: {0}', formatLapTime(data.table.idealLapMs)));
+      onGoalSet?.();
     } catch (e) {
       addNotice(
         'error',
@@ -43,6 +56,7 @@ export function SectorsTab({ trackId, cars }: { trackId: string; cars: { carCode
     <Card
       title={uiText('Setores e volta ideal')}
       actions={
+        pageCar === undefined &&
         cars.length > 1 && (
           <select
             value={scope}

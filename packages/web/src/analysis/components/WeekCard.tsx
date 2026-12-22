@@ -32,12 +32,6 @@ export function WeekCard() {
           {uiText('Ver resumo da semana')}
         </a>
       }
-    >
-      <p className="dim a-small">
-        {uiText(
-          'Melhor volta de cada pista, recordes e metas batidas, para copiar ou compartilhar como imagem.',
-        )}
-      </p>
-    </Panel>
+    />
   );
 }

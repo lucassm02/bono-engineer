@@ -114,16 +114,19 @@ export function App() {
       <Carousel />
       {preRace && <PreRaceScreen />}
       <StatusLayer />
-      <SourceBadge />
       <OverlayHeader />
       <EdgeArrows />
-      <Dots />
       <LiveContextBar />
-      <LiveEngineer />
-      <div className="live-controls" data-no-gesture>
-        <EngineerHudButton />
-        <MenuButton />
-        <LockButton />
+      {/* One bottom bar in the flow: the views end where it begins, so nothing covers a number. */}
+      <div className="live-footer">
+        <SourceBadge />
+        <LiveEngineer />
+        <Dots />
+        <div className="live-controls" data-no-gesture>
+          <EngineerHudButton />
+          <MenuButton />
+          <LockButton />
+        </div>
       </div>
       <LapPopup />
       <Notices />

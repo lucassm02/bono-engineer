@@ -8,10 +8,10 @@
  *   #/analysis/session/:sessionId     session detail (laps)
  *   #/analysis/session/:sessionId/summary   session summary (spec 12)
  *   #/analysis/week?w=N               weekly summary (N weeks back, default 0)
- *   #/analysis/compare?lap=&ref=&extra=a,b   lap comparison
+ *   #/analysis/compare?lap=&ref=&extra=a,b&track=   lap comparison
  *   #/analysis/lap/:lapId?ref=&mode=&corner=  replay of one lap (reference ghost, mode=time|distance)
- *   #/analysis/track/:trackId?tab=&session=   track page (tabs: best, sessions, evolution, sectors,
- *                                     references, corners, tasks)
+ *   #/analysis/track/:trackId?tab=&session=   track page (tabs: overview, laps, corners,
+ *                                     references; older values still open)
  *   #/capture                         reference capture
  *   #/config?s=<group|anchor>         settings
  *   #/coach[/:reportId]?session=&lap=&ref=&corner=   AI coach
@@ -312,8 +312,10 @@ export const routes = {
   summary: (id: string) => href(`/analysis/session/${encodeURIComponent(id)}/summary`),
   /** Weekly summary: `weeksAgo` 0 = the last 7 days. */
   weekly: (weeksAgo = 0) => href('/analysis/week', { w: weeksAgo > 0 ? weeksAgo : undefined }),
-  compare: (q: { lap?: string; ref?: string; extra?: string[]; corner?: string }) =>
+  /** `track` preselects the track of the picker when no lap was chosen yet. */
+  compare: (q: { lap?: string; ref?: string; extra?: string[]; corner?: string; track?: string }) =>
     href('/analysis/compare', {
+      track: q.track,
       lap: q.lap,
       ref: q.ref,
       extra: q.extra?.length ? q.extra.join(',') : undefined,

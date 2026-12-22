@@ -55,14 +55,92 @@
   color: var(--gain);
 }
 
-/* Minha meta (spec 13) */
-.a-goal-card {
-  margin-bottom: var(--sp-5);
+/* Página da pista: blocos sempre com espaço entre si */
+.trk-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+.trk-body > *,
+.trk-standing > .a-stats {
+  min-width: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.trk-standing {
+  display: grid;
+  gap: var(--sp-3);
+}
+.trk-tabs {
+  margin-top: var(--sp-4);
+}
+.trk-car {
+  min-width: 0;
+  max-width: min(320px, 100%);
+}
+.trk-head .a-menu > .a-btn {
+  min-height: var(--ctl-h);
+}
+@media (pointer: coarse) {
+  .trk-head .a-menu > .a-btn {
+    min-height: var(--tap);
+  }
+}
+.trk-details {
+  margin-top: var(--sp-3);
+}
+.trk-details > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  cursor: pointer;
+}
+.trk-body .a-toolbar {
+  margin-bottom: 0;
+}
+#trk-sessions .a-daygroup {
+  margin-bottom: var(--sp-4);
+}
+
+/* Minha meta (spec 13): uma linha; o formulário abre embaixo */
+.a-goal-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+.a-goal-line h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.a-goal-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+}
+.a-goal-now strong {
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+.a-goal-toggle {
+  margin-left: auto;
+}
+.a-goal-panel {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.a-goal-scope {
+  justify-self: start;
 }
 .a-goal-bar {
   position: relative;
+  flex: 1 1 160px;
   height: 14px;
-  margin: 0 0 var(--sp-4);
+  margin: 0;
   border-radius: var(--r-pill, 999px);
   background: var(--surface-3, var(--surface-2));
   border: 1px solid var(--line);
@@ -129,19 +207,74 @@
   }
 }
 
-/* Corner map and editor */
+/* Mapa e editor de curvas */
 .a-track-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: var(--sp-4);
   align-items: start;
 }
-.a-corner-edit {
-  max-height: 520px;
-  overflow: auto;
+.a-track-grid > .a-card {
+  container-type: inline-size;
 }
-.a-corner-edit .a-input {
-  min-width: 140px;
+.trk-corners {
+  max-height: 520px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.trk-corner {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "info name actions"
+    "info note actions";
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) var(--sp-2);
+  border-bottom: 1px solid var(--line-soft);
+}
+.trk-corner:last-child {
+  border-bottom: 0;
+}
+.trk-corner[data-focus="1"] {
+  background: var(--accent-soft);
+}
+.trk-corner-info {
+  display: flex;
+  flex-direction: column;
+  grid-area: info;
+}
+.trk-corner-name {
+  grid-area: name;
+}
+.trk-corner-note {
+  grid-area: note;
+}
+.a-app .trk-corner .a-input {
+  width: 100%;
+  min-width: 0;
+}
+.trk-corner-actions {
+  display: flex;
+  flex-direction: column;
+  grid-area: actions;
+  gap: var(--sp-2);
+}
+@container (max-width: 440px) {
+  .trk-corner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "info" "name" "note" "actions";
+  }
+  .trk-corner-info {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .trk-corner-actions {
+    flex-direction: row;
+  }
 }
 .a-rename {
   display: inline-flex;
@@ -217,6 +350,9 @@
 }
 .a-evo-values th,
 .a-evo-values td {
+  padding-inline: var(--sp-2);
+}
+.a-evo-values td {
   white-space: nowrap;
 }
 .a-minichart .u-legend {
@@ -248,18 +384,29 @@
 }
 
 @media (max-width: 640px) {
-  .a-corner-edit {
+  .a-table-cards td.trk-cell-head {
+    flex: 1 0 100%;
+    font-weight: 700;
+  }
+  .trk-corners {
     max-height: none;
     overflow: visible;
   }
-  .a-corner-edit .a-table-cards tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-2);
+  /* As quatro abas cabem sem rolagem lateral. */
+  .trk-tabs a {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-2) var(--sp-1);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
   }
-  .a-corner-edit .a-input {
-    width: 100%;
-    min-width: 0;
+  .trk-car {
+    flex: 1 1 100%;
+    max-width: 100%;
   }
   .a-stats,
   .a-records {
