@@ -522,6 +522,21 @@ const PT: HelpContent = {
         'coach ia chat pergunta mcp claude openai chatgpt codex chave api modelo pontos fortes fracos',
     },
     {
+      id: 'lessons',
+      topic: 'live',
+      title: 'Aulas: treinar a técnica',
+      summary: 'Dez módulos práticos que a telemetria confere.',
+      steps: [
+        'Abra Aulas e escolha o módulo marcado com Continue daqui.',
+        'Entre em contrarrelógio na pista de treino indicada, ou treine na pista que estiver aberta.',
+        'Escolha equipamento, curva e quanto o Bono fala, e toque em Começar.',
+        'Para dominar, passe na pista de prova e em outra, em dias diferentes, com o mesmo carro.',
+      ],
+      note: 'Toque e volta inválida não contam. Use uma pista vazia nos degraus de freio.',
+      links: [lnk('Aulas', routes.lessons())],
+      keywords: 'aula aulas treino freio trail braking curva técnica módulo',
+    },
+    {
       id: 'weekly-summary',
       topic: 'tracks',
       title: 'Resumo da semana',
@@ -1148,6 +1163,21 @@ const EN: HelpContent = {
       links: [lnk('AI Coach', routes.coach())],
       keywords:
         'ai coach chat question mcp claude openai chatgpt codex key api model strengths weaknesses',
+    },
+    {
+      id: 'lessons',
+      topic: 'live',
+      title: 'Lessons: practise technique',
+      summary: 'Ten practical modules checked by telemetry.',
+      steps: [
+        'Open Lessons and pick the module marked Continue here.',
+        'Enter a time trial on the training track shown, or practise on the track you have open.',
+        'Choose equipment, corner and how much Bono talks, then tap Start.',
+        'To master it, pass on the proof track and on another one, on different days, with the same car.',
+      ],
+      note: 'Contact and invalid laps do not count. Use an empty track for the braking steps.',
+      links: [lnk('Lessons', routes.lessons())],
+      keywords: 'lesson lessons practice brake trail braking corner technique module',
     },
     {
       id: 'weekly-summary',
@@ -1784,6 +1814,21 @@ const ES: HelpContent = {
       links: [lnk('Coach IA', routes.coach())],
       keywords:
         'coach ia chat pregunta mcp claude openai chatgpt codex clave api modelo puntos fuertes débiles',
+    },
+    {
+      id: 'lessons',
+      topic: 'live',
+      title: 'Clases: entrena la técnica',
+      summary: 'Diez módulos prácticos que la telemetría comprueba.',
+      steps: [
+        'Abre Clases y elige el módulo marcado con Continúa aquí.',
+        'Entra en contrarreloj en la pista de entrenamiento indicada, o entrena en la que tengas abierta.',
+        'Elige equipo, curva y cuánto habla Bono, y toca Empezar.',
+        'Para dominarlo, supera la pista de examen y otra, en días distintos, con el mismo coche.',
+      ],
+      note: 'Los toques y las vueltas inválidas no cuentan. Usa una pista vacía en los escalones de freno.',
+      links: [lnk('Clases', routes.lessons())],
+      keywords: 'clase clases entrenamiento freno trail braking curva técnica módulo',
     },
     {
       id: 'weekly-summary',

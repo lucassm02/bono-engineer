@@ -22,6 +22,8 @@ import {
   drillSummary,
   type EngineerTask,
   type Lap,
+  lessonPassed,
+  lessonScore,
   PRODUCT_NAME,
   PRODUCT_SLUG,
   suggestionText,
@@ -438,6 +440,47 @@ export function createGt7McpServer(deps: McpDeps): McpServer {
               source: l.referenceMeta?.source ?? null,
               replay: l.flags.includes('replay'),
             })),
+          }),
+        );
+      }),
+  );
+
+  server.registerTool(
+    'list_lessons',
+    {
+      title: 'Aulas de pilotagem feitas',
+      description:
+        'Aulas da trilha de técnica já feitas pelo piloto, da mais recente para a mais antiga: ' +
+        'exercício, pista, curva, acertos e se passou no critério. Use antes de sugerir o que treinar.',
+      inputSchema: {
+        track_id: z.string().optional().describe('Filtra por pista.'),
+        limit: z.number().int().min(1).max(100).optional().describe('Padrão 20.'),
+      },
+      annotations: RO,
+    },
+    async ({ track_id, limit }) =>
+      safe(() => {
+        const lessons = store.listLessons({
+          ...(track_id ? { trackId: track_id } : {}),
+          limit: limit ?? 20,
+        });
+        return ok(
+          jsonText({
+            lessons: lessons.map((l) => {
+              const score = lessonScore(l.attempts);
+              return {
+                exercise: l.exercise,
+                date: new Date(l.startedAt).toISOString(),
+                track: l.trackId ? { id: l.trackId, name: trackName(l.trackId) } : null,
+                corner: l.cornerId,
+                ...(l.carCode === null ? {} : carFields(l.carCode)),
+                equipment: l.equipment,
+                level: l.levelEnd,
+                hits: score.hits,
+                counted: score.counted,
+                passed: lessonPassed(l),
+              };
+            }),
           }),
         );
       }),

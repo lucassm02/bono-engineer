@@ -13,6 +13,7 @@ import {
 import { useMemo } from 'react';
 import { formatDelta } from '../../../lib/format.ts';
 import { t as uiText } from '../../../lib/i18n.ts';
+import { routes } from '../../../lib/route.ts';
 import {
   CORNER_METRICS,
   cornerLabel,
@@ -148,6 +149,15 @@ export function CornerAdvice({ comparison, row, onSelect, onDrill, busy }: Props
           })}
         </tbody>
       </table>
+      {onDrill && (
+        <a
+          className="ui-btn"
+          data-variant="secondary"
+          href={routes.lessons({ m: '6', c: row.corner.id })}
+        >
+          {uiText('Aula desta curva')}
+        </a>
+      )}
       {onDrill && (
         <button
           type="button"

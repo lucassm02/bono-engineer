@@ -263,3 +263,13 @@ describe('LessonRunner consistency and one change', () => {
     expect(verdicts).toEqual(['mark', 'mark', 'mark', 'hit', 'slowerPass']);
   });
 });
+
+describe('LessonRunner contact', () => {
+  it('voids the lap on which the car was hit', () => {
+    const runner = new LessonRunner({ equipment: 'wheel', startedAt: 0, exercise: 'steadyStint' });
+    runner.lapDone(90_000, true);
+    runner.cancel('contact');
+    expect(runner.lapDone(90_100, true)).toMatchObject({ voidReason: 'contact' });
+    expect(runner.lapDone(90_100, true)).toMatchObject({ verdict: 'hit' });
+  });
+});

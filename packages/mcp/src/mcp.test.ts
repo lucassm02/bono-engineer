@@ -65,6 +65,7 @@ describe('GT7 MCP server (in-memory client)', () => {
       'list_sessions',
       'list_laps',
       'list_reference_laps',
+      'list_lessons',
       'get_lap_summary',
       'compare_laps',
       'get_corner_detail',

@@ -1989,6 +1989,8 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
         this.#raceEvent('cars', sig.at, sig.lap, sig.distanceM, { from: sig.from, to: sig.to });
         return;
       case 'impact':
+        // an attempt with a hit says nothing about the driver
+        this.#lesson?.runner.cancel('contact');
         this.#raceEvent('impact', sig.at, sig.lap, sig.distanceM, {
           dvMs2: sig.dvMs2,
           speedBeforeKmh: sig.speedBeforeKmh,

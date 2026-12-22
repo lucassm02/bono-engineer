@@ -7,6 +7,7 @@ import { type CornerLossReport, cornerLossRanking, type LapComparison } from '@g
 import { useMemo } from 'react';
 import { formatDelta } from '../../lib/format.ts';
 import { t as uiText } from '../../lib/i18n.ts';
+import { routes } from '../../lib/route.ts';
 import { cornerLabel } from '../lib/chartData.ts';
 
 export function CornerLossPanel({
@@ -79,6 +80,15 @@ export function CornerLossPanel({
               >
                 {uiText('Ver nos gráficos')}
               </button>
+              {onDrill && (
+                <a
+                  className="ui-btn"
+                  data-variant="secondary"
+                  href={routes.lessons({ m: '6', c: row.cornerId })}
+                >
+                  {uiText('Aula desta curva')}
+                </a>
+              )}
               {onDrill && (
                 <button
                   type="button"

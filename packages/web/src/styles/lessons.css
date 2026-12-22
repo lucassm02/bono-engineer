@@ -176,3 +176,7 @@
 .les-card .ui-card-title {
   text-wrap: wrap;
 }
+
+.les-note {
+  margin: 0;
+}

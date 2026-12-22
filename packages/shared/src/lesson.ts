@@ -55,7 +55,8 @@ export type LessonVoidReason =
   | 'noBraking'
   | 'noTurn'
   | 'noThrottle'
-  | 'invalidLap';
+  | 'invalidLap'
+  | 'contact';
 
 export interface LessonAttempt {
   n: number;

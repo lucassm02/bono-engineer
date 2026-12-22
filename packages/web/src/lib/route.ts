@@ -340,7 +340,7 @@ export const routes = {
   capture: (q: { daily?: number | string } = {}) => href('/capture', { daily: q.daily }),
   /** Daily Races of the week (DG EDGE). */
   dailies: () => href('/dailies'),
-  lessons: (q: { m?: string } = {}) => href('/lessons', q),
+  lessons: (q: { m?: string; c?: string } = {}) => href('/lessons', q),
   guide: (q: { q?: string; class?: string; topic?: string } = {}) =>
     href('/guide', { q: q.q, class: q.class, topic: q.topic }),
   /** Help center: `help()` home, `help('discord')` a topic, `help(undefined, 'no-signal')` one article. */

@@ -303,8 +303,9 @@ export function moduleState(
 export function nextModule(
   lessons: readonly AcademyLesson[],
   carCode: number | null = null,
+  modules: readonly AcademyModule[] = ACADEMY,
 ): AcademyModule | undefined {
-  return ACADEMY.find(
+  return modules.find(
     (m) => m.exercises.length > 0 && moduleState(m, lessons, carCode) !== 'mastered',
   );
 }

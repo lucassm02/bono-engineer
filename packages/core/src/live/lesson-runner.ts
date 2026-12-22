@@ -150,6 +150,8 @@ export class LessonRunner {
   /** `steadyStint`: the lap that sets the pace. `oneChange`: the passes before the change. */
   #paceMs: number | null = null;
   #baseline: number[] = [];
+  /** `steadyStint`: the car was hit on the lap being driven. */
+  #touched = false;
   /** Curve of the braking being judged. */
   #last: { curve: number[]; durationS: number } | null = null;
 
@@ -213,6 +215,7 @@ export class LessonRunner {
     const braking = this.#buffer.some((s) => s.brake >= BRAKE_ON_THRESHOLD);
     this.#clear();
     this.#tracker?.reset();
+    if (reason === 'contact' && this.exercise === 'steadyStint') this.#touched = true;
     return braking ? this.#record(null, null, reason) : null;
   }
 
@@ -270,7 +273,9 @@ export class LessonRunner {
   /** A finished lap; only `steadyStint` is judged by it. */
   lapDone(timeMs: number, valid: boolean): LessonAttempt | null {
     if (this.exercise !== 'steadyStint' || this.#phase === 'done') return null;
-    if (!valid) return this.#record(null, null, 'invalidLap');
+    const touched = this.#touched;
+    this.#touched = false;
+    if (touched || !valid) return this.#record(null, null, touched ? 'contact' : 'invalidLap');
     if (this.#paceMs === null) {
       this.#paceMs = timeMs;
       return this.#record(null, 'mark', null);
