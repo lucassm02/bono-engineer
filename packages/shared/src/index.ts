@@ -39,6 +39,7 @@ export {
 export * from './desktop-updates.ts';
 export * from './domain.ts';
 export * from './drill.ts';
+export * from './drive-aids.ts';
 export * from './driver.ts';
 export * from './goals.ts';
 export {

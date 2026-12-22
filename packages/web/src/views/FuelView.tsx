@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import { FuelSaver } from '../components/FuelSaver.tsx';
 import { PitPlanner } from '../components/PitPlanner.tsx';
 import { setAttr, setStyle, setText } from '../lib/dom.ts';
 import { clamp, formatFixed } from '../lib/format.ts';
@@ -174,6 +175,7 @@ export function FuelView() {
           </div>
         </div>
         <PitPlanner />
+        <FuelSaver />
         <FuelHistory />
       </div>
     </div>

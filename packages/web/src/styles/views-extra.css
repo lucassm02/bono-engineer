@@ -1346,3 +1346,20 @@
 .tyre-pace[data-state="dropping"] {
   color: var(--warn);
 }
+
+/* Fuel saving (spec 25), on the live fuel view. */
+.fuel-saver {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.fuel-saver p {
+  margin: 0;
+}
+
+.fuel-saver-zones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

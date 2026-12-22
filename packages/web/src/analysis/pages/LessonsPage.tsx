@@ -45,6 +45,7 @@ import { setEngineerEnabled, useEngineer } from '../../state/engineer.ts';
 import { cornerLabel } from '../../views/MapView.tsx';
 import { ApiError, api } from '../api.ts';
 import { FocusCard } from '../components/FocusCard.tsx';
+import { GhostCard } from '../components/GhostCard.tsx';
 import { ProfileCard } from '../components/ProfileCard.tsx';
 import { PageHead } from '../components/ui.tsx';
 import { WarmupCard } from '../components/WarmupCard.tsx';
@@ -1009,6 +1010,7 @@ export function LessonsPage({ route }: { route: Route }) {
                 lessons={history}
                 carCode={carCode}
               />
+              <GhostCard />
               <ProfileCard />
               <History lessons={history} />
             </>

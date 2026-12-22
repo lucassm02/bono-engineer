@@ -5842,5 +5842,34 @@
   "Acertos nas aulas de cada semana. Na variação, quanto menor, mais constante.": [
     "Lesson hits each week. For variation, lower is steadier.",
     "Aciertos en las clases de cada semana. En la variación, cuanto menor, más constante."
+  ],
+  "Acelerar": ["Accelerate", "Acelerar"],
+  "Fantasma sonoro": ["Audio ghost", "Fantasma sonoro"],
+  "Bipes nos pontos da sua volta de referência, enquanto você dirige.": [
+    "Beeps at the points of your reference lap, as you drive.",
+    "Pitidos en los puntos de tu vuelta de referencia, mientras conduces."
+  ],
+  "Ligar o fantasma": ["Turn the ghost on", "Activar el fantasma"],
+  "Desligar o fantasma": ["Turn the ghost off", "Desactivar el fantasma"],
+  "Ouvir: {0}": ["Hear: {0}", "Oír: {0}"],
+  "Poupar combustível": ["Save fuel", "Ahorrar combustible"],
+  "O que falta para terminar": ["What is missing to finish", "Lo que falta para terminar"],
+  "{0} L por volta": ["{0} L per lap", "{0} L por vuelta"],
+  "{0}: tire o pé {1} m antes": ["{0}: lift off {1} m earlier", "{0}: levanta el pie {1} m antes"],
+  "Estimativa: poupa {0} L e custa {1} s por volta.": [
+    "Estimate: saves {0} L and costs {1} s per lap.",
+    "Estimación: ahorra {0} L y cuesta {1} s por vuelta."
+  ],
+  "Não chega ao alvo só tirando o pé.": [
+    "Lifting off alone does not reach the target.",
+    "Solo levantando el pie no se llega al objetivo."
+  ],
+  "Não há freada rápida para aliviar nesta pista.": [
+    "There is no fast braking zone to lift for on this track.",
+    "No hay frenada rápida para levantar el pie en esta pista."
+  ],
+  "O combustível chega: não é preciso poupar.": [
+    "There is enough fuel: no need to save.",
+    "El combustible alcanza: no hace falta ahorrar."
   ]
 }
