@@ -65,6 +65,7 @@ export {
   type TopicRef,
 } from './knowledge/index.ts';
 export * from './language.ts';
+export * from './lesson.ts';
 export * from './live.ts';
 export * from './map-overlay.ts';
 export * from './pace-trend.ts';

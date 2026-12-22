@@ -122,6 +122,7 @@ export {
   type BrakeApplication,
   type BrakeSample,
   measureBrakeApplications,
+  measureRelease,
   PACKET_HZ,
 } from './technique/brake.ts';
 export { checkLapValidity, type ValidityOptions } from './validity.ts';

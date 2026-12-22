@@ -1,0 +1,244 @@
+/**
+ * Conducts one braking lesson (spec 22): picks the target, finds the attempt in the 60 Hz stream and
+ * judges it. Corner exercises take the pass by position from {@link CornerDrillTracker}.
+ *
+ * Pure and deterministic: fed one sample per packet, randomness is injected. Speech, screen,
+ * off-track and contact detection belong to the caller, which can {@link LessonRunner.cancel} an
+ * attempt.
+ */
+
+import { type BrakeSample, measureBrakeApplications, measureRelease } from '@gt7/analysis';
+import {
+  BRAKE_ON_THRESHOLD,
+  brakeVerdict,
+  type LessonAttempt,
+  type LessonEquipment,
+  type LessonExercise,
+  type LessonVoidReason,
+  lessonLevel,
+  lessonTolerance,
+  nextStepTarget,
+  releaseGrade,
+} from '@gt7/shared';
+import { CornerDrillTracker, type DrillCornerInput } from './corner-drill.ts';
+
+const HZ = 60;
+const ARM_MIN_KMH = 100;
+const ARM_MAX_LATERAL_G = 0.3;
+/** The braking must start this long after the target is given. */
+const ANSWER_TICKS = 6 * HZ;
+/** Quiet time after an attempt before the next straight-line target. */
+const REARM_TICKS = 3 * HZ;
+/** Released this long = the braking is over. */
+const RELEASED_TICKS = 9;
+const MAX_GAP_TICKS = 6;
+/** A step held for less than this is not judged. */
+const MIN_HELD_S = 0.4;
+const DEFAULT_REPS = 5;
+
+export interface LessonSample {
+  /** Packet id (1/60 s). */
+  tick: number;
+  /** Driver's pedal 0..1. */
+  brake: number;
+  steering: number | null;
+  /** Lap distance in m, when the track is known. */
+  distanceM: number | null;
+  speedKmh: number;
+  lateralG: number;
+  /** On track and not paused. */
+  driving: boolean;
+  /** Epoch ms. */
+  at: number;
+}
+
+export interface LessonCorner extends DrillCornerInput {
+  apexM: number;
+}
+
+interface LessonBase {
+  equipment: LessonEquipment;
+  startedAt: number;
+  reps?: number;
+  random?: () => number;
+}
+
+export type LessonOptions = LessonBase &
+  (
+    | { exercise: 'brakeStep' }
+    | { exercise: 'brakePeak'; corner: LessonCorner; lengthM: number; target: number }
+    | { exercise: 'brakeRelease'; corner: LessonCorner; lengthM: number }
+  );
+
+export type LessonPhase = 'waiting' | 'armed' | 'measuring' | 'done';
+
+export class LessonRunner {
+  readonly exercise: LessonExercise;
+  readonly reps: number;
+  readonly attempts: LessonAttempt[] = [];
+
+  #opts: LessonOptions;
+  #tracker: CornerDrillTracker | null;
+  #phase: LessonPhase = 'waiting';
+  #target: number | null = null;
+  #buffer: BrakeSample[] = [];
+  #prevTick: number | null = null;
+  #armedTick = 0;
+  #released = 0;
+  #quietUntil = 0;
+
+  constructor(opts: LessonOptions) {
+    this.#opts = opts;
+    this.exercise = opts.exercise;
+    this.reps = opts.reps ?? DEFAULT_REPS;
+    this.#tracker =
+      opts.exercise === 'brakeStep'
+        ? null
+        : new CornerDrillTracker({
+            corner: opts.corner,
+            lengthM: opts.lengthM,
+            startedAt: opts.startedAt,
+          });
+    if (opts.exercise === 'brakePeak') this.#target = opts.target;
+  }
+
+  get phase(): LessonPhase {
+    return this.#phase;
+  }
+
+  /** Target pedal %, null for the release exercise or before the first step is armed. */
+  get target(): number | null {
+    return this.#target;
+  }
+
+  get level() {
+    return lessonLevel(this.attempts);
+  }
+
+  /** Voids the attempt in progress (off track, contact). */
+  cancel(reason: LessonVoidReason = 'interrupted'): LessonAttempt | null {
+    const braking = this.#buffer.some((s) => s.brake >= BRAKE_ON_THRESHOLD);
+    this.#clear();
+    return braking ? this.#record(null, null, reason) : null;
+  }
+
+  /** Feeds one packet; returns the attempt it finished, if any. */
+  step(s: LessonSample): LessonAttempt | null {
+    if (this.#phase === 'done') return null;
+    const gap = this.#prevTick === null ? 1 : s.tick - this.#prevTick;
+    this.#prevTick = s.tick;
+    if (!s.driving) return this.cancel('interrupted');
+    if (gap < 0 || gap > MAX_GAP_TICKS) return this.cancel('packets');
+    return this.#tracker ? this.#stepCorner(s, gap) : this.#stepStraight(s);
+  }
+
+  #stepStraight(s: LessonSample): LessonAttempt | null {
+    const on = s.brake >= BRAKE_ON_THRESHOLD;
+    if (this.#phase === 'waiting') {
+      const ready =
+        s.tick >= this.#quietUntil &&
+        !on &&
+        s.speedKmh >= ARM_MIN_KMH &&
+        Math.abs(s.lateralG) < ARM_MAX_LATERAL_G;
+      if (ready) {
+        this.#target ??= nextStepTarget(this.attempts, this.#opts.random ?? Math.random);
+        this.#phase = 'armed';
+        this.#armedTick = s.tick;
+      }
+      return null;
+    }
+    if (this.#phase === 'armed') {
+      if (on) this.#phase = 'measuring';
+      else {
+        // no answer: same target on the next straight
+        if (s.tick - this.#armedTick > ANSWER_TICKS) this.#phase = 'waiting';
+        return null;
+      }
+    }
+    this.#buffer.push(sampleOf(s));
+    this.#released = on ? 0 : this.#released + 1;
+    if (this.#released < RELEASED_TICKS) return null;
+
+    const application = longest(this.#buffer);
+    this.#clear();
+    // a touch of the pedal is not an answer
+    if (!application) return null;
+    this.#quietUntil = s.tick + REARM_TICKS;
+    if (application.heldS < MIN_HELD_S) return this.#record(null, null, 'short');
+    return this.#judge(application.sustained);
+  }
+
+  #stepCorner(s: LessonSample, gap: number): LessonAttempt | null {
+    const tracker = this.#tracker!;
+    if (s.distanceM === null) return null;
+    this.#buffer.push(sampleOf(s));
+    const pass = tracker.step({
+      distanceM: s.distanceM,
+      dtMs: (gap * 1000) / HZ,
+      speedKmh: s.speedKmh,
+      brake: s.brake,
+      at: s.at,
+    });
+    if (!pass) {
+      const where = tracker.frame().phase;
+      if (where === 'away') this.#clear();
+      else this.#phase = where === 'in' ? 'measuring' : 'armed';
+      return null;
+    }
+    const buffer = this.#buffer;
+    this.#clear();
+    const application = longest(buffer);
+    if (!application) return this.#record(null, null, 'noBraking');
+    if (this.#opts.exercise === 'brakePeak') return this.#judge(application.peak);
+    if (this.#opts.exercise !== 'brakeRelease') return null;
+    const facts = measureRelease(buffer, application, {
+      apexM: this.#opts.corner.apexM,
+      lengthM: this.#opts.lengthM,
+    });
+    if (!facts) return this.#record(null, null, 'noBraking');
+    return this.#record(application.peak, releaseGrade(facts, this.level), null);
+  }
+
+  #judge(pedal: number): LessonAttempt {
+    const measured = Math.round(pedal * 100);
+    const tolerance = lessonTolerance(this.#opts.equipment, this.level);
+    return this.#record(measured / 100, brakeVerdict(this.#target!, measured, tolerance), null);
+  }
+
+  #record(
+    pedal: number | null,
+    verdict: LessonAttempt['verdict'],
+    voidReason: LessonVoidReason | null,
+  ): LessonAttempt {
+    const attempt: LessonAttempt = {
+      n: this.attempts.length + 1,
+      target: this.#target,
+      measured: pedal === null ? null : Math.round(pedal * 100),
+      verdict,
+      voidReason,
+    };
+    this.attempts.push(attempt);
+    // the next step gets a new target; a void one is asked again
+    if (this.exercise === 'brakeStep' && !voidReason) this.#target = null;
+    if (this.attempts.filter((a) => !a.voidReason).length >= this.reps) this.#phase = 'done';
+    return attempt;
+  }
+
+  #clear(): void {
+    this.#buffer = [];
+    this.#released = 0;
+    if (this.#phase !== 'done') this.#phase = 'waiting';
+  }
+}
+
+const sampleOf = (s: LessonSample): BrakeSample => ({
+  tick: s.tick,
+  brake: s.brake,
+  steering: s.steering,
+  distanceM: s.distanceM,
+});
+
+/** The braking that counts in a buffer: the longest one. */
+function longest(samples: readonly BrakeSample[]) {
+  return measureBrakeApplications(samples).sort((a, b) => b.durationS - a.durationS)[0];
+}

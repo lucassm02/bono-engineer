@@ -1,0 +1,170 @@
+/**
+ * Training lessons (spec 22): targets, tolerances, verdicts, progression and scoreboard.
+ * Pure: no clock, no randomness of its own. Pedal values are percentages (0..100).
+ */
+
+export type LessonExercise = 'brakeStep' | 'brakePeak' | 'brakeRelease';
+export type LessonEquipment = 'wheel' | 'pad';
+export type LessonLevel = 1 | 2 | 3;
+
+/** `near-*` missed the target but inside the second band; `low`/`high` are outside it. */
+export type BrakeVerdict = 'hit' | 'near-low' | 'near-high' | 'low' | 'high';
+export type ReleaseGrade = 'good' | 'early' | 'long' | 'abrupt';
+export type LessonVoidReason = 'packets' | 'interrupted' | 'short' | 'noBraking';
+
+export interface LessonAttempt {
+  n: number;
+  /** Target pedal %, null for the release exercise. */
+  target: number | null;
+  /** Measured pedal %, null when the attempt is void. */
+  measured: number | null;
+  verdict: BrakeVerdict | ReleaseGrade | null;
+  voidReason: LessonVoidReason | null;
+}
+
+export interface Tolerance {
+  hit: number;
+  near: number;
+}
+
+const TOLERANCES: Record<LessonEquipment, Record<LessonLevel, Tolerance>> = {
+  wheel: { 1: { hit: 10, near: 15 }, 2: { hit: 7, near: 12 }, 3: { hit: 5, near: 10 } },
+  pad: { 1: { hit: 12, near: 20 }, 2: { hit: 10, near: 17 }, 3: { hit: 8, near: 14 } },
+};
+
+export const lessonTolerance = (equipment: LessonEquipment, level: LessonLevel): Tolerance =>
+  TOLERANCES[equipment][level];
+
+/** At a 100% target the pedal only has to reach this. */
+const FULL_PEDAL_HIT = 97;
+
+export function brakeVerdict(target: number, measured: number, tol: Tolerance): BrakeVerdict {
+  if (target >= 100 && measured >= FULL_PEDAL_HIT) return 'hit';
+  const deviation = measured - target;
+  if (target < 100 && Math.abs(deviation) <= tol.hit) return 'hit';
+  if (Math.abs(deviation) <= tol.near) return deviation < 0 ? 'near-low' : 'near-high';
+  return deviation < 0 ? 'low' : 'high';
+}
+
+export interface ReleaseFacts {
+  trailS: number;
+  /** Pedal at turn-in, as a fraction of the peak. */
+  brakeAtTurnIn: number;
+  /** How far past the geometric apex the pedal was still at 10% or more (m, ≤ 0 = before). */
+  brakeEndPastApexM: number;
+  maxDrop: number;
+  reapply: number;
+}
+
+/** Starting thresholds, to be recalibrated on track (spec 22). */
+export const RELEASE_LIMITS = {
+  minTrailS: 0.15,
+  minBrakeAtTurnIn: 0.1,
+  maxPastApexM: 5,
+  maxDrop: { 1: 0.4, 2: 0.35, 3: 0.3 } satisfies Record<LessonLevel, number>,
+  maxReapply: 0.1,
+} as const;
+
+/** First grade that applies, in this order. */
+export function releaseGrade(f: ReleaseFacts, level: LessonLevel): ReleaseGrade {
+  if (f.trailS < RELEASE_LIMITS.minTrailS || f.brakeAtTurnIn < RELEASE_LIMITS.minBrakeAtTurnIn) {
+    return 'early';
+  }
+  if (f.brakeEndPastApexM > RELEASE_LIMITS.maxPastApexM) return 'long';
+  if (f.maxDrop > RELEASE_LIMITS.maxDrop[level] || f.reapply > RELEASE_LIMITS.maxReapply) {
+    return 'abrupt';
+  }
+  return 'good';
+}
+
+export const isHit = (a: LessonAttempt): boolean => a.verdict === 'hit' || a.verdict === 'good';
+
+const STREAK = 3;
+
+/** Three hits in a row tighten the level, three misses loosen it. Void attempts do not count. */
+export function lessonLevel(attempts: readonly LessonAttempt[], start: LessonLevel = 1) {
+  let level: LessonLevel = start;
+  let hits = 0;
+  let misses = 0;
+  for (const a of attempts) {
+    if (a.voidReason) continue;
+    hits = isHit(a) ? hits + 1 : 0;
+    misses = isHit(a) ? 0 : misses + 1;
+    if (hits === STREAK) {
+      level = Math.min(3, level + 1) as LessonLevel;
+      hits = 0;
+    }
+    if (misses === STREAK) {
+      level = Math.max(1, level - 1) as LessonLevel;
+      misses = 0;
+    }
+  }
+  return level;
+}
+
+export interface LessonScore {
+  counted: number;
+  hits: number;
+  /** Mean absolute deviation in points; null without pedal targets. */
+  meanError: number | null;
+  /** Mean signed deviation: positive = tends to press too much. */
+  bias: number | null;
+  best: LessonAttempt | null;
+  /** Error of the last three minus the first three (negative = improving). */
+  trend: number | null;
+}
+
+const deviationOf = (a: LessonAttempt): number | null =>
+  a.target === null || a.measured === null ? null : a.measured - a.target;
+
+const mean = (v: readonly number[]) => v.reduce((s, x) => s + x, 0) / v.length;
+
+export function lessonScore(attempts: readonly LessonAttempt[]): LessonScore {
+  const counted = attempts.filter((a) => !a.voidReason);
+  const withTarget = counted.filter((a) => deviationOf(a) !== null);
+  const deviations = withTarget.map((a) => deviationOf(a) as number);
+  const errors = deviations.map(Math.abs);
+  const best = withTarget.reduce<LessonAttempt | null>(
+    (b, a) => (!b || Math.abs(deviationOf(a)!) < Math.abs(deviationOf(b)!) ? a : b),
+    null,
+  );
+  return {
+    counted: counted.length,
+    hits: counted.filter(isHit).length,
+    meanError: errors.length ? mean(errors) : null,
+    bias: deviations.length ? mean(deviations) : null,
+    best,
+    trend: errors.length >= 4 ? mean(errors.slice(-3)) - mean(errors.slice(0, 3)) : null,
+  };
+}
+
+export const STEP_TARGETS = [20, 50, 80, 100] as const;
+
+/**
+ * Next straight-line target: each level once in random order without repeating the last one,
+ * then the one with the biggest error.
+ */
+export function nextStepTarget(
+  attempts: readonly LessonAttempt[],
+  random: () => number,
+): (typeof STEP_TARGETS)[number] {
+  const counted = attempts.filter((a) => !a.voidReason);
+  const last = counted.at(-1)?.target;
+  const pending = STEP_TARGETS.filter((t) => !counted.some((a) => a.target === t));
+  if (pending.length > 0) {
+    const pool = pending.filter((t) => t !== last);
+    const from = pool.length ? pool : pending;
+    return from[Math.min(from.length - 1, Math.floor(random() * from.length))]!;
+  }
+  const worst = (t: number) =>
+    Math.max(...counted.filter((a) => a.target === t).map((a) => Math.abs(deviationOf(a) ?? 0)));
+  return [...STEP_TARGETS].filter((t) => t !== last).sort((a, b) => worst(b) - worst(a))[0]!;
+}
+
+/** Peak target: a multiple of 10 in 30..100, never more than 10 points under the usual peak. */
+export function peakTarget(suggested: number, usual: number): number | null {
+  if (usual < 30) return null;
+  const floor = Math.ceil((usual - 10) / 10) * 10;
+  const rounded = Math.round(suggested / 10) * 10;
+  return Math.min(100, Math.max(30, floor, rounded));
+}

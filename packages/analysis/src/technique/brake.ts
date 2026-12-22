@@ -2,7 +2,7 @@
  * Brake technique meters (spec 22): pure functions from 60 Hz pedal samples to metrics.
  * The input is always the driver's pedal (`brake`), never the actuated `brakeRaw`.
  */
-import { BRAKE_ON_THRESHOLD } from '@gt7/shared';
+import { BRAKE_ON_THRESHOLD, type ReleaseFacts } from '@gt7/shared';
 
 export const PACKET_HZ = 60;
 
@@ -13,6 +13,8 @@ export interface BrakeSample {
   brake: number;
   /** Steering wheel angle in rad, when the packet has it. */
   steering?: number | null;
+  /** Lap distance in m, when the track is known. */
+  distanceM?: number | null;
 }
 
 export interface BrakeApplication {
@@ -127,4 +129,50 @@ export function measureBrakeApplications(samples: readonly BrakeSample[]): Brake
   }
   close();
   return out;
+}
+
+/** Pedal still counted as braking past the apex. */
+const PAST_APEX_PEDAL = 0.1;
+
+/**
+ * What the release grade needs about one braking of a corner pass. Null without steering or
+ * position, or when the wheel never turned.
+ */
+export function measureRelease(
+  samples: readonly BrakeSample[],
+  application: BrakeApplication,
+  corner: { apexM: number; lengthM: number },
+): ReleaseFacts | null {
+  if (application.trailS === null || application.peak <= 0) return null;
+  if (!samples.every((s) => typeof s.steering === 'number')) return null;
+  const wheel = samples.map((s) => Math.abs(s.steering as number));
+  const max = wheel.reduce((m, v) => Math.max(m, v), 0);
+  if (max < STRAIGHT_RAD) return null;
+  const turned = wheel.map((v) => v >= max * TURNED_FRACTION);
+  const turnIn = turned.findIndex(
+    (_, i) => i + WINDOW_100MS <= turned.length && turned.slice(i, i + WINDOW_100MS).every(Boolean),
+  );
+  if (turnIn < 0) return null;
+
+  const p = smooth(samples);
+  const start = samples.findIndex((s) => s.tick === application.startTick);
+  const end = start + Math.round(application.durationS * PACKET_HZ) - 1;
+  let last = end;
+  while (last > start && p[last]! < PAST_APEX_PEDAL) last--;
+  const at = samples[last]?.distanceM;
+  if (start < 0 || typeof at !== 'number') return null;
+  // shortest signed distance on the loop: negative = before the apex
+  const half = corner.lengthM / 2;
+  const past =
+    ((((at - corner.apexM + half) % corner.lengthM) + corner.lengthM) % corner.lengthM) - half;
+
+  return {
+    trailS: application.trailS,
+    // turning in after the pedal is already off leaves nothing on it
+    brakeAtTurnIn:
+      turnIn >= start && turnIn <= end ? p[turnIn]! / application.peak : turnIn < start ? 1 : 0,
+    brakeEndPastApexM: past,
+    maxDrop: application.maxDrop,
+    reapply: application.reapply,
+  };
 }
