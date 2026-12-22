@@ -125,6 +125,14 @@ export {
   measureRelease,
   PACKET_HZ,
 } from './technique/brake.ts';
+export {
+  type CornerSample,
+  coastS,
+  entryCorrections,
+  type ThrottleRamp,
+  throttleRamp,
+  wheelOnGasS,
+} from './technique/corner.ts';
 export { checkLapValidity, type ValidityOptions } from './validity.ts';
 export {
   buildWeeklySummary,

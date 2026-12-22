@@ -251,6 +251,8 @@ export const LESSON_LINES = {
   spotLate: 'Freou depois da marca.',
   quickSlow: 'Demorou a chegar no pico. Pisa de uma vez.',
   turning: 'Freou com o volante virado. Freie com o carro reto.',
+  sawing: 'Corrigiu o volante na entrada. Vira uma vez só.',
+  coastNone: 'Emendou o freio no acelerador. Deixa o carro rolar um instante.',
 } as const;
 
 /** Largest value the engineer says as a bare number ("Chegou em" + "quarenta e quatro."). */

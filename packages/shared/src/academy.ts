@@ -112,11 +112,102 @@ export const ACADEMY: readonly AcademyModule[] = [
       },
     ],
   },
-  soon(4, 'Virar', 'Ápice e um só movimento de volante.'),
-  soon(5, 'Sair', 'Rolar o mínimo e abrir o gás em rampa.'),
-  soon(6, 'A curva inteira', 'Frear, soltar, virar e sair juntos, com o tempo à vista.'),
-  soon(7, 'Sequências', 'A última curva manda.'),
-  soon(8, 'Aprender uma pista', 'Um método de referências numa pista nova.'),
+  {
+    n: 4,
+    title: 'Virar',
+    idea: 'Um só movimento de volante.',
+    why: [
+      'Um movimento só: o volante entra, para no ápice e volta.',
+      'Corrigir no meio da curva gasta o pneu e atrasa o acelerador.',
+      'Na saída, abra o gás sem pôr mais volante.',
+    ],
+    guide: 'Rotação',
+    exercises: [
+      {
+        id: 'turnOnce',
+        train: 'Autodrome Lago Maggiore',
+        proof: 'Nürburgring',
+        pick: 'Escolha uma curva média, de um ápice só.',
+      },
+      {
+        id: 'gasSteer',
+        train: 'Autodrome Lago Maggiore',
+        proof: 'Nürburgring',
+        pick: 'Escolha uma curva com reta depois.',
+      },
+    ],
+  },
+  {
+    n: 5,
+    title: 'Sair',
+    idea: 'Rolar o mínimo e abrir o gás em rampa.',
+    why: [
+      'Entre soltar o freio e acelerar, deixe o carro rolar pouco: nem zero, nem muito.',
+      'Abra o acelerador em rampa, sem socar e sem tirar o pé.',
+    ],
+    guide: 'Saída',
+    exercises: [
+      {
+        id: 'shortCoast',
+        train: 'Autódromo de Interlagos',
+        proof: 'Red Bull Ring',
+        pick: 'Escolha a curva lenta com a maior reta depois.',
+      },
+      {
+        id: 'gasRamp',
+        train: 'Autódromo de Interlagos',
+        proof: 'Red Bull Ring',
+        pick: 'Escolha a curva lenta com a maior reta depois.',
+      },
+    ],
+  },
+  {
+    n: 6,
+    title: 'A curva inteira',
+    idea: 'Frear, soltar, virar e sair juntos, com o tempo à vista.',
+    why: [
+      'Agora tudo junto na mesma curva: frear reto, soltar, virar uma vez e sair.',
+      'O Bono aponta uma correção por passagem, a primeira que faltou.',
+    ],
+    guide: 'Linha',
+    exercises: [
+      {
+        id: 'fullCorner',
+        train: 'Fuji International Speedway',
+        proof: 'Circuit de Spa-Francorchamps',
+        pick: 'Escolha uma curva em que você freia forte e sai para uma reta.',
+      },
+    ],
+  },
+  {
+    n: 7,
+    title: 'Sequências',
+    idea: 'A última curva manda.',
+    why: [
+      'Em curvas encadeadas, o que vale é o tempo do conjunto e a saída da última.',
+      'Perder um pouco na primeira costuma render nas seguintes.',
+    ],
+    guide: 'Linha',
+    exercises: [
+      {
+        id: 'cornerBlock',
+        train: 'Suzuka Circuit',
+        proof: 'Autódromo de Interlagos',
+        pick: 'Escolha a primeira curva de um conjunto encadeado.',
+      },
+    ],
+  },
+  {
+    n: 8,
+    title: 'Aprender uma pista',
+    idea: 'Um método de referências numa pista nova.',
+    why: [
+      'Na primeira volta, escolha uma referência para cada freada: o Bono marca o ponto.',
+      'Na volta seguinte, repita cada uma. Freie cedo no começo e adiante aos poucos.',
+    ],
+    guide: 'Ponto de frenagem',
+    exercises: [{ id: 'trackMarks', train: 'Nürburgring', proof: 'Circuit de Spa-Francorchamps' }],
+  },
   soon(9, 'Consistência', 'Variação pequena antes de tempo rápido.'),
   soon(10, 'Ganhar tempo', 'Uma variável por bloco.'),
 ];
@@ -136,7 +227,9 @@ function strictHit(a: LessonAttempt, lesson: Pick<LessonRecord, 'equipment'>): b
 export function lessonPassed(lesson: Pick<LessonRecord, 'equipment' | 'attempts'>): boolean {
   const counted = lesson.attempts.filter(isCounted);
   if (counted.length < PASS_ATTEMPTS) return false;
-  return counted.filter((a) => strictHit(a, lesson)).length >= PASS_HITS;
+  // as a share, for lessons that cover every braking of a lap
+  const hits = counted.filter((a) => strictHit(a, lesson)).length;
+  return hits * PASS_ATTEMPTS >= counted.length * PASS_HITS;
 }
 
 export type AcademyState = 'new' | 'training' | 'mastered';

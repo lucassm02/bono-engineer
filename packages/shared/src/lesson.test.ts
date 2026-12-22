@@ -9,6 +9,7 @@ import {
   peakTarget,
   type ReleaseFacts,
   releaseGrade,
+  sequenceFrom,
 } from './lesson.ts';
 
 const tol = lessonTolerance('wheel', 1);
@@ -79,5 +80,15 @@ describe('lessons', () => {
     expect(releaseGrade({ ...good, brakeEndPastApexM: 15 }, 1)).toBe('long');
     expect(releaseGrade({ ...good, maxDrop: 0.9 }, 1)).toBe('abrupt');
     expect(releaseGrade({ ...good, maxDrop: 0.35 }, 3)).toBe('abrupt');
+  });
+});
+
+describe('sequences', () => {
+  const c = (id: string, entryM: number) => ({ id, entryM, exitM: entryM + 100 });
+  it('chains the corners that follow closely', () => {
+    const corners = [c('T1', 0), c('T2', 200), c('T3', 900)];
+    expect(sequenceFrom(corners, 'T1').map((x) => x.id)).toEqual(['T1', 'T2']);
+    expect(sequenceFrom(corners, 'T3')).toHaveLength(1);
+    expect(sequenceFrom(corners, 'T9')).toEqual([]);
   });
 });

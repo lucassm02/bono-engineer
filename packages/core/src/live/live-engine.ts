@@ -80,6 +80,7 @@ import {
   type SectorStatus,
   type Session,
   type SessionEvent,
+  sequenceFrom,
   suggestedGearOf,
   type TelemetryPacket,
   TRACK_HINT_TTL_MS,
@@ -124,6 +125,8 @@ import { type RaceSignal, RaceTracker } from './race-tracker.ts';
 export const NOMINAL_MS_PER_PACKET = 1000 / 60;
 /** packetId gaps larger than this are a stream reset (matches the ingestor). */
 const RESET_GAP = 600;
+/** How far past the last corner a sequence is timed (m). */
+const SEQUENCE_EXIT_M = 50;
 /** A packet up to this early (ms) still counts as due for the next throttled frame (jitter). */
 const FRAME_DUE_TOLERANCE_MS = 1;
 /** Out of the track at least this long (loading, menu): the next lap start re-checks the track. */
@@ -1157,6 +1160,22 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     let trackId: Id | null = null;
     if (start.exercise === 'brakeStep') {
       runner = new LessonRunner({ ...base, exercise: 'brakeStep' });
+    } else if (start.exercise === 'trackMarks') {
+      const track = this.#track;
+      if (!track || track.corners.length === 0) return { refused: 'noCorner' };
+      trackId = track.id;
+      runner = new LessonRunner({
+        ...base,
+        exercise: 'trackMarks',
+        corners: track.corners.map((c) => ({
+          id: c.id,
+          name: c.name ?? null,
+          entryM: c.entryM,
+          apexM: c.apexM,
+          exitM: c.exitM,
+        })),
+        lengthM: track.lengthM,
+      });
     } else {
       const track = this.#track;
       const corner = track?.corners.find((c) => c.id === start.cornerId);
@@ -1176,9 +1195,27 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
       if (start.exercise === 'brakeRelease') {
         if (usual !== null && usual < 30) return { refused: 'noBraking' };
         runner = new LessonRunner({ ...base, ...where, exercise: 'brakeRelease' });
-      } else if (start.exercise === 'brakeSpot' || start.exercise === 'brakeStraight') {
-        if (usual !== null && usual < 30) return { refused: 'noBraking' };
-        if (start.exercise === 'brakeStraight' && p.steeringAngle === undefined) {
+      } else if (start.exercise === 'cornerBlock') {
+        const block = sequenceFrom(track.corners, corner.id);
+        if (block.length < 2) return { refused: 'noSequence' };
+        const exitM = block.at(-1)!.exitM + SEQUENCE_EXIT_M;
+        // a sequence over the start line cannot be read from one reference lap
+        if (exitM >= track.lengthM) return { refused: 'noSequence' };
+        const reference = this.#referenceSpan(corner.entryM, exitM);
+        if (!reference) return { refused: 'noReference' };
+        runner = new LessonRunner({
+          ...base,
+          exercise: 'cornerBlock',
+          corner: { ...where.corner, exitM },
+          lengthM: track.lengthM,
+          reference,
+        });
+      } else if (start.exercise !== 'brakePeak' && start.exercise !== 'brakeQuick') {
+        // turning and throttle drills work on any corner; the braking ones need a braking
+        const turning = ['turnOnce', 'gasSteer', 'gasRamp'].includes(start.exercise);
+        if (!turning && usual !== null && usual < 30) return { refused: 'noBraking' };
+        const wheel = ['brakeStraight', 'turnOnce', 'gasSteer', 'fullCorner'];
+        if (wheel.includes(start.exercise) && p.steeringAngle === undefined) {
           return { refused: 'noSteering' };
         }
         runner = new LessonRunner({ ...base, ...where, exercise: start.exercise });
@@ -1249,6 +1286,22 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     return Math.round(peak * 100);
   }
 
+  /** Time and exit speed of the reference lap between two points; replays are smoothed. */
+  #referenceSpan(fromM: number, toM: number): { timeMs: number; exitKmh: number } | null {
+    const ref = this.#deltaRef;
+    if (!ref || ref.lap.flags.includes('replay')) return null;
+    const { distanceM, tMs, speedKmh } = ref.trace.channels;
+    let from = -1;
+    for (let i = 0; i < ref.trace.length; i++) {
+      const d = Number(distanceM[i]);
+      if (from < 0 && d >= fromM) from = i;
+      if (from >= 0 && d >= toM) {
+        return { timeMs: Number(tMs[i]) - Number(tMs[from]), exitKmh: Number(speedKmh[i]) };
+      }
+    }
+    return null;
+  }
+
   /** One packet of the lesson. */
   #lessonStep(p: TelemetryPacket, live: boolean): void {
     const lesson = this.#lesson;
@@ -1266,6 +1319,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     const sample: LessonSample = {
       tick: p.packetId,
       brake: pedalToUnit(p.brake),
+      throttle: pedalToUnit(p.throttleRaw ?? p.throttle),
       steering: p.steeringAngle ?? null,
       distanceM: onItsTrack && lap ? lap.dist : null,
       speedKmh: p.speedMps * 3.6,

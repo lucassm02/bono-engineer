@@ -1468,5 +1468,19 @@
     "file": "427-freou-com-o-volante-virado-freie-com-o-carro-reto.wav",
     "source": "cartesia_2026-12-22T02_51_47Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
     "emotion": "calm"
+  },
+  {
+    "key": "Corrigiu o volante na entrada. Vira uma vez só.",
+    "say": "Corrigiu o volante na entrada. Vira uma vez só.",
+    "file": "428-corrigiu-o-volante-na-entrada-vira-uma-vez-so.wav",
+    "source": "cartesia_2026-12-22T03_30_50Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Emendou o freio no acelerador. Deixa o carro rolar um instante.",
+    "say": "Emendou o freio no acelerador. Deixa o carro rolar um instante.",
+    "file": "429-emendou-o-freio-no-acelerador-deixa-o-carro-rolar-um-instante.wav",
+    "source": "cartesia_2026-12-22T03_30_52Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
   }
 ]

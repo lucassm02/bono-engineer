@@ -26,7 +26,8 @@ export const LESSON_REPEAT_MS = 12_000;
 /** Share of hits that ends a lesson with praise. */
 const GOOD_SHARE = 0.6;
 
-const VERDICT_LINES: Record<NonNullable<LessonAttempt['verdict']>, string> = {
+/** A verdict without a line has no recording yet: the panel shows it in silence. */
+const VERDICT_LINES: Partial<Record<NonNullable<LessonAttempt['verdict']>, string>> = {
   hit: LESSON_LINES.hit,
   'near-low': LESSON_LINES.nearLow,
   'near-high': LESSON_LINES.nearHigh,
@@ -41,6 +42,18 @@ const VERDICT_LINES: Record<NonNullable<LessonAttempt['verdict']>, string> = {
   later: LESSON_LINES.spotLate,
   slow: LESSON_LINES.quickSlow,
   turning: LESSON_LINES.turning,
+  wheelOnGas: 'Na próxima, tire um pouco de volante.',
+  coastLong: CAUSE_ACTIONS.coasting,
+  sawing: LESSON_LINES.sawing,
+  coastNone: LESSON_LINES.coastNone,
+  slowExit: CAUSE_ACTIONS.lateThrottle,
+  stab: 'Na próxima, acelere de forma progressiva.',
+  lift: 'Na próxima, abra o acelerador mais devagar.',
+};
+
+/** What the panel reads when there is nothing to say out loud. */
+const SILENT_LABELS: Partial<Record<NonNullable<LessonAttempt['verdict']>, string>> = {
+  slowBlock: 'Perdeu tempo no conjunto.',
 };
 
 /** Takes, longest first: the full sentence, then shorter ways to say the essential. */
@@ -62,7 +75,7 @@ export function lessonResultTakes(a: LessonAttempt): Takes {
     ? LESSON_LINES.releaseReapply
     : a.verdict
       ? VERDICT_LINES[a.verdict]
-      : null;
+      : undefined;
   const verdict = line ? [line] : [];
   if (a.target === null || a.measured === null || a.measured < 1) return takes(verdict);
   const value = [LESSON_LINES.youHit, numberSegment(Math.min(100, a.measured))];
@@ -137,7 +150,11 @@ function resultCandidate(lesson: LiveLesson, s: LessonState): RadioCandidate | n
   else if (!attempt.voidReason && counted === lesson.planned - 1)
     after.push(LESSON_LINES.lastAttempt);
 
-  const silent = !done && (voice === 'end' || (voice === 'less' && isHit(attempt)));
+  // marking a whole lap, a line at every braking would be noise
+  const silent =
+    (!done && (voice === 'end' || (voice === 'less' && isHit(attempt)))) ||
+    (lesson.exercise === 'trackMarks' && attempt.verdict === 'mark') ||
+    (utterance.length === 0 && after.length === 0);
   const full = utterance as string[];
   const shorter = alternatives as string[][];
   // At the end the closing line matters more than the last number.
@@ -146,7 +163,7 @@ function resultCandidate(lesson: LiveLesson, s: LessonState): RadioCandidate | n
   return {
     key: `result-${lesson.startedAt}-${attempt.n}`,
     ...(silent ? { utterance: [], panelOnly: true } : spoken),
-    label: [...full, ...after]
+    label: [...(full.length ? full : [SILENT_LABELS[attempt.verdict!] ?? '']), ...after]
       .filter((key) => !key.startsWith('@'))
       .join(' ')
       .replace(

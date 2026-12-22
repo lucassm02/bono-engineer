@@ -30,6 +30,13 @@ const EXERCISES: readonly LessonExercise[] = [
   'brakeSpot',
   'brakeQuick',
   'brakeStraight',
+  'turnOnce',
+  'gasSteer',
+  'shortCoast',
+  'gasRamp',
+  'fullCorner',
+  'cornerBlock',
+  'trackMarks',
 ];
 
 const REFUSALS: Record<LessonRefusal, string> = {
@@ -37,6 +44,7 @@ const REFUSALS: Record<LessonRefusal, string> = {
   race: 'A aula não começa durante uma corrida.',
   noCorner: 'Para este exercício a pista precisa estar identificada e ter curvas detectadas.',
   noReference: 'Para este exercício é preciso uma volta de referência sua nesta pista.',
+  noSequence: 'Essa curva não abre um conjunto. Escolha uma seguida de perto por outra.',
   noBraking: 'Essa curva não tem uma freada que dê para treinar.',
   noSteering: 'Este exercício precisa do ângulo do volante, que o jogo não está enviando.',
 };

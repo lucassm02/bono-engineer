@@ -343,6 +343,14 @@ const lessons: Record<keyof typeof LESSON_LINES, Translation> = {
   endBetter: ['Lesson over. You improved.', 'Fin de la clase. Ya mejoraste.'],
   endRepeat: ['Lesson over. Worth repeating.', 'Fin de la clase. Vale repetirla.'],
   mark: ["That's your mark.", 'Esa es tu marca.'],
+  sawing: [
+    'You corrected the wheel on entry. Turn in once.',
+    'Corregiste el volante en la entrada. Gira una sola vez.',
+  ],
+  coastNone: [
+    'Straight from brake to throttle. Let the car roll a moment.',
+    'Del freno al gas sin pausa. Deja rodar el coche un instante.',
+  ],
   spotLate: ['You braked past your mark.', 'Frenaste después de la marca.'],
   quickSlow: [
     'Slow to the peak. Hit it in one go.',

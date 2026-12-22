@@ -115,11 +115,83 @@ const EXERCISES: { id: LessonExercise; corner: boolean; title: string; text: str
       return uiText('Faça o pico de freio antes de virar o volante.');
     },
   },
+  {
+    id: 'turnOnce',
+    corner: true,
+    get title() {
+      return uiText('Um movimento');
+    },
+    get text() {
+      return uiText('Do começo da curva ao ápice, sem corrigir o volante.');
+    },
+  },
+  {
+    id: 'gasSteer',
+    corner: true,
+    get title() {
+      return uiText('Gás sem volante a mais');
+    },
+    get text() {
+      return uiText('Com o acelerador aberto, não aumente o volante.');
+    },
+  },
+  {
+    id: 'shortCoast',
+    corner: true,
+    get title() {
+      return uiText('Rolagem curta');
+    },
+    get text() {
+      return uiText('Pouco tempo sem freio nem gás.');
+    },
+  },
+  {
+    id: 'gasRamp',
+    corner: true,
+    get title() {
+      return uiText('Gás em rampa');
+    },
+    get text() {
+      return uiText('Abra o acelerador aos poucos, sem tirar o pé.');
+    },
+  },
+  {
+    id: 'fullCorner',
+    corner: true,
+    get title() {
+      return uiText('Curva completa');
+    },
+    get text() {
+      return uiText('Freio, soltura, volante e gás na mesma passagem.');
+    },
+  },
+  {
+    id: 'cornerBlock',
+    corner: true,
+    get title() {
+      return uiText('Conjunto de curvas');
+    },
+    get text() {
+      return uiText('Tempo do conjunto contra a sua volta de referência.');
+    },
+  },
+  {
+    id: 'trackMarks',
+    corner: false,
+    get title() {
+      return uiText('Marcar e repetir');
+    },
+    get text() {
+      return uiText('Uma volta marca cada freada; a seguinte repete.');
+    },
+  },
 ];
 
 function verdictText(a: LessonAttempt): string {
   if (a.voidReason === 'short') return uiText('Soltou rápido demais');
   if (a.voidReason === 'noBraking') return uiText('Sem frenagem');
+  if (a.voidReason === 'noTurn') return uiText('Sem virar o volante');
+  if (a.voidReason === 'noThrottle') return uiText('Não voltou ao acelerador');
   if (a.voidReason) return uiText('Não valeu');
   switch (a.verdict) {
     case 'hit':
@@ -150,6 +222,22 @@ function verdictText(a: LessonAttempt): string {
       return uiText('Demorou a chegar no pico');
     case 'turning':
       return uiText('Freou com o volante virado');
+    case 'sawing':
+      return uiText('Corrigiu o volante na entrada');
+    case 'wheelOnGas':
+      return uiText('Pôs volante com o gás aberto');
+    case 'coastNone':
+      return uiText('Emendou o freio no acelerador');
+    case 'coastLong':
+      return uiText('Rolou tempo demais');
+    case 'stab':
+      return uiText('Socou o acelerador');
+    case 'lift':
+      return uiText('Tirou o pé na saída');
+    case 'slowBlock':
+      return uiText('Perdeu tempo no conjunto');
+    case 'slowExit':
+      return uiText('Saiu devagar do conjunto');
     default:
       return '';
   }
@@ -163,18 +251,25 @@ const PEDAL_DRILLS: readonly LessonExercise[] = ['brakeStep', 'brakePeak', 'brak
 /** A value of a drill that does not measure the pedal, with its unit. */
 function drillValue(exercise: LessonExercise, value: number | undefined): string {
   if (value === undefined) return '–';
-  if (exercise === 'brakeSpot') return `${value > 0 ? '+' : ''}${Math.round(value)} m`;
-  if (exercise === 'brakeQuick') return uiText('{0} s', value.toFixed(2));
-  return `${Math.round(value * 100)}%`;
+  const sign = value > 0 ? '+' : '';
+  if (exercise === 'brakeSpot' || exercise === 'trackMarks') return `${sign}${Math.round(value)} m`;
+  if (exercise === 'cornerBlock') return uiText('{0} s', `${sign}${value.toFixed(2)}`);
+  if (exercise === 'brakeStraight' || exercise === 'gasRamp') return `${Math.round(value * 100)}%`;
+  if (exercise === 'turnOnce') return String(value);
+  return uiText('{0} s', value.toFixed(2));
 }
 
+/** What the drill accepts on a level; the whole corner has no single number. */
 function drillLimit(exercise: LessonExercise, level: LessonLevel): string {
+  if (exercise === 'fullCorner') return '–';
   const limit = DRILL_LIMITS[exercise as keyof typeof DRILL_LIMITS][level];
-  return exercise === 'brakeSpot' ? `±${limit} m` : drillValue(exercise, limit);
+  if (exercise === 'brakeSpot' || exercise === 'trackMarks') return `±${limit} m`;
+  return drillValue(exercise, limit);
 }
 
 function phaseText(l: LiveLesson): string {
   if (l.phase === 'done') return uiText('Fim da aula');
+  if (l.exercise === 'trackMarks') return uiText('Dê voltas');
   if (l.cornerId) {
     return l.phase === 'measuring'
       ? uiText('Na curva')
@@ -405,7 +500,9 @@ function Lesson({
       {!PEDAL_DRILLS.includes(lesson.exercise) && (
         <div className="les-big">
           <div>
-            <span className="ui-stat-label">{uiText('Limite')}</span>
+            <span className="ui-stat-label">
+              {lesson.exercise === 'fullCorner' ? uiText('Meta') : uiText('Limite')}
+            </span>
             <strong className="num">{drillLimit(lesson.exercise, lesson.level)}</strong>
           </div>
           <div data-tone={shown ? tone(shown) : undefined}>
@@ -435,7 +532,12 @@ function Lesson({
       </p>
 
       <p className="ui-help">
-        {uiText('Tentativa {0} de {1}', Math.min(counted + 1, lesson.planned), lesson.planned)}
+        {lesson.exercise === 'trackMarks'
+          ? uiText(
+              '{0} freadas marcadas',
+              lesson.attempts.filter((a) => a.verdict === 'mark').length,
+            )
+          : uiText('Tentativa {0} de {1}', Math.min(counted + 1, lesson.planned), lesson.planned)}
         {(lesson.exercise === 'brakeStep' || lesson.exercise === 'brakePeak') &&
           ` · ${uiText('margem ±{0}', lesson.tolerance.hit)}`}
         {score.meanError !== null && ` · ${uiText('erro médio {0}', Math.round(score.meanError))}`}
@@ -447,6 +549,7 @@ function Lesson({
             <li key={a.n} data-tone={tone(a)}>
               <span className="num">#{a.n}</span>
               <span className="num">
+                {a.cornerId ? `${cornerLabel(a.cornerId, null)} ` : ''}
                 {!PEDAL_DRILLS.includes(lesson.exercise) ? (
                   drillValue(lesson.exercise, a.value)
                 ) : (

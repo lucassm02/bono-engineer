@@ -10,17 +10,27 @@
 import {
   type BrakeApplication,
   type BrakeSample,
+  type CornerSample,
+  coastS,
+  entryCorrections,
   measureBrakeApplications,
   measureRelease,
+  throttleRamp,
+  wheelOnGasS,
 } from '@gt7/analysis';
 import {
   BRAKE_ON_THRESHOLD,
+  blockVerdict,
   brakeVerdict,
+  coastVerdict,
+  DRILL_LIMITS,
+  gasSteerVerdict,
   isCounted,
   LESSON_CURVE_POINTS,
   type LessonAttempt,
   type LessonEquipment,
   type LessonExercise,
+  type LessonLevel,
   type LessonPhase,
   type LessonVoice,
   type LessonVoidReason,
@@ -31,9 +41,11 @@ import {
   nextStepTarget,
   quickVerdict,
   RELEASE_LIMITS,
+  rampVerdict,
   releaseGrade,
   spotVerdict,
   straightVerdict,
+  turnVerdict,
 } from '@gt7/shared';
 import { CornerDrillTracker, type DrillCornerInput } from './corner-drill.ts';
 
@@ -52,12 +64,17 @@ const MIN_HELD_S = 0.4;
 const DEFAULT_REPS = 5;
 /** Under this the wheel was never really turned. */
 const MIN_TURN_RAD = 0.1;
+/** Lighter than this is not a braking point of the lap, and it must lead into a corner this near. */
+const MARK_MIN_PEAK = 0.3;
+const MARK_REACH_M = 250;
 
 export interface LessonSample {
   /** Packet id (1/60 s). */
   tick: number;
   /** Driver's pedal 0..1. */
   brake: number;
+  /** Driver's throttle 0..1. */
+  throttle?: number;
   steering: number | null;
   /** Lap distance in m, when the track is known. */
   distanceM: number | null;
@@ -81,17 +98,28 @@ interface LessonBase {
   random?: () => number;
 }
 
+/** Drills about turning and leaving the corner (spec 24). */
+type CornerTechnique = 'turnOnce' | 'gasSteer' | 'shortCoast' | 'gasRamp' | 'fullCorner';
+
 export type LessonOptions = LessonBase &
   (
     | { exercise: 'brakeStep' }
     | { exercise: 'brakePeak'; corner: LessonCorner; lengthM: number; target: number }
     | {
-        exercise: 'brakeRelease' | 'brakeSpot' | 'brakeStraight';
+        exercise: 'brakeRelease' | 'brakeSpot' | 'brakeStraight' | CornerTechnique;
         corner: LessonCorner;
         lengthM: number;
       }
     /** `usual`: the peak % of the reference lap in that corner. */
     | { exercise: 'brakeQuick'; corner: LessonCorner; lengthM: number; usual: number }
+    /** `corner` spans the whole sequence; `reference` is the reference lap through it. */
+    | {
+        exercise: 'cornerBlock';
+        corner: LessonCorner;
+        lengthM: number;
+        reference: { timeMs: number; exitKmh: number };
+      }
+    | { exercise: 'trackMarks'; corners: readonly LessonCorner[]; lengthM: number }
   );
 
 export class LessonRunner {
@@ -103,28 +131,31 @@ export class LessonRunner {
   #tracker: CornerDrillTracker | null;
   #phase: LessonPhase = 'waiting';
   #target: number | null = null;
-  #buffer: BrakeSample[] = [];
+  #buffer: CornerSample[] = [];
   #prevTick: number | null = null;
   #armedTick = 0;
   #released = 0;
   #quietUntil = 0;
   /** Where the first braking of a `brakeSpot` lesson started (m). */
   #markM: number | null = null;
+  /** `trackMarks`: where each corner's braking started, and which were repeated. */
+  #marks = new Map<string, number>();
+  #repeated = new Set<string>();
   /** Curve of the braking being judged. */
   #last: { curve: number[]; durationS: number } | null = null;
 
   constructor(opts: LessonOptions) {
     this.#opts = opts;
     this.exercise = opts.exercise;
-    this.reps = opts.reps ?? DEFAULT_REPS;
-    this.#tracker =
-      opts.exercise === 'brakeStep'
-        ? null
-        : new CornerDrillTracker({
-            corner: opts.corner,
-            lengthM: opts.lengthM,
-            startedAt: opts.startedAt,
-          });
+    // a whole lap ends when every braking was repeated, see #stepTrack
+    this.reps = opts.exercise === 'trackMarks' ? opts.corners.length : (opts.reps ?? DEFAULT_REPS);
+    this.#tracker = !('corner' in opts)
+      ? null
+      : new CornerDrillTracker({
+          corner: opts.corner,
+          lengthM: opts.lengthM,
+          startedAt: opts.startedAt,
+        });
     if (opts.exercise === 'brakePeak') this.#target = opts.target;
   }
 
@@ -150,7 +181,7 @@ export class LessonRunner {
     const level = this.level;
     return {
       exercise: this.exercise,
-      cornerId: this.#opts.exercise === 'brakeStep' ? null : this.#opts.corner.id,
+      cornerId: 'corner' in this.#opts ? this.#opts.corner.id : null,
       voice: this.#opts.voice ?? 'all',
       phase: this.#phase,
       target: this.#target,
@@ -183,7 +214,8 @@ export class LessonRunner {
     this.#prevTick = s.tick;
     if (!s.driving) return this.cancel('interrupted');
     if (gap < 0 || gap > MAX_GAP_TICKS) return this.cancel('packets');
-    return this.#tracker ? this.#stepCorner(s, gap) : this.#stepStraight(s);
+    if (this.#tracker) return this.#stepCorner(s, gap);
+    return this.exercise === 'trackMarks' ? this.#stepTrack(s) : this.#stepStraight(s);
   }
 
   #stepStraight(s: LessonSample): LessonAttempt | null {
@@ -225,6 +257,52 @@ export class LessonRunner {
     return this.#judge(application.sustained);
   }
 
+  /** Every braking of the lap: the first one in a corner marks it, the next one repeats it. */
+  #stepTrack(s: LessonSample): LessonAttempt | null {
+    const opts = this.#opts;
+    if (opts.exercise !== 'trackMarks' || s.distanceM === null) return null;
+    const on = s.brake >= BRAKE_ON_THRESHOLD;
+    if (!on && this.#buffer.length === 0) return null;
+    this.#phase = 'measuring';
+    this.#buffer.push(sampleOf(s));
+    this.#released = on ? 0 : this.#released + 1;
+    if (this.#released < RELEASED_TICKS) return null;
+
+    const buffer = this.#buffer;
+    const application = longest(buffer);
+    this.#clear();
+    // dabs and trail touches are not braking points
+    if (!application || application.peak < MARK_MIN_PEAK) return null;
+    const at = buffer.find((x) => x.tick === application.startTick)?.distanceM;
+    if (typeof at !== 'number') return null;
+    const { lengthM } = opts;
+    const ahead = (m: number) => (((m - at) % lengthM) + lengthM) % lengthM;
+    const corner = opts.corners.find(
+      (c) => ahead(c.entryM) <= MARK_REACH_M || ahead(c.exitM) <= c.exitM - c.entryM,
+    );
+    if (!corner) return null;
+    this.#last = curveOf(buffer, application);
+    const mark = this.#marks.get(corner.id);
+    if (mark === undefined) {
+      this.#marks.set(corner.id, at);
+      return this.#record(application.peak, 'mark', null, { cornerId: corner.id });
+    }
+    if (this.#repeated.has(corner.id)) {
+      // third time around: everything that could be repeated was
+      this.#last = null;
+      this.#phase = 'done';
+      return null;
+    }
+    this.#repeated.add(corner.id);
+    const offset = signedOffset(at, mark, lengthM);
+    const judge = (level: LessonLevel) => markVerdict(offset, level);
+    return this.#record(application.peak, judge(this.level), null, {
+      cornerId: corner.id,
+      value: Math.round(offset * 10) / 10,
+      strict: judge(3) === 'hit',
+    });
+  }
+
   #stepCorner(s: LessonSample, gap: number): LessonAttempt | null {
     const tracker = this.#tracker!;
     if (s.distanceM === null) return null;
@@ -246,7 +324,26 @@ export class LessonRunner {
     this.#clear();
     const application = longest(buffer);
     this.#last = application ? curveOf(buffer, application) : null;
+    if (this.#opts.exercise === 'cornerBlock') {
+      const { timeMs, exitKmh } = this.#opts.reference;
+      const delta = (pass.timeMs - timeMs) / 1000;
+      const judge = (level: LessonLevel) => blockVerdict(delta, pass.exitSpeedKmh - exitKmh, level);
+      return this.#record(application?.peak ?? null, judge(this.level), null, {
+        value: Math.round(delta * 100) / 100,
+        strict: judge(3) === 'hit',
+      });
+    }
+    switch (this.#opts.exercise) {
+      case 'turnOnce':
+      case 'gasSteer':
+      case 'shortCoast':
+      case 'gasRamp':
+        return this.#technique(this.#opts.exercise, buffer, application);
+    }
     if (!application) return this.#record(null, null, 'noBraking');
+    if (this.#opts.exercise === 'fullCorner') {
+      return this.#full(buffer, application, pass.timeMs);
+    }
     if (this.#opts.exercise === 'brakePeak') return this.#judge(application.peak);
     if (this.#opts.exercise === 'brakeSpot') return this.#spot(buffer, application);
     if (this.#opts.exercise === 'brakeQuick') {
@@ -285,10 +382,7 @@ export class LessonRunner {
       this.#markM = at;
       return this.#record(a.peak, 'mark', null);
     }
-    // shortest signed distance on the loop: negative = braked before the mark
-    const { lengthM } = this.#opts;
-    const half = lengthM / 2;
-    const offset = ((((at - this.#markM + half) % lengthM) + lengthM) % lengthM) - half;
+    const offset = signedOffset(at, this.#markM, this.#opts.lengthM);
     return this.#record(a.peak, spotVerdict(offset, this.level), null, {
       value: Math.round(offset * 10) / 10,
       strict: spotVerdict(offset, 3) === 'hit',
@@ -296,16 +390,92 @@ export class LessonRunner {
   }
 
   /** How much the wheel was turned when the pedal got to its peak. */
-  #straight(buffer: readonly BrakeSample[], a: BrakeApplication): LessonAttempt {
-    const at = buffer.find((x) => x.tick >= a.startTick && x.brake >= a.peak * 0.95);
-    if (typeof at?.steering !== 'number') return this.#record(null, null, 'noBraking');
-    const most = buffer.reduce((m, x) => Math.max(m, Math.abs(x.steering ?? 0)), 0);
-    // a pass that never turned the wheel braked straight
-    const wheel = most < MIN_TURN_RAD ? 0 : Math.abs(at.steering) / most;
+  #straight(buffer: readonly CornerSample[], a: BrakeApplication): LessonAttempt {
+    const wheel = wheelAtPeak(buffer, a);
+    if (wheel === null) return this.#record(null, null, 'noBraking');
     return this.#record(a.peak, straightVerdict(wheel, this.level), null, {
       value: Math.round(wheel * 100) / 100,
       strict: straightVerdict(wheel, 3) === 'hit',
     });
+  }
+
+  /** One turning or exit criterion of the pass. */
+  #technique(
+    exercise: Exclude<CornerTechnique, 'fullCorner'>,
+    buffer: readonly CornerSample[],
+    application: BrakeApplication | undefined,
+  ): LessonAttempt {
+    const peak = application?.peak ?? null;
+    const corner = this.#geometry();
+    let value: number;
+    let at: (level: LessonLevel) => LessonAttempt['verdict'];
+    if (exercise === 'turnOnce') {
+      const changes = entryCorrections(buffer, corner);
+      if (changes === null) return this.#record(null, null, 'noTurn');
+      value = changes;
+      at = (level) => turnVerdict(changes, level);
+    } else if (exercise === 'gasSteer') {
+      const seconds = wheelOnGasS(buffer, corner);
+      if (seconds === null) return this.#record(null, null, 'noTurn');
+      value = seconds;
+      at = (level) => gasSteerVerdict(seconds, level);
+    } else if (exercise === 'shortCoast') {
+      if (!application) return this.#record(null, null, 'noBraking');
+      const seconds = coastS(buffer);
+      if (seconds === null) return this.#record(null, null, 'noThrottle');
+      value = seconds;
+      at = (level) => coastVerdict(seconds, level);
+    } else {
+      const ramp = throttleRamp(buffer);
+      if (!ramp) return this.#record(null, null, 'noThrottle');
+      value = ramp.maxDrop;
+      at = (level) => rampVerdict(ramp.maxDrop, ramp.maxJump, level);
+    }
+    return this.#record(peak, at(this.level), null, {
+      value: Math.round(value * 100) / 100,
+      strict: at(3) === 'hit',
+    });
+  }
+
+  /** Every criterion on the same pass: the first one missed is the correction. */
+  #full(
+    buffer: readonly CornerSample[],
+    application: BrakeApplication,
+    timeMs: number,
+  ): LessonAttempt {
+    const corner = this.#geometry();
+    const wheel = wheelAtPeak(buffer, application);
+    const release = measureRelease(buffer, application, corner);
+    const changes = entryCorrections(buffer, corner);
+    const onGas = wheelOnGasS(buffer, corner);
+    const coast = coastS(buffer);
+    const ramp = throttleRamp(buffer);
+    if (wheel === null || !release || changes === null || onGas === null) {
+      return this.#record(null, null, 'noTurn');
+    }
+    if (coast === null || !ramp) return this.#record(null, null, 'noThrottle');
+    const at = (level: LessonLevel): LessonAttempt['verdict'] => {
+      const grade = releaseGrade(release, level);
+      const checks: LessonAttempt['verdict'][] = [
+        straightVerdict(wheel, level),
+        grade === 'good' ? 'hit' : grade,
+        turnVerdict(changes, level),
+        gasSteerVerdict(onGas, level),
+        coastVerdict(coast, level),
+        rampVerdict(ramp.maxDrop, ramp.maxJump, level),
+      ];
+      return checks.find((v) => v !== 'hit') ?? 'hit';
+    };
+    return this.#record(application.peak, at(this.level), null, {
+      value: Math.round(timeMs / 10) / 100,
+      strict: at(3) === 'hit',
+    });
+  }
+
+  #geometry(): { apexM: number; lengthM: number } {
+    const opts = this.#opts;
+    if (!('corner' in opts)) throw new Error('No single corner in this exercise');
+    return { apexM: opts.corner.apexM, lengthM: opts.lengthM };
   }
 
   #judge(pedal: number): LessonAttempt {
@@ -321,7 +491,7 @@ export class LessonRunner {
     pedal: number | null,
     verdict: LessonAttempt['verdict'],
     voidReason: LessonVoidReason | null,
-    extra: { strict?: boolean; reapply?: boolean; value?: number } = {},
+    extra: { strict?: boolean; reapply?: boolean; value?: number; cornerId?: string } = {},
   ): LessonAttempt {
     const attempt: LessonAttempt = {
       n: this.attempts.length + 1,
@@ -332,6 +502,7 @@ export class LessonRunner {
       ...(extra.strict === undefined ? {} : { strict: extra.strict }),
       ...(extra.reapply ? { reapply: true } : {}),
       ...(extra.value === undefined ? {} : { value: extra.value }),
+      ...(extra.cornerId ? { cornerId: extra.cornerId } : {}),
       ...(this.#last ?? {}),
     };
     this.#last = null;
@@ -349,12 +520,33 @@ export class LessonRunner {
   }
 }
 
-const sampleOf = (s: LessonSample): BrakeSample => ({
+const sampleOf = (s: LessonSample): CornerSample => ({
   tick: s.tick,
   brake: s.brake,
+  throttle: s.throttle ?? 0,
   steering: s.steering,
   distanceM: s.distanceM,
 });
+
+/** The wheel when the pedal got to its peak, as a fraction of the most turned in the pass. */
+function wheelAtPeak(samples: readonly CornerSample[], a: BrakeApplication): number | null {
+  const at = samples.find((x) => x.tick >= a.startTick && x.brake >= a.peak * 0.95);
+  if (typeof at?.steering !== 'number') return null;
+  const most = samples.reduce((m, x) => Math.max(m, Math.abs(x.steering ?? 0)), 0);
+  // a pass that never turned the wheel braked straight
+  return most < MIN_TURN_RAD ? 0 : Math.abs(at.steering) / most;
+}
+
+/** Shortest signed distance on the loop from the mark: negative = braked before it. */
+function signedOffset(at: number, mark: number, lengthM: number): number {
+  const half = lengthM / 2;
+  return ((((at - mark + half) % lengthM) + lengthM) % lengthM) - half;
+}
+
+const markVerdict = (offsetM: number, level: LessonLevel) => {
+  if (Math.abs(offsetM) <= DRILL_LIMITS.trackMarks[level]) return 'hit';
+  return offsetM < 0 ? 'earlier' : 'later';
+};
 
 /** The pedal over one braking, thinned to at most LESSON_CURVE_POINTS. */
 function curveOf(samples: readonly BrakeSample[], a: { startTick: number; durationS: number }) {

@@ -158,3 +158,82 @@ describe('LessonRunner drills of the learning trail', () => {
     expect(turned).toMatchObject({ verdict: 'turning', value: 1 });
   });
 });
+
+describe('LessonRunner turning and exit drills', () => {
+  const corner = { id: 'T1', name: null, entryM: 500, apexM: 560, exitM: 640 };
+  const where = { equipment: 'wheel', startedAt: 0, corner, lengthM: 3000 } as const;
+  /** 1 m per tick: brake 420-520 m easing off, one turn around the apex, throttle from 575 m. */
+  const clean = (i: number) => {
+    const m = 200 + i;
+    const brake = m < 420 || m >= 555 ? 0 : m < 480 ? 0.8 : 0.8 * (1 - (m - 480) / 75);
+    const steering = m < 490 ? 0 : m < 560 ? (m - 490) / 70 : Math.max(0, (640 - m) / 80);
+    const throttle = Math.min(1, Math.max(0, (m - 575) / 40));
+    return { distanceM: m, brake, steering, throttle, speedKmh: 120 };
+  };
+
+  it.each(['turnOnce', 'gasSteer', 'shortCoast', 'gasRamp', 'fullCorner'] as const)(
+    'passes a clean corner on %s',
+    (exercise) => {
+      const runner = new LessonRunner({ ...where, exercise });
+      expect(driver(runner)(500, clean)).toEqual([
+        expect.objectContaining({ verdict: 'hit', strict: true }),
+      ]);
+    },
+  );
+
+  it('names the first criterion missed on the whole corner', () => {
+    const runner = new LessonRunner({ ...where, exercise: 'fullCorner' });
+    const late = (i: number) => ({
+      ...clean(i),
+      throttle: Math.min(1, Math.max(0, (200 + i - 629) / 10)),
+    });
+    expect(driver(runner)(500, late)[0]?.verdict).toBe('coastLong');
+  });
+});
+
+describe('LessonRunner sequences and new tracks', () => {
+  const where = { equipment: 'wheel', startedAt: 0, lengthM: 3000 } as const;
+  const corners = [
+    { id: 'T1', name: null, entryM: 500, apexM: 560, exitM: 620 },
+    { id: 'T2', name: null, entryM: 1500, apexM: 1560, exitM: 1620 },
+  ];
+  /** A lap at 1 m per tick, braking 80 m from each given point. */
+  const lap =
+    (...points: number[]) =>
+    (i: number) => ({
+      distanceM: i,
+      brake: points.some((p) => i >= p && i < p + 80) ? 0.8 : 0,
+      speedKmh: 150,
+    });
+
+  it('marks every braking of the lap, then measures the repeats', () => {
+    const runner = new LessonRunner({ ...where, exercise: 'trackMarks', corners });
+    const feed = driver(runner);
+    expect(feed(3000, lap(420, 1420)).map((a) => [a.cornerId, a.verdict])).toEqual([
+      ['T1', 'mark'],
+      ['T2', 'mark'],
+    ]);
+    expect(feed(3000, lap(423, 1450)).map((a) => [a.cornerId, a.verdict, a.value])).toEqual([
+      ['T1', 'hit', 3],
+      ['T2', 'later', 30],
+    ]);
+    expect(runner.phase).toBe('done');
+  });
+
+  it('times a sequence against the reference lap', () => {
+    const corner = { id: 'T1', name: null, entryM: 500, apexM: 560, exitM: 700 };
+    const run = (timeMs: number, exitKmh: number) => {
+      const runner = new LessonRunner({
+        ...where,
+        exercise: 'cornerBlock',
+        corner,
+        reference: { timeMs, exitKmh },
+      });
+      return driver(runner)(900, lap())[0];
+    };
+    // 200 m at 1 m per tick
+    expect(run(3333, 150)).toMatchObject({ verdict: 'hit', value: 0 });
+    expect(run(2000, 150)).toMatchObject({ verdict: 'slowBlock' });
+    expect(run(2000, 190)).toMatchObject({ verdict: 'slowExit' });
+  });
+});

@@ -9,7 +9,14 @@ export type LessonExercise =
   | 'brakeRelease'
   | 'brakeSpot'
   | 'brakeQuick'
-  | 'brakeStraight';
+  | 'brakeStraight'
+  | 'turnOnce'
+  | 'gasSteer'
+  | 'shortCoast'
+  | 'gasRamp'
+  | 'fullCorner'
+  | 'cornerBlock'
+  | 'trackMarks';
 export type LessonEquipment = 'wheel' | 'pad';
 /** How much the engineer says: every attempt, only what changed or missed, or only the end. */
 export type LessonVoice = 'all' | 'less' | 'end';
@@ -22,8 +29,27 @@ export type ReleaseGrade = 'good' | 'early' | 'long' | 'abrupt';
  * Verdicts of the other braking drills (spec 24). `mark` is the pass that sets the point to repeat:
  * it is shown but never counted.
  */
-export type TechniqueVerdict = 'mark' | 'earlier' | 'later' | 'slow' | 'turning';
-export type LessonVoidReason = 'packets' | 'interrupted' | 'short' | 'noBraking';
+export type TechniqueVerdict =
+  | 'mark'
+  | 'earlier'
+  | 'later'
+  | 'slow'
+  | 'turning'
+  | 'sawing'
+  | 'wheelOnGas'
+  | 'coastNone'
+  | 'coastLong'
+  | 'stab'
+  | 'lift'
+  | 'slowBlock'
+  | 'slowExit';
+export type LessonVoidReason =
+  | 'packets'
+  | 'interrupted'
+  | 'short'
+  | 'noBraking'
+  | 'noTurn'
+  | 'noThrottle';
 
 export interface LessonAttempt {
   n: number;
@@ -37,6 +63,8 @@ export interface LessonAttempt {
    * the peak, or the wheel at the peak as a fraction of the most turned in the pass.
    */
   value?: number;
+  /** The corner of the braking, when the lesson covers the whole lap. */
+  cornerId?: string;
   voidReason: LessonVoidReason | null;
   /** The release was graded abrupt because the driver pressed again. */
   reapply?: boolean;
@@ -135,7 +163,67 @@ export const DRILL_LIMITS = {
   brakeQuick: { 1: 0.4, 2: 0.35, 3: 0.3 },
   /** Wheel at the peak, as a fraction of the most turned in the pass. */
   brakeStraight: { 1: 0.2, 2: 0.15, 3: 0.1 },
+  /** Changes of direction of the wheel between turn-in and the apex. */
+  turnOnce: { 1: 1, 2: 0, 3: 0 },
+  /** Seconds adding wheel with the throttle open. */
+  gasSteer: { 1: 0.6, 2: 0.4, 3: 0.25 },
+  /** Most seconds on neither pedal; there is also a least, `COAST_MIN_S`. */
+  shortCoast: { 1: 1.2, 2: 0.9, 3: 0.6 },
+  /** Most the throttle may come back down once opened. */
+  gasRamp: { 1: 0.2, 2: 0.15, 3: 0.1 },
+  /** Seconds over the reference lap through a sequence. */
+  cornerBlock: { 1: 0.6, 2: 0.4, 3: 0.25 },
+  /** Metres either side of each mark on a new track. */
+  trackMarks: { 1: 10, 2: 7, 3: 5 },
 } as const;
+
+/** Leaving the sequence this much slower than on the reference lap is what to fix first. */
+const SLOW_EXIT_KMH = 3;
+
+export function blockVerdict(deltaS: number, exitDeltaKmh: number, level: LessonLevel) {
+  if (deltaS <= DRILL_LIMITS.cornerBlock[level]) return 'hit';
+  return exitDeltaKmh < -SLOW_EXIT_KMH ? 'slowExit' : 'slowBlock';
+}
+
+/** Corners this close (m) are driven as one sequence. */
+const SEQUENCE_GAP_M = 150;
+const SEQUENCE_MAX = 4;
+
+/** The corner with the ones chained to it; alone when nothing follows closely. */
+export function sequenceFrom<T extends { id: string; entryM: number; exitM: number }>(
+  corners: readonly T[],
+  firstId: string,
+): T[] {
+  const i = corners.findIndex((c) => c.id === firstId);
+  if (i < 0) return [];
+  const out = [corners[i]!];
+  for (const c of corners.slice(i + 1)) {
+    if (out.length === SEQUENCE_MAX || c.entryM - out.at(-1)!.exitM >= SEQUENCE_GAP_M) break;
+    out.push(c);
+  }
+  return out;
+}
+
+/** Going straight from brake to throttle leaves the car no time to settle. */
+export const COAST_MIN_S = 0.05;
+/** Most the throttle may rise within 100 ms. */
+export const RAMP_MAX_JUMP: Record<LessonLevel, number> = { 1: 0.7, 2: 0.6, 3: 0.5 };
+
+export const turnVerdict = (changes: number, level: LessonLevel) =>
+  changes <= DRILL_LIMITS.turnOnce[level] ? 'hit' : 'sawing';
+
+export const gasSteerVerdict = (seconds: number, level: LessonLevel) =>
+  seconds <= DRILL_LIMITS.gasSteer[level] ? 'hit' : 'wheelOnGas';
+
+export function coastVerdict(seconds: number, level: LessonLevel) {
+  if (seconds < COAST_MIN_S) return 'coastNone';
+  return seconds <= DRILL_LIMITS.shortCoast[level] ? 'hit' : 'coastLong';
+}
+
+export function rampVerdict(maxDrop: number, maxJump: number, level: LessonLevel) {
+  if (maxDrop > DRILL_LIMITS.gasRamp[level]) return 'lift';
+  return maxJump > RAMP_MAX_JUMP[level] ? 'stab' : 'hit';
+}
 
 /** A quick peak this many points under the usual one is not the braking of that corner. */
 const QUICK_LOW_POINTS = 15;
@@ -280,5 +368,6 @@ export type LessonRefusal =
   | 'noCorner'
   | 'noReference'
   | 'noBraking'
-  | 'noSteering';
+  | 'noSteering'
+  | 'noSequence';
 export type LessonStartResult = { lesson: LiveLesson } | { refused: LessonRefusal };
