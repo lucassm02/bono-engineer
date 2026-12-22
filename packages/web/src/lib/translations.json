@@ -5552,5 +5552,17 @@
   "Escolha a primeira curva de um conjunto encadeado.": ["Pick the first corner of a chained set.", "Elige la primera curva de un conjunto enlazado."],
   "Na primeira volta, escolha uma referência para cada freada: o Bono marca o ponto.": ["On the first lap, pick a reference for each braking: Bono marks the spot.", "En la primera vuelta, elige una referencia para cada frenada: Bono marca el punto."],
   "Na volta seguinte, repita cada uma. Freie cedo no começo e adiante aos poucos.": ["On the next lap, repeat each one. Brake early at first and move later little by little.", "En la siguiente, repite cada una. Frena pronto al principio y retrasa poco a poco."],
-  "Essa curva não abre um conjunto. Escolha uma seguida de perto por outra.": ["This corner does not start a sequence. Pick one closely followed by another.", "Esta curva no abre un conjunto. Elige una seguida de cerca por otra."]
+  "Essa curva não abre um conjunto. Escolha uma seguida de perto por outra.": ["This corner does not start a sequence. Pick one closely followed by another.", "Esta curva no abre un conjunto. Elige una seguida de cerca por otra."],
+  "Stint estável": ["Steady stint", "Stint estable"],
+  "Cinco voltas perto do tempo da primeira.": ["Five laps close to the first one’s time.", "Cinco vueltas cerca del tiempo de la primera."],
+  "Uma variável": ["One variable", "Una variable"],
+  "Três passagens como base, depois mude uma coisa só.": ["Three passes as the baseline, then change one thing only.", "Tres pasadas de base y luego cambia una sola cosa."],
+  "Mais lenta que o ritmo": ["Slower than your pace", "Más lenta que tu ritmo"],
+  "Mais rápida que o ritmo": ["Faster than your pace", "Más rápida que tu ritmo"],
+  "Sem ganho no trecho": ["No gain through the corner", "Sin ganancia en el tramo"],
+  "Antes de ser rápido, ser igual: cinco voltas quase no mesmo tempo.": ["Before being fast, be the same: five laps at almost the same time.", "Antes de ser rápido, sé igual: cinco vueltas casi al mismo tiempo."],
+  "Escolha um ritmo confortável. A primeira volta vale como marca.": ["Pick a comfortable pace. The first lap is the mark.", "Elige un ritmo cómodo. La primera vuelta es la marca."],
+  "Três passagens dizem quanto você costuma levar no trecho.": ["Three passes say how long the corner usually takes you.", "Tres pasadas dicen cuánto sueles tardar en el tramo."],
+  "Depois mude uma coisa só: onde freia, como solta ou quando acelera.": ["Then change one thing: where you brake, how you release or when you accelerate.", "Luego cambia una sola cosa: dónde frenas, cómo sueltas o cuándo aceleras."],
+  "Escolha a curva em que você mais perde tempo.": ["Pick the corner where you lose the most time.", "Elige la curva donde más tiempo pierdes."]
 }

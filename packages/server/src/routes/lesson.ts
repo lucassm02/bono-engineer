@@ -37,6 +37,8 @@ const EXERCISES: readonly LessonExercise[] = [
   'fullCorner',
   'cornerBlock',
   'trackMarks',
+  'steadyStint',
+  'oneChange',
 ];
 
 const REFUSALS: Record<LessonRefusal, string> = {

@@ -28,18 +28,8 @@ export interface AcademyModule {
   why: string[];
   /** Search that opens the matching article of the driving guide. */
   guide: string;
-  /** Empty while the module is not ready. */
   exercises: AcademyExercise[];
 }
-
-const soon = (n: number, title: string, idea: string): AcademyModule => ({
-  n,
-  title,
-  idea,
-  why: [],
-  guide: '',
-  exercises: [],
-});
 
 export const ACADEMY: readonly AcademyModule[] = [
   {
@@ -208,8 +198,37 @@ export const ACADEMY: readonly AcademyModule[] = [
     guide: 'Ponto de frenagem',
     exercises: [{ id: 'trackMarks', train: 'Nürburgring', proof: 'Circuit de Spa-Francorchamps' }],
   },
-  soon(9, 'Consistência', 'Variação pequena antes de tempo rápido.'),
-  soon(10, 'Ganhar tempo', 'Uma variável por bloco.'),
+  {
+    n: 9,
+    title: 'Consistência',
+    idea: 'Variação pequena antes de tempo rápido.',
+    why: [
+      'Antes de ser rápido, ser igual: cinco voltas quase no mesmo tempo.',
+      'Escolha um ritmo confortável. A primeira volta vale como marca.',
+    ],
+    guide: 'Consistência',
+    exercises: [
+      { id: 'steadyStint', train: 'Red Bull Ring', proof: 'WeatherTech Raceway Laguna Seca' },
+    ],
+  },
+  {
+    n: 10,
+    title: 'Ganhar tempo',
+    idea: 'Uma variável por bloco.',
+    why: [
+      'Três passagens dizem quanto você costuma levar no trecho.',
+      'Depois mude uma coisa só: onde freia, como solta ou quando acelera.',
+    ],
+    guide: 'Como treinar',
+    exercises: [
+      {
+        id: 'oneChange',
+        train: 'WeatherTech Raceway Laguna Seca',
+        proof: 'Daytona International Speedway',
+        pick: 'Escolha a curva em que você mais perde tempo.',
+      },
+    ],
+  },
 ];
 
 /** Counted attempts and hits, at the narrowest tolerance, of a lesson that passes. */

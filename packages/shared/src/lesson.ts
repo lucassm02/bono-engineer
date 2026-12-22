@@ -16,7 +16,9 @@ export type LessonExercise =
   | 'gasRamp'
   | 'fullCorner'
   | 'cornerBlock'
-  | 'trackMarks';
+  | 'trackMarks'
+  | 'steadyStint'
+  | 'oneChange';
 export type LessonEquipment = 'wheel' | 'pad';
 /** How much the engineer says: every attempt, only what changed or missed, or only the end. */
 export type LessonVoice = 'all' | 'less' | 'end';
@@ -42,14 +44,18 @@ export type TechniqueVerdict =
   | 'stab'
   | 'lift'
   | 'slowBlock'
-  | 'slowExit';
+  | 'slowExit'
+  | 'slowerLap'
+  | 'fasterLap'
+  | 'slowerPass';
 export type LessonVoidReason =
   | 'packets'
   | 'interrupted'
   | 'short'
   | 'noBraking'
   | 'noTurn'
-  | 'noThrottle';
+  | 'noThrottle'
+  | 'invalidLap';
 
 export interface LessonAttempt {
   n: number;
@@ -175,7 +181,22 @@ export const DRILL_LIMITS = {
   cornerBlock: { 1: 0.6, 2: 0.4, 3: 0.25 },
   /** Metres either side of each mark on a new track. */
   trackMarks: { 1: 10, 2: 7, 3: 5 },
+  /** Seconds either side of the first lap (a 0.3 s spread on level 3). */
+  steadyStint: { 1: 0.5, 2: 0.3, 3: 0.15 },
+  /** Seconds against the usual pass before the change: negative asks for a gain. */
+  oneChange: { 1: 0.1, 2: 0, 3: -0.05 },
 } as const;
+
+/** Passes that say how long the corner usually takes, before anything is changed. */
+export const BASELINE_PASSES = 3;
+
+export function stintVerdict(deltaS: number, level: LessonLevel) {
+  if (Math.abs(deltaS) <= DRILL_LIMITS.steadyStint[level]) return 'hit';
+  return deltaS > 0 ? 'slowerLap' : 'fasterLap';
+}
+
+export const changeVerdict = (deltaS: number, level: LessonLevel) =>
+  deltaS <= DRILL_LIMITS.oneChange[level] ? 'hit' : 'slowerPass';
 
 /** Leaving the sequence this much slower than on the reference lap is what to fix first. */
 const SLOW_EXIT_KMH = 3;

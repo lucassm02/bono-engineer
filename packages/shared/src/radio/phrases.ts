@@ -253,6 +253,10 @@ export const LESSON_LINES = {
   turning: 'Freou com o volante virado. Freie com o carro reto.',
   sawing: 'Corrigiu o volante na entrada. Vira uma vez só.',
   coastNone: 'Emendou o freio no acelerador. Deixa o carro rolar um instante.',
+  slowBlock: 'Perdeu tempo no conjunto.',
+  slowerLap: 'Volta mais lenta que o ritmo.',
+  fasterLap: 'Volta mais rápida que o ritmo.',
+  slowerPass: 'Sem ganho no trecho.',
 } as const;
 
 /** Largest value the engineer says as a bare number ("Chegou em" + "quarenta e quatro."). */

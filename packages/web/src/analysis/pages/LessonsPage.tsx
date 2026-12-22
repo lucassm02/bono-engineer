@@ -185,11 +185,32 @@ const EXERCISES: { id: LessonExercise; corner: boolean; title: string; text: str
       return uiText('Uma volta marca cada freada; a seguinte repete.');
     },
   },
+  {
+    id: 'steadyStint',
+    corner: false,
+    get title() {
+      return uiText('Stint estável');
+    },
+    get text() {
+      return uiText('Cinco voltas perto do tempo da primeira.');
+    },
+  },
+  {
+    id: 'oneChange',
+    corner: true,
+    get title() {
+      return uiText('Uma variável');
+    },
+    get text() {
+      return uiText('Três passagens como base, depois mude uma coisa só.');
+    },
+  },
 ];
 
 function verdictText(a: LessonAttempt): string {
   if (a.voidReason === 'short') return uiText('Soltou rápido demais');
   if (a.voidReason === 'noBraking') return uiText('Sem frenagem');
+  if (a.voidReason === 'invalidLap') return uiText('Volta inválida');
   if (a.voidReason === 'noTurn') return uiText('Sem virar o volante');
   if (a.voidReason === 'noThrottle') return uiText('Não voltou ao acelerador');
   if (a.voidReason) return uiText('Não valeu');
@@ -238,6 +259,12 @@ function verdictText(a: LessonAttempt): string {
       return uiText('Perdeu tempo no conjunto');
     case 'slowExit':
       return uiText('Saiu devagar do conjunto');
+    case 'slowerLap':
+      return uiText('Mais lenta que o ritmo');
+    case 'fasterLap':
+      return uiText('Mais rápida que o ritmo');
+    case 'slowerPass':
+      return uiText('Sem ganho no trecho');
     default:
       return '';
   }
@@ -253,7 +280,9 @@ function drillValue(exercise: LessonExercise, value: number | undefined): string
   if (value === undefined) return '–';
   const sign = value > 0 ? '+' : '';
   if (exercise === 'brakeSpot' || exercise === 'trackMarks') return `${sign}${Math.round(value)} m`;
-  if (exercise === 'cornerBlock') return uiText('{0} s', `${sign}${value.toFixed(2)}`);
+  if (['cornerBlock', 'steadyStint', 'oneChange'].includes(exercise)) {
+    return uiText('{0} s', `${sign}${value.toFixed(2)}`);
+  }
   if (exercise === 'brakeStraight' || exercise === 'gasRamp') return `${Math.round(value * 100)}%`;
   if (exercise === 'turnOnce') return String(value);
   return uiText('{0} s', value.toFixed(2));
@@ -264,12 +293,13 @@ function drillLimit(exercise: LessonExercise, level: LessonLevel): string {
   if (exercise === 'fullCorner') return '–';
   const limit = DRILL_LIMITS[exercise as keyof typeof DRILL_LIMITS][level];
   if (exercise === 'brakeSpot' || exercise === 'trackMarks') return `±${limit} m`;
+  if (exercise === 'steadyStint') return `±${drillValue('brakeQuick', limit)}`;
   return drillValue(exercise, limit);
 }
 
 function phaseText(l: LiveLesson): string {
   if (l.phase === 'done') return uiText('Fim da aula');
-  if (l.exercise === 'trackMarks') return uiText('Dê voltas');
+  if (l.exercise === 'trackMarks' || l.exercise === 'steadyStint') return uiText('Dê voltas');
   if (l.cornerId) {
     return l.phase === 'measuring'
       ? uiText('Na curva')

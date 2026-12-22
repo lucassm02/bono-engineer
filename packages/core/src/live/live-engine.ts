@@ -1160,6 +1160,8 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     let trackId: Id | null = null;
     if (start.exercise === 'brakeStep') {
       runner = new LessonRunner({ ...base, exercise: 'brakeStep' });
+    } else if (start.exercise === 'steadyStint') {
+      runner = new LessonRunner({ ...base, exercise: 'steadyStint' });
     } else if (start.exercise === 'trackMarks') {
       const track = this.#track;
       if (!track || track.corners.length === 0) return { refused: 'noCorner' };
@@ -1195,6 +1197,14 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
       if (start.exercise === 'brakeRelease') {
         if (usual !== null && usual < 30) return { refused: 'noBraking' };
         runner = new LessonRunner({ ...base, ...where, exercise: 'brakeRelease' });
+      } else if (start.exercise === 'oneChange') {
+        const exitM = Math.min(corner.exitM + SEQUENCE_EXIT_M, track.lengthM - 1);
+        runner = new LessonRunner({
+          ...base,
+          exercise: 'oneChange',
+          corner: { ...where.corner, exitM },
+          lengthM: track.lengthM,
+        });
       } else if (start.exercise === 'cornerBlock') {
         const block = sequenceFrom(track.corners, corner.id);
         if (block.length < 2) return { refused: 'noSequence' };
@@ -2785,6 +2795,10 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
     }
 
     this.#ctx.saveLap(lapRow, trace);
+    // a lap from the grid or the pit exit is shorter than the circuit: not one to compare
+    if (this.#lesson?.runner.lapDone(timeMs, valid && atLine && !replay)) {
+      if (this.#lesson.runner.phase === 'done') this.#saveLesson();
+    }
     if (track && valid && atLine && !replay) this.#nameUnknownTrack(track, xs, zs);
     const goalReached = this.#checkGoal(lapRow, personal);
 

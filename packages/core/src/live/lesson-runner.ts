@@ -19,9 +19,11 @@ import {
   wheelOnGasS,
 } from '@gt7/analysis';
 import {
+  BASELINE_PASSES,
   BRAKE_ON_THRESHOLD,
   blockVerdict,
   brakeVerdict,
+  changeVerdict,
   coastVerdict,
   DRILL_LIMITS,
   gasSteerVerdict,
@@ -44,6 +46,7 @@ import {
   rampVerdict,
   releaseGrade,
   spotVerdict,
+  stintVerdict,
   straightVerdict,
   turnVerdict,
 } from '@gt7/shared';
@@ -120,6 +123,9 @@ export type LessonOptions = LessonBase &
         reference: { timeMs: number; exitKmh: number };
       }
     | { exercise: 'trackMarks'; corners: readonly LessonCorner[]; lengthM: number }
+    /** Judged lap by lap, see {@link LessonRunner.lapDone}. */
+    | { exercise: 'steadyStint' }
+    | { exercise: 'oneChange'; corner: LessonCorner; lengthM: number }
   );
 
 export class LessonRunner {
@@ -141,6 +147,9 @@ export class LessonRunner {
   /** `trackMarks`: where each corner's braking started, and which were repeated. */
   #marks = new Map<string, number>();
   #repeated = new Set<string>();
+  /** `steadyStint`: the lap that sets the pace. `oneChange`: the passes before the change. */
+  #paceMs: number | null = null;
+  #baseline: number[] = [];
   /** Curve of the braking being judged. */
   #last: { curve: number[]; durationS: number } | null = null;
 
@@ -215,6 +224,7 @@ export class LessonRunner {
     if (!s.driving) return this.cancel('interrupted');
     if (gap < 0 || gap > MAX_GAP_TICKS) return this.cancel('packets');
     if (this.#tracker) return this.#stepCorner(s, gap);
+    if (this.exercise === 'steadyStint') return null;
     return this.exercise === 'trackMarks' ? this.#stepTrack(s) : this.#stepStraight(s);
   }
 
@@ -255,6 +265,21 @@ export class LessonRunner {
       return this.#record(null, null, 'short');
     }
     return this.#judge(application.sustained);
+  }
+
+  /** A finished lap; only `steadyStint` is judged by it. */
+  lapDone(timeMs: number, valid: boolean): LessonAttempt | null {
+    if (this.exercise !== 'steadyStint' || this.#phase === 'done') return null;
+    if (!valid) return this.#record(null, null, 'invalidLap');
+    if (this.#paceMs === null) {
+      this.#paceMs = timeMs;
+      return this.#record(null, 'mark', null);
+    }
+    const delta = (timeMs - this.#paceMs) / 1000;
+    return this.#record(null, stintVerdict(delta, this.level), null, {
+      value: Math.round(delta * 100) / 100,
+      strict: stintVerdict(delta, 3) === 'hit',
+    });
   }
 
   /** Every braking of the lap: the first one in a corner marks it, the next one repeats it. */
@@ -324,6 +349,19 @@ export class LessonRunner {
     this.#clear();
     const application = longest(buffer);
     this.#last = application ? curveOf(buffer, application) : null;
+    if (this.#opts.exercise === 'oneChange') {
+      const peak = application?.peak ?? null;
+      if (this.#baseline.length < BASELINE_PASSES) {
+        this.#baseline.push(pass.timeMs);
+        return this.#record(peak, 'mark', null);
+      }
+      const usual = [...this.#baseline].sort((a, b) => a - b)[BASELINE_PASSES >> 1]!;
+      const delta = (pass.timeMs - usual) / 1000;
+      return this.#record(peak, changeVerdict(delta, this.level), null, {
+        value: Math.round(delta * 100) / 100,
+        strict: changeVerdict(delta, 3) === 'hit',
+      });
+    }
     if (this.#opts.exercise === 'cornerBlock') {
       const { timeMs, exitKmh } = this.#opts.reference;
       const delta = (pass.timeMs - timeMs) / 1000;

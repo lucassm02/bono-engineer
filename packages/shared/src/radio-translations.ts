@@ -343,6 +343,10 @@ const lessons: Record<keyof typeof LESSON_LINES, Translation> = {
   endBetter: ['Lesson over. You improved.', 'Fin de la clase. Ya mejoraste.'],
   endRepeat: ['Lesson over. Worth repeating.', 'Fin de la clase. Vale repetirla.'],
   mark: ["That's your mark.", 'Esa es tu marca.'],
+  slowerLap: ['That lap was slower than your pace.', 'Vuelta más lenta que tu ritmo.'],
+  fasterLap: ['That lap was faster than your pace.', 'Vuelta más rápida que tu ritmo.'],
+  slowerPass: ['No gain through there.', 'Sin ganancia en el tramo.'],
+  slowBlock: ['You lost time in the sequence.', 'Perdiste tiempo en el conjunto.'],
   sawing: [
     'You corrected the wheel on entry. Turn in once.',
     'Corregiste el volante en la entrada. Gira una sola vez.',

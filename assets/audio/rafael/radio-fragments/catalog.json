@@ -1482,5 +1482,33 @@
     "file": "429-emendou-o-freio-no-acelerador-deixa-o-carro-rolar-um-instante.wav",
     "source": "cartesia_2026-12-22T03_30_52Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
     "emotion": "calm"
+  },
+  {
+    "key": "Perdeu tempo no conjunto.",
+    "say": "Perdeu tempo no conjunto.",
+    "file": "430-perdeu-tempo-no-conjunto.wav",
+    "source": "cartesia_2026-12-22T03_53_32Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Volta mais lenta que o ritmo.",
+    "say": "Volta mais lenta que o ritmo.",
+    "file": "431-volta-mais-lenta-que-o-ritmo.wav",
+    "source": "cartesia_2026-12-22T04_09_35Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Volta mais rápida que o ritmo.",
+    "say": "Volta mais rápida que o ritmo.",
+    "file": "432-volta-mais-rapida-que-o-ritmo.wav",
+    "source": "cartesia_2026-12-22T04_09_36Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
+  },
+  {
+    "key": "Sem ganho no trecho.",
+    "say": "Sem ganho no trecho.",
+    "file": "433-sem-ganho-no-trecho.wav",
+    "source": "cartesia_2026-12-22T04_09_37Z_Rafael_sonic-3.6_pt_BR_speed-1.2_volume-1.7_sr-24000.wav",
+    "emotion": "calm"
   }
 ]

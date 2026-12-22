@@ -237,3 +237,29 @@ describe('LessonRunner sequences and new tracks', () => {
     expect(run(2000, 190)).toMatchObject({ verdict: 'slowExit' });
   });
 });
+
+describe('LessonRunner consistency and one change', () => {
+  const base = { equipment: 'wheel', startedAt: 0 } as const;
+
+  it('measures each valid lap against the first one', () => {
+    const runner = new LessonRunner({ ...base, exercise: 'steadyStint', reps: 2 });
+    expect(runner.lapDone(90_000, true)).toMatchObject({ verdict: 'mark' });
+    expect(runner.lapDone(90_200, false)).toMatchObject({ voidReason: 'invalidLap' });
+    expect(runner.lapDone(90_100, true)).toMatchObject({ verdict: 'hit', strict: true });
+    expect(runner.lapDone(91_000, true)).toMatchObject({ verdict: 'slowerLap', value: 1 });
+    expect(runner.phase).toBe('done');
+  });
+
+  it('takes three passes as the baseline, then asks for a gain', () => {
+    const corner = { id: 'T1', name: null, entryM: 500, apexM: 560, exitM: 620 };
+    const runner = new LessonRunner({ ...base, exercise: 'oneChange', corner, lengthM: 3000 });
+    const feed = driver(runner);
+    /** One pass; above 1 the car covers each metre in more than one tick. */
+    const pass = (ticksPerM: number) => [
+      ...feed(Math.round(450 * ticksPerM), (i) => ({ distanceM: 200 + i / ticksPerM })),
+      ...feed(200, { distanceM: 1500 }),
+    ];
+    const verdicts = [1, 1, 1, 0.9, 1.2].flatMap(pass).map((a) => a.verdict);
+    expect(verdicts).toEqual(['mark', 'mark', 'mark', 'hit', 'slowerPass']);
+  });
+});

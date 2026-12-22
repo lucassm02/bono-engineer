@@ -68,5 +68,6 @@ describe('academy', () => {
       [lesson(e.train, 1), lesson(e.proof, 2)].map((l) => ({ ...l, exercise: e.id })),
     );
     expect(nextModule([...marked, ...done])?.n).toBe(3);
+    expect(ACADEMY.every((m) => m.exercises.length > 0)).toBe(true);
   });
 });
