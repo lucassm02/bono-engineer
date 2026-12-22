@@ -124,3 +124,21 @@ export function dailyGoalSuggestion<T extends { name: string; layout?: string | 
   }
   return best;
 }
+
+/** Valid laps on the track from which it counts as learnt. */
+export const LEARNT_LAPS = 10;
+
+/** The four steps of getting ready for a Daily race (spec 25). */
+export function dailyPrep(input: {
+  validLaps: number;
+  steadyPassed: boolean;
+  qualiDone: boolean;
+  hasGoal: boolean;
+}): Record<'learn' | 'stint' | 'quali' | 'goal', boolean> {
+  return {
+    learn: input.validLaps >= LEARNT_LAPS,
+    stint: input.steadyPassed,
+    quali: input.qualiDone,
+    goal: input.hasGoal,
+  };
+}

@@ -2,6 +2,7 @@ import type { DailyRace } from '@gt7/shared';
 import { describe, expect, it } from 'vitest';
 import {
   dailyGoalSuggestion,
+  dailyPrep,
   formatRaceMinutes,
   leaderTimeText,
   matchSavedTrack,
@@ -147,5 +148,13 @@ describe('dailyGoalSuggestion', () => {
       medals: { ...medals, gold: { timeMs: 120_000, percentPlayers: 1 } },
     });
     expect(dailyGoalSuggestion(trial, 124_000, [far, race()])?.race.type).toBe('A');
+  });
+});
+
+describe('dailyPrep', () => {
+  it('ticks each step on its own', () => {
+    expect(
+      dailyPrep({ validLaps: 9, steadyPassed: true, qualiDone: false, hasGoal: true }),
+    ).toEqual({ learn: false, stint: true, quali: false, goal: true });
   });
 });

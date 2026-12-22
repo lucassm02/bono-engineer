@@ -73,6 +73,7 @@ export * from './live.ts';
 export * from './map-overlay.ts';
 export * from './pace-trend.ts';
 export * from './pit-plan.ts';
+export * from './quali-sim.ts';
 export * from './race.ts';
 export * from './radio/index.ts';
 export { localizedRadioUtterance } from './radio-translations.ts';

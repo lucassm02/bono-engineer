@@ -5871,5 +5871,31 @@
   "O combustível chega: não é preciso poupar.": [
     "There is enough fuel: no need to save.",
     "El combustible alcanza: no hace falta ahorrar."
-  ]
+  ],
+  "Volta de saída: aqueça os pneus.": [
+    "Out lap: warm the tyres.",
+    "Vuelta de salida: calienta los neumáticos."
+  ],
+  "Primeira volta rápida.": ["First flying lap.", "Primera vuelta rápida."],
+  "Segunda volta rápida, a última.": [
+    "Second flying lap, the last one.",
+    "Segunda vuelta rápida, la última."
+  ],
+  "Volta para os boxes.": ["In lap.", "Vuelta a boxes."],
+  "Classificação encerrada.": ["Qualifying over.", "Clasificación terminada."],
+  "Simulado de classificação": ["Qualifying rehearsal", "Simulacro de clasificación"],
+  "A volta em que você está vira a de saída. Depois, duas rápidas e a volta.": [
+    "The lap you are on becomes the out lap. Then two flying laps and the lap back.",
+    "La vuelta en la que estás pasa a ser la de salida. Luego dos rápidas y la de regreso."
+  ],
+  "Seu tempo: {0}": ["Your time: {0}", "Tu tiempo: {0}"],
+  "Começar o simulado": ["Start the rehearsal", "Empezar el simulacro"],
+  "Encerrar": ["End", "Terminar"],
+  "Entre na pista para começar.": ["Get on track to start.", "Entra en pista para empezar."],
+  "Aprender a pista": ["Learn the track", "Aprender la pista"],
+  "Meta: {0}": ["Goal: {0}", "Meta: {0}"],
+  "Meta de tempo": ["Time goal", "Meta de tiempo"],
+  "Preparação": ["Preparation", "Preparación"],
+  "feito": ["done", "hecho"],
+  "a fazer": ["to do", "por hacer"]
 }

@@ -12,6 +12,7 @@ import { routes } from '../../lib/route.ts';
 import { addNotice } from '../../state/uiStore.ts';
 import '../../styles/dailies.css';
 import { api } from '../api.ts';
+import { DailyPrep } from '../components/DailyPrep.tsx';
 import { Panel } from '../components/Panel.tsx';
 import { ErrorBox, Loading, PageHead, useTitle } from '../components/ui.tsx';
 import {
@@ -266,6 +267,8 @@ function DailyCard({
           <span className="dl-muted">{uiText('Você ainda não tem voltas nesta pista.')}</span>
         )}
       </div>
+
+      {mine && <DailyPrep from={race.from} track={mine} />}
 
       <dl className="dl-facts">
         {race.players !== null && (

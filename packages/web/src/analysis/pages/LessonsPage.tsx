@@ -47,6 +47,7 @@ import { ApiError, api } from '../api.ts';
 import { FocusCard } from '../components/FocusCard.tsx';
 import { GhostCard } from '../components/GhostCard.tsx';
 import { ProfileCard } from '../components/ProfileCard.tsx';
+import { QualiCard } from '../components/QualiCard.tsx';
 import { PageHead } from '../components/ui.tsx';
 import { WarmupCard } from '../components/WarmupCard.tsx';
 import { useFetch } from '../useFetch.ts';
@@ -1010,6 +1011,7 @@ export function LessonsPage({ route }: { route: Route }) {
                 lessons={history}
                 carCode={carCode}
               />
+              <QualiCard onTrack={trackId !== null} />
               <GhostCard />
               <ProfileCard />
               <History lessons={history} />

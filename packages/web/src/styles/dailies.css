@@ -303,3 +303,25 @@
     grid-column: 2;
   }
 }
+
+/* Getting ready for the race (spec 25). */
+.dl-prep ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dl-prep [data-done] a {
+  color: var(--text-dim);
+}
+
+.dl-prep .visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
