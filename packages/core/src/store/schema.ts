@@ -215,6 +215,23 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE sessions ADD COLUMN tyre_wear_multiplier REAL;
   `,
+  // v12 — training lessons (spec 22): every attempt with its pedal curve
+  `
+  CREATE TABLE IF NOT EXISTS lessons (
+    id TEXT PRIMARY KEY,
+    session_id TEXT,
+    track_id TEXT,
+    corner_id TEXT,
+    car_code INTEGER,
+    exercise TEXT NOT NULL,
+    profile_json TEXT NOT NULL,
+    attempts_json TEXT NOT NULL,
+    level_end INTEGER NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS lessons_started ON lessons(started_at);
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

@@ -24,6 +24,29 @@ export interface LessonAttempt {
   voidReason: LessonVoidReason | null;
   /** The release was graded abrupt because the driver pressed again. */
   reapply?: boolean;
+  /** The braking itself: pedal % evenly spaced over `durationS`. Left out of the live frames. */
+  curve?: number[];
+  durationS?: number;
+}
+
+/** Most points kept of one braking. */
+export const LESSON_CURVE_POINTS = 80;
+
+/** A finished lesson as it is stored. */
+export interface LessonRecord {
+  id: string;
+  sessionId: string | null;
+  trackId: string | null;
+  /** Null on the straight. */
+  cornerId: string | null;
+  carCode: number | null;
+  exercise: LessonExercise;
+  equipment: LessonEquipment;
+  /** Level reached when the lesson ended. */
+  levelEnd: LessonLevel;
+  attempts: LessonAttempt[];
+  startedAt: number;
+  endedAt: number;
 }
 
 export interface Tolerance {

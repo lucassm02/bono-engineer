@@ -6,6 +6,7 @@ import type {
   Id,
   Lap,
   LapTrace,
+  LessonRecord,
   LiveTask,
   Session,
   SessionEvent,
@@ -94,6 +95,10 @@ export class StoreEngineContext implements LiveEngineContext {
 
   markGoalAchieved(goalId: Id, lapId: Id, at: number): boolean {
     return this.store.markGoalAchieved(goalId, lapId, at);
+  }
+
+  saveLesson(lesson: LessonRecord): void {
+    this.store.saveLesson(lesson);
   }
 
   saveDrill(drill: CornerDrill): void {

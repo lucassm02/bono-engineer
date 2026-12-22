@@ -1,11 +1,25 @@
 /**
  * /api/lesson — the training lesson (spec 22): GET the one in progress, POST to start one, DELETE to
- * end it. Lessons are not stored yet.
+ * end it. GET /api/lessons lists the stored ones, newest first.
  */
 
-import type { LessonExercise, LessonRefusal, LessonStart, LiveLesson } from '@gt7/shared';
+import type {
+  LessonExercise,
+  LessonRecord,
+  LessonRefusal,
+  LessonStart,
+  LiveLesson,
+} from '@gt7/shared';
 import type { FastifyInstance } from 'fastify';
-import { badRequest, bodyObject, conflict, type Obj, optNumber, reqString } from '../http.ts';
+import {
+  badRequest,
+  bodyObject,
+  conflict,
+  type Obj,
+  optNumber,
+  queryString,
+  reqString,
+} from '../http.ts';
 import type { RouteContext } from './context.ts';
 
 const EXERCISES: readonly LessonExercise[] = ['brakeStep', 'brakePeak', 'brakeRelease'];
@@ -20,6 +34,27 @@ const REFUSALS: Record<LessonRefusal, string> = {
 
 export function lessonRoutes(app: FastifyInstance, ctx: RouteContext): void {
   const { runtime } = ctx;
+  const store = runtime.store;
+
+  app.get('/lessons', async (req): Promise<(LessonRecord & { trackName: string | null })[]> => {
+    const q = req.query as Obj;
+    const exercise = queryString(q, 'exercise') as LessonExercise | undefined;
+    if (exercise && !EXERCISES.includes(exercise)) throw badRequest('Exercício desconhecido.');
+    const trackId = queryString(q, 'track');
+    const cornerId = queryString(q, 'corner');
+    const car = Number(queryString(q, 'car'));
+    return store
+      .listLessons({
+        ...(exercise ? { exercise } : {}),
+        ...(trackId ? { trackId } : {}),
+        ...(cornerId ? { cornerId } : {}),
+        ...(Number.isInteger(car) && car > 0 ? { carCode: car } : {}),
+      })
+      .map((lesson) => ({
+        ...lesson,
+        trackName: lesson.trackId ? (store.getTrack(lesson.trackId)?.name ?? null) : null,
+      }));
+  });
 
   app.get(
     '/lesson',

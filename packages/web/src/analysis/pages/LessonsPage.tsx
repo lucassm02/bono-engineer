@@ -8,14 +8,18 @@ import {
   type LessonAttempt,
   type LessonEquipment,
   type LessonExercise,
+  type LessonRecord,
   type LessonStart,
   type LessonVoice,
   type LiveLesson,
+  lessonLevel,
+  lessonScore,
+  lessonTolerance,
   type MapCorner,
 } from '@gt7/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { LiveEngineer } from '../../components/LiveEngineer.tsx';
-import { t as uiText } from '../../lib/i18n.ts';
+import { getLanguage, t as uiText } from '../../lib/i18n.ts';
 import { loadString, saveString } from '../../lib/storage.ts';
 import { live } from '../../live/liveStore.ts';
 import { setEngineerEnabled, useEngineer } from '../../state/engineer.ts';
@@ -108,7 +112,101 @@ function phaseText(l: LiveLesson): string {
   return l.phase === 'armed' ? uiText('Freie agora') : uiText('Aguarde uma reta');
 }
 
-function Lesson({ lesson, onStop }: { lesson: LiveLesson; onStop: () => void }) {
+/** The pedal over one braking, with the accepted band of its target. */
+function PedalChart({ a, hit }: { a: LessonAttempt; hit: number }) {
+  const curve = a.curve ?? [];
+  if (curve.length < 2) return null;
+  const points = curve.map((p, i) => `${(i * 100) / (curve.length - 1)},${100 - p}`).join(' ');
+  const low = a.target === null ? 0 : Math.max(0, a.target - hit);
+  const high = a.target === null ? 0 : Math.min(100, a.target + hit);
+  return (
+    <figure className="les-chart">
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={uiText('Pedal de freio da tentativa {0}', a.n)}
+      >
+        {a.target !== null && (
+          <rect className="les-band" x="0" y={100 - high} width="100" height={high - low} />
+        )}
+        <polyline points={points} />
+      </svg>
+      <figcaption className="ui-help">
+        <span className="num">#{a.n}</span> {verdictText(a)}
+        <span className="num">{uiText('{0} s', (a.durationS ?? 0).toFixed(1))}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Charts({
+  attempts,
+  equipment,
+}: {
+  attempts: LessonAttempt[];
+  equipment: LessonEquipment;
+}) {
+  return (
+    <div className="les-charts">
+      {attempts.map((a, i) => (
+        <PedalChart
+          key={a.n}
+          a={a}
+          // judged at the level the driver was on at the time
+          hit={lessonTolerance(equipment, lessonLevel(attempts.slice(0, i))).hit}
+        />
+      ))}
+    </div>
+  );
+}
+
+type Stored = LessonRecord & { trackName: string | null };
+
+function History({ lessons }: { lessons: Stored[] }) {
+  if (lessons.length === 0) return null;
+  return (
+    <section className="ui-card les-history">
+      <h2 className="ui-card-title">{uiText('Histórico')}</h2>
+      {lessons.map((l) => {
+        const score = lessonScore(l.attempts);
+        const where = [l.trackName, l.cornerId && cornerLabel(l.cornerId, null)]
+          .filter(Boolean)
+          .join(' · ');
+        return (
+          <details key={l.id} className="les-past">
+            <summary>
+              <strong>{EXERCISES.find((e) => e.id === l.exercise)?.title}</strong>
+              <span className="num">
+                {uiText('{0} de {1} certas', score.hits, score.counted)}
+                {score.meanError !== null &&
+                  ` · ${uiText('erro médio {0}', Math.round(score.meanError))}`}
+              </span>
+              <span className="ui-help">
+                {new Date(l.startedAt).toLocaleString(getLanguage(), {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                })}
+                {where && ` · ${where}`}
+              </span>
+            </summary>
+            <Charts attempts={l.attempts} equipment={l.equipment} />
+          </details>
+        );
+      })}
+    </section>
+  );
+}
+
+function Lesson({
+  lesson,
+  equipment,
+  onStop,
+}: {
+  lesson: LiveLesson;
+  equipment: LessonEquipment;
+  onStop: () => void;
+}) {
   const last = lesson.attempts.at(-1);
   const counted = lesson.attempts.filter((a) => !a.voidReason).length;
   const { score } = lesson;
@@ -168,6 +266,8 @@ function Lesson({ lesson, onStop }: { lesson: LiveLesson; onStop: () => void }) 
         </ol>
       )}
 
+      {lesson.phase === 'done' && <Charts attempts={lesson.attempts} equipment={equipment} />}
+
       <button type="button" className="ui-btn" data-variant="secondary" onClick={onStop}>
         {lesson.phase === 'done' ? uiText('Fechar') : uiText('Encerrar aula')}
       </button>
@@ -187,6 +287,8 @@ export function LessonsPage() {
   const [cornerId, setCornerId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [history, setHistory] = useState<Stored[]>([]);
+  const idle = lesson === null;
 
   const poll = useCallback(async () => {
     setTrackId(live.frame?.track?.id ?? null);
@@ -220,6 +322,15 @@ export function LessonsPage() {
       stale = true;
     };
   }, [trackId]);
+
+  // the list changes when a lesson ends, so it is read again each time the page is free
+  useEffect(() => {
+    if (!idle) return;
+    api
+      .lessons()
+      .then(setHistory)
+      .catch(() => {});
+  }, [idle]);
 
   const run = async (action: () => Promise<LiveLesson | null>) => {
     setBusy(true);
@@ -277,7 +388,7 @@ export function LessonsPage() {
         </p>
       )}
       {lesson ? (
-        <Lesson lesson={lesson} onStop={stop} />
+        <Lesson lesson={lesson} equipment={equipment} onStop={stop} />
       ) : (
         <div className="les-list">
           <section className="ui-card les-setup">
@@ -346,6 +457,7 @@ export function LessonsPage() {
               </button>
             </section>
           ))}
+          <History lessons={history} />
         </div>
       )}
     </>

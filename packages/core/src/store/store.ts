@@ -37,6 +37,7 @@ import type {
   Lap,
   LapFlag,
   LapTrace,
+  LessonRecord,
   LiveDrillPass,
   ReferenceMeta,
   SectorGate,
@@ -327,6 +328,9 @@ export class Gt7Store {
     this.db.prepare('UPDATE sessions SET track_id = NULL WHERE track_id = ?').run(id);
     this.db.prepare('DELETE FROM goals WHERE track_id = ?').run(id);
     this.db.prepare('DELETE FROM corner_drills WHERE track_id = ?').run(id);
+    // a corner lesson means nothing without its track; a straight one is kept
+    this.db.prepare('DELETE FROM lessons WHERE track_id = ? AND corner_id IS NOT NULL').run(id);
+    this.db.prepare('UPDATE lessons SET track_id = NULL WHERE track_id = ?').run(id);
     return Number(this.db.prepare('DELETE FROM tracks WHERE id = ?').run(id).changes) > 0;
   }
 
@@ -786,6 +790,77 @@ export class Gt7Store {
         )
         .all(trackId, cornerId, limit) as Row[]
     ).map((r) => this.#drill(r));
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Training lessons (spec 22)
+  // ---------------------------------------------------------------------------------------------
+
+  saveLesson(l: LessonRecord): void {
+    this.db
+      .prepare(
+        `INSERT INTO lessons (id, session_id, track_id, corner_id, car_code, exercise, profile_json, attempts_json, level_end, started_at, ended_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET attempts_json = excluded.attempts_json,
+           level_end = excluded.level_end, ended_at = excluded.ended_at`,
+      )
+      .run(
+        l.id,
+        l.sessionId,
+        l.trackId,
+        l.cornerId,
+        l.carCode,
+        l.exercise,
+        JSON.stringify({ equipment: l.equipment }),
+        JSON.stringify(l.attempts),
+        l.levelEnd,
+        l.startedAt,
+        l.endedAt,
+      );
+  }
+
+  /** Lessons, newest first. */
+  listLessons(
+    filter: {
+      exercise?: LessonRecord['exercise'];
+      trackId?: Id;
+      cornerId?: string;
+      carCode?: number;
+      limit?: number;
+    } = {},
+  ): LessonRecord[] {
+    const where: string[] = [];
+    const args: (string | number)[] = [];
+    const columns = {
+      exercise: filter.exercise,
+      track_id: filter.trackId,
+      corner_id: filter.cornerId,
+      car_code: filter.carCode,
+    };
+    for (const [column, value] of Object.entries(columns)) {
+      if (value === undefined) continue;
+      where.push(`${column} = ?`);
+      args.push(value);
+    }
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM lessons ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY started_at DESC LIMIT ?`,
+      )
+      .all(...args, filter.limit ?? 50) as Row[];
+    return rows.map((r) => ({
+      id: String(r.id),
+      sessionId: strOrNull(r.session_id),
+      trackId: strOrNull(r.track_id),
+      cornerId: strOrNull(r.corner_id),
+      carCode: numOrNull(r.car_code),
+      exercise: String(r.exercise) as LessonRecord['exercise'],
+      equipment:
+        json<{ equipment?: LessonRecord['equipment'] }>(r.profile_json, {}).equipment ?? 'wheel',
+      levelEnd: num(r.level_end) as LessonRecord['levelEnd'],
+      attempts: json<LessonRecord['attempts']>(r.attempts_json, []),
+      startedAt: num(r.started_at),
+      endedAt: num(r.ended_at),
+    }));
   }
 
   // ---------------------------------------------------------------------------------------------

@@ -11,6 +11,7 @@ import type {
   Id,
   Lap,
   LapTrace,
+  LessonRecord,
   LiveTask,
   Session,
   SessionEvent,
@@ -81,6 +82,8 @@ export interface LiveEngineContext {
   getLiveTasks?(track: Track, carCode: number | null): LiveTask[];
   /** Stores a finished corner drill (spec 18); optional, absent = drills are not kept. */
   saveDrill?(drill: CornerDrill): void;
+  /** Stores a lesson (spec 22); optional, absent = lessons are not kept. */
+  saveLesson?(lesson: LessonRecord): void;
   /** Stores race events of a session (spec 21); optional, absent = events are not kept. */
   saveSessionEvents?(events: SessionEvent[]): void;
 }
@@ -143,6 +146,7 @@ export class MemoryEngineContext implements LiveEngineContext {
   readonly centerlines = new Map<Id, TrackCenterline>();
   readonly goals = new Map<Id, Goal>();
   readonly drills: CornerDrill[] = [];
+  readonly lessons = new Map<Id, LessonRecord>();
   readonly #newId: () => Id;
   readonly #tolerances: MatchTolerances | undefined;
 
@@ -157,6 +161,10 @@ export class MemoryEngineContext implements LiveEngineContext {
 
   saveSessionEvents(events: SessionEvent[]): void {
     for (const e of events) this.sessionEvents.push({ ...e, data: { ...e.data } });
+  }
+
+  saveLesson(lesson: LessonRecord): void {
+    this.lessons.set(lesson.id, { ...lesson });
   }
 
   saveDrill(drill: CornerDrill): void {

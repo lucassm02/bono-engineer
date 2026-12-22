@@ -78,4 +78,17 @@ describe('training lesson in the live engine', () => {
     expect(engine.lesson?.cornerId).toBe('T1');
     expect(engine.lesson?.attempts.length).toBeGreaterThan(0);
   });
+  it('stores a lesson with attempts, with the pedal curve the frames leave out', () => {
+    let saved: MemoryEngineContext | null = null;
+    const { engine, frames } = run(gen.packets, (e, ctx) => {
+      saved = ctx;
+      e.startLesson({ exercise: 'brakeStep' });
+    });
+    expect(engine.lesson?.attempts.some((a) => (a.curve?.length ?? 0) > 2)).toBe(true);
+    expect(frames.at(-1)?.lesson?.attempts.some((a) => a.curve)).toBe(false);
+    engine.stopLesson();
+    const [record] = [...saved!.lessons.values()];
+    expect(record).toMatchObject({ exercise: 'brakeStep', cornerId: null, equipment: 'wheel' });
+    expect(record!.attempts.every((a) => (a.curve?.length ?? 0) <= 80)).toBe(true);
+  });
 });

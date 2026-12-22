@@ -5449,5 +5449,9 @@
   "Menos: só o que muda ou errar": ["Less: only changes and misses", "Menos: solo cambios y fallos"],
   "Só no fim": ["Only at the end", "Solo al final"],
   "Ligue o engenheiro para o Bono narrar a aula.": ["Turn the engineer on for Bono to talk you through the lesson.", "Enciende el ingeniero para que Bono narre la clase."],
-  "Opção de fala inválida.": ["Invalid speech option.", "Opción de voz no válida."]
+  "Opção de fala inválida.": ["Invalid speech option.", "Opción de voz no válida."],
+  "Histórico": ["History", "Historial"],
+  "Pedal de freio da tentativa {0}": ["Brake pedal of attempt {0}", "Pedal de freno del intento {0}"],
+  "{0} de {1} certas": ["{0} of {1} on target", "{0} de {1} acertados"],
+  "{0} s": ["{0} s", "{0} s"]
 }

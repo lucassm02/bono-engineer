@@ -11,6 +11,7 @@ import { type BrakeSample, measureBrakeApplications, measureRelease } from '@gt7
 import {
   BRAKE_ON_THRESHOLD,
   brakeVerdict,
+  LESSON_CURVE_POINTS,
   type LessonAttempt,
   type LessonEquipment,
   type LessonExercise,
@@ -90,6 +91,8 @@ export class LessonRunner {
   #armedTick = 0;
   #released = 0;
   #quietUntil = 0;
+  /** Curve of the braking being judged. */
+  #last: { curve: number[]; durationS: number } | null = null;
 
   constructor(opts: LessonOptions) {
     this.#opts = opts;
@@ -119,7 +122,11 @@ export class LessonRunner {
     return lessonLevel(this.attempts);
   }
 
-  /** The lesson as the frame carries it. */
+  get equipment(): LessonEquipment {
+    return this.#opts.equipment;
+  }
+
+  /** The lesson as the frame carries it: without the pedal curves. */
   frame(): LiveLesson {
     const level = this.level;
     return {
@@ -130,11 +137,16 @@ export class LessonRunner {
       target: this.#target,
       level,
       tolerance: lessonTolerance(this.#opts.equipment, level),
-      attempts: [...this.attempts],
+      attempts: this.attempts.map(({ curve: _, durationS: __, ...a }) => a),
       planned: this.reps,
       startedAt: this.#opts.startedAt,
       score: lessonScore(this.attempts),
     };
+  }
+
+  /** The lesson with the curve of each braking. */
+  detail(): LiveLesson {
+    return { ...this.frame(), attempts: [...this.attempts] };
   }
 
   /** Voids the attempt in progress (off track, contact). */
@@ -183,11 +195,14 @@ export class LessonRunner {
     if (this.#released < RELEASED_TICKS) return null;
 
     const application = longest(this.#buffer);
+    this.#last = application ? curveOf(this.#buffer, application) : null;
     this.#clear();
     // a touch of the pedal is not an answer
     if (!application) return null;
     this.#quietUntil = s.tick + REARM_TICKS;
-    if (application.heldS < MIN_HELD_S) return this.#record(null, null, 'short');
+    if (application.heldS < MIN_HELD_S) {
+      return this.#record(null, null, 'short');
+    }
     return this.#judge(application.sustained);
   }
 
@@ -211,6 +226,7 @@ export class LessonRunner {
     const buffer = this.#buffer;
     this.#clear();
     const application = longest(buffer);
+    this.#last = application ? curveOf(buffer, application) : null;
     if (!application) return this.#record(null, null, 'noBraking');
     if (this.#opts.exercise === 'brakePeak') return this.#judge(application.peak);
     if (this.#opts.exercise !== 'brakeRelease') return null;
@@ -246,7 +262,9 @@ export class LessonRunner {
       verdict,
       voidReason,
       ...(reapply ? { reapply } : {}),
+      ...(this.#last ?? {}),
     };
+    this.#last = null;
     this.attempts.push(attempt);
     // the next step gets a new target; a void one is asked again
     if (this.exercise === 'brakeStep' && !voidReason) this.#target = null;
@@ -267,6 +285,17 @@ const sampleOf = (s: LessonSample): BrakeSample => ({
   steering: s.steering,
   distanceM: s.distanceM,
 });
+
+/** The pedal over one braking, thinned to at most LESSON_CURVE_POINTS. */
+function curveOf(samples: readonly BrakeSample[], a: { startTick: number; durationS: number }) {
+  const end = a.startTick + Math.round(a.durationS * HZ);
+  const pedal = samples.filter((x) => x.tick >= a.startTick && x.tick <= end).map((x) => x.brake);
+  const points = Math.min(LESSON_CURVE_POINTS, pedal.length);
+  const curve = Array.from({ length: points }, (_, i) =>
+    Math.round(pedal[Math.round((i * (pedal.length - 1)) / Math.max(1, points - 1))]! * 100),
+  );
+  return { curve, durationS: Math.round(a.durationS * 100) / 100 };
+}
 
 /** The braking that counts in a buffer: the longest one. */
 function longest(samples: readonly BrakeSample[]) {

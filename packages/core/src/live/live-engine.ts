@@ -54,6 +54,7 @@ import {
   type LapFlag,
   type LapTrace,
   type LearningInvalidReason,
+  type LessonRecord,
   type LessonStart,
   type LessonStartResult,
   type LiveCornerPass,
@@ -484,7 +485,12 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
   #lastLapMs: number | null = null;
   #fuelHistory: number[] = [];
   /** Training lesson in progress (spec 22); a corner one is tied to its track. */
-  #lesson: { runner: LessonRunner; trackId: Id | null } | null = null;
+  #lesson: {
+    runner: LessonRunner;
+    /** Track of a corner lesson; a straight one does not depend on it. */
+    trackId: Id | null;
+    record: Pick<LessonRecord, 'id' | 'sessionId' | 'trackId' | 'carCode' | 'startedAt'>;
+  } | null = null;
   /** Corner drill in progress (spec 18). */
   #drill: {
     tracker: CornerDrillTracker;
@@ -1132,7 +1138,7 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
 
   /** The training lesson in progress, as the frames carry it (spec 22). */
   get lesson(): LiveLesson | null {
-    return this.#lesson?.runner.frame() ?? null;
+    return this.#lesson?.runner.detail() ?? null;
   }
 
   /** Starts a braking lesson, replacing a lesson or corner drill already running. */
@@ -1177,15 +1183,44 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
       }
     }
     this.stopCornerDrill();
-    this.#lesson = { runner, trackId };
+    this.stopLesson();
+    this.#lesson = {
+      runner,
+      trackId,
+      record: {
+        id: this.#newId(),
+        sessionId: this.#session?.id ?? null,
+        trackId: this.#track?.id ?? null,
+        carCode: this.#carCode(),
+        startedAt: base.startedAt,
+      },
+    };
     return { lesson: runner.frame() };
   }
 
   /** Ends the lesson and returns how it went (null without one). */
   stopLesson(): LiveLesson | null {
     const lesson = this.lesson;
+    this.#saveLesson();
     this.#lesson = null;
     return lesson;
+  }
+
+  /** Stores the lesson once it has something to show (again on every later call). */
+  #saveLesson(): void {
+    const lesson = this.#lesson;
+    if (!lesson?.runner.attempts.some((a) => !a.voidReason)) return;
+    const { runner, record } = lesson;
+    const frame = runner.frame();
+    this.#ctx.saveLesson?.({
+      ...record,
+      cornerId: frame.cornerId,
+      exercise: runner.exercise,
+      equipment: runner.equipment,
+      levelEnd: frame.level,
+      attempts: [...runner.attempts],
+      endedAt: this.#lastReceivedAt ?? Date.now(),
+    });
   }
 
   /** Peak pedal % of the reference lap before and through a corner; replays are smoothed. */
@@ -1227,7 +1262,8 @@ export class LiveEngine extends EventEmitter<LiveEngineEvents> {
       driving: live,
       at: this.#lastReceivedAt ?? Date.now(),
     };
-    lesson.runner.step(sample);
+    // kept as soon as it ends, in case the app is closed with the result on screen
+    if (lesson.runner.step(sample) && lesson.runner.phase === 'done') this.#saveLesson();
   }
 
   /** Stops the drill, stores it when it had passes and returns it (null without a drill). */
