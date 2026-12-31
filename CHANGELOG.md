@@ -7,6 +7,27 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
+### Added
+
+- **Lessons.** A learning trail with short practical drills for braking, turning, corner exit, sequences, new tracks and consistency. Bono sets a target, measures it from the telemetry and corrects you on the radio. Each lesson keeps its history.
+- **Suggested lesson.** Bono finds the corners where you lose the most time and points to the drill that fits.
+- **Lesson effect.** Check whether what you practised shows up in your normal laps.
+- **Driver profile and warm-up.** Follow your technique over the weeks and warm up on your costliest corners before a race.
+- **Race debrief.** See where you gained and lost time after a race.
+- **Fuel saving.** Suggested lift points before the corners, with an estimate of the time they cost.
+- **Audio ghost.** Beeps at the braking, release and throttle points of your best lap. Not available through Discord.
+- **Qualifying rehearsal and Daily Race preparation.** Practise an out-lap and two flying laps, and follow a short plan to get ready for a Daily Race.
+
+### Changed
+
+- Screens are reorganised around the track, and every page now shares one width and card layout.
+
+### Fixed
+
+- Radio calls about braking now read the driver's pedal instead of the brake after the driving aids.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
@@ -344,7 +365,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Added replay reference capture, distance-aligned lap comparisons, synchronized telemetry charts, consistency and progress analysis, and data exports.
 - Added the driving guide, an Anthropic-powered AI debrief, and MCP tools for telemetry, laps, sessions, tracks, comparisons, and PNG charts.
 
-[Unreleased]: https://github.com/lucassm02/bono-engineer/compare/v1.0.0...main
+[Unreleased]: https://github.com/lucassm02/bono-engineer/compare/v1.1.0...main
+[1.1.0]: https://github.com/lucassm02/bono-engineer/releases/tag/v1.1.0
 [1.0.0]: https://github.com/lucassm02/bono-engineer/releases/tag/v1.0.0
 [0.9.4]: https://github.com/lucassm02/bono-engineer/releases/tag/v0.9.4
 [0.9.3]: https://github.com/lucassm02/bono-engineer/releases/tag/v0.9.3
